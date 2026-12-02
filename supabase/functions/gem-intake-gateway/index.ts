@@ -95,7 +95,7 @@ function mapEvent(row: Record<string, unknown>) {
 }
 
 async function authorize(
-  action: "list" | "get" | "update" | "convert",
+  action: "create" | "list" | "get" | "update" | "convert",
   intakeId: string | null,
   capability: unknown,
 ): Promise<{ actorId: string | null } | null> {
@@ -220,7 +220,9 @@ Deno.serve(async (request) => {
 
   if (body.action === "create") {
     if (!body.input) return json({ error: "Invalid request", code: "INVALID_REQUEST" }, 400);
-    return createPublicIntake(body.input);
+    const authority = await authorize("create", null, body.capability);
+    if (!authority) return json({ error: "Forbidden", code: "CAPABILITY_REQUIRED" }, 403);
+    return createPublicIntake({ ...body.input, userId: authority.actorId });
   }
 
   if (body.action === "list") {
