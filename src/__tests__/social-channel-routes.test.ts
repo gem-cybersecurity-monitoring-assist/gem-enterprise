@@ -1,16 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { matchesSocialDestination, oauthByDestination, socialAccountsHref, socialChannels } from "@/lib/social-media/channel-routes";
+import { alignableDestination, matchesSocialDestination, oauthByDestination, socialAccountsHref, socialChannels } from "@/lib/social-media/channel-routes";
 
 describe("social channel routes", () => {
   it("preserves the workspace and resolves each destination to its OAuth handler", () => {
     const workspace = "workspace+1";
-    expect(socialChannels.map(({ id }) => oauthByDestination[id])).toEqual(["TIKTOK", "META", "X", "META", "YOUTUBE"]);
+    expect(socialChannels.map(({ id }) => oauthByDestination[id])).toEqual(["TIKTOK", "META", "X", "META"]);
     for (const { id } of socialChannels) {
       const url = new URL(socialAccountsHref(id, workspace), "https://example.test");
       expect(url.pathname).toBe("/app/social-media/accounts");
       expect(url.searchParams.get("provider")).toBe(id);
       expect(url.searchParams.get("workspace")).toBe(workspace);
     }
+  });
+
+  it("shows Alignable separately without repurposing the legacy YouTube OAuth route", () => {
+    expect(alignableDestination).toEqual({ label: "Alignable", href: "https://www.alignable.com" });
+    expect(socialChannels.map(({ id }) => String(id))).not.toContain("YOUTUBE");
+    expect(oauthByDestination.YOUTUBE).toBe("YOUTUBE");
   });
 
   it("keeps Facebook Pages and Instagram professional accounts distinct", () => {

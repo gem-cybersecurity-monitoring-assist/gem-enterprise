@@ -1,3 +1,4 @@
+import { AlignableManualCard } from "@/components/social-media/AlignableManualCard";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
@@ -46,7 +47,7 @@ function StatusBadge({ state }: { state: SocialMediaReadinessState }) {
 export default async function SocialMediaCommandCenterPage({ searchParams }: { searchParams: Promise<SocialWorkspaceSearchParams> }) {
   const workspaceId = socialWorkspaceId(await searchParams);
   const session = await getSession();
-  const providers = getSocialMediaProviderReadiness();
+  const providers = getSocialMediaProviderReadiness().filter(({ id }) => id !== "YOUTUBE");
   const configuredCount = providers.filter((provider) => provider.configurationReady).length;
   const approvalCount = providers.filter(
     (provider) => provider.platformApprovalRequired && provider.platformApprovalGranted,
@@ -73,7 +74,7 @@ export default async function SocialMediaCommandCenterPage({ searchParams }: { s
             </h1>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-400">
               One governed surface for TikTok, Facebook Pages, Instagram professional accounts, X,
-              Nextdoor, Indeed Employer, LinkedIn Company Pages, and YouTube. Configuration readiness
+              Nextdoor, Indeed Employer, LinkedIn Company Pages, and manual posting through Alignable. Configuration readiness
               does not authorize publishing; platform approval, account authorization, and publishing
               permission remain separate controls.
             </p>
@@ -93,8 +94,8 @@ export default async function SocialMediaCommandCenterPage({ searchParams }: { s
       <section className="grid gap-4 sm:grid-cols-4">
         <article className="rounded-2xl border border-white/10 bg-card/75 p-5">
           <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Channels</div>
-          <div className="mt-3 text-3xl font-bold text-white">{providers.length}</div>
-          <p className="mt-2 text-sm text-slate-400">Registered destinations</p>
+          <div className="mt-3 text-3xl font-bold text-white">{providers.length + 1}</div>
+          <p className="mt-2 text-sm text-slate-400">Listed destinations</p>
         </article>
         <article className="rounded-2xl border border-white/10 bg-card/75 p-5">
           <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Configured</div>
@@ -125,10 +126,12 @@ export default async function SocialMediaCommandCenterPage({ searchParams }: { s
           {socialChannels.map(({ id, label }) => (
             <Link key={id} href={socialAccountsHref(id, workspaceId)} className="rounded-lg border border-white/15 px-4 py-2 text-sm text-cyan-200">{label}</Link>
           ))}
+          <a href="#alignable" className="rounded-lg border border-white/15 px-4 py-2 text-sm text-cyan-200">Alignable</a>
         </div>
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
+        <AlignableManualCard />
         {providers.map((provider) => (
           <article key={provider.id} className="rounded-2xl border border-white/10 bg-card/75 p-5">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
