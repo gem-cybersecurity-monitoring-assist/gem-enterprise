@@ -108,6 +108,54 @@ export function createNativeGatewayStore(authority: Authority) {
         return { kind: "claimed", jobId };
       });
     },
+    /**
+     * Read persisted fixture recovery evidence without decrypting credentials,
+     * refreshing tokens, calling TikTok, or treating a receipt as delivery.
+     * Reconcile current membership and session version in the same SQL snapshot.
+     */
+    async readFixtureRecovery(input: { jobId: string; environment: "sandbox" | "production" }) {
+      denyIfWriteDisabled(workspaceId);
+      if (!/^fixture-job-[a-f0-9-]{36}$/.test(input.jobId) ||
+          !["sandbox", "production"].includes(input.environment)) {
+        throw new TokMetricError(400, "TOKMETRIC_FIXTURE_KEY_REQUIRED", "Only scoped fixture status is accepted.");
+      }
+      const referenceType = `oauth:${input.environment}`;
+      const rows = await database.$queryRaw<{
+        internalState: string; externalState: string; hasFixtureReceipt: boolean;
+        credentialReferencePresent: boolean; credentialReferenceFresh: boolean;
+      }[]>`
+        SELECT j."internalState"::text AS "internalState", j."externalState"::text AS "externalState",
+          COALESCE(j."externalRequestId" LIKE 'fixture-%', false) AS "hasFixtureReceipt",
+          (ref.id IS NOT NULL) AS "credentialReferencePresent",
+          COALESCE(ref."expiresAt" > CURRENT_TIMESTAMP + INTERVAL '60 seconds', false) AS "credentialReferenceFresh"
+        FROM public.tokmetric_publish_jobs j
+        JOIN public.tokmetric_workspaces w ON w.id = j."workspaceId"
+        JOIN public.tokmetric_organizations o ON o.id = w."organizationId" AND o.status = 'active'
+        JOIN public.tokmetric_workspace_members m ON m."workspaceId" = w.id AND m."userId" = ${actorId} AND m.status = 'active'
+        JOIN public.users u ON u.id = m."userId" AND u."isActive" AND u.status = 'active' AND u."sessionVersion" = ${sessionVersion}
+        JOIN public.tokmetric_roles r ON r.id = m."roleId" AND r."workspaceId" = w.id
+        JOIN public.tokmetric_permissions p ON p."roleId" = r.id AND p.action = 'publish' AND p.scope IN ('content', '*')
+        JOIN public.tokmetric_connectors t ON t.id = j."connectorId" AND t."workspaceId" = w.id
+          AND t.provider = 'TIKTOK_CONTENT_POSTING_API' AND t.state = 'CONNECTED'
+          AND t."disabledAt" IS NULL AND 'video.publish' = ANY (t."grantedScopes")
+        LEFT JOIN public.tokmetric_connector_credential_references ref ON ref."connectorId" = t.id
+          AND ref."referenceType" = ${referenceType}
+        WHERE j.id = ${input.jobId} AND w.id = ${workspaceId} AND j."requestedById" = ${actorId}
+          AND j."idempotencyKey" LIKE 'fixture:%'
+          AND (j."externalRequestId" IS NULL OR j."externalRequestId" LIKE 'fixture-%')
+          AND NOT (w."globalEmergencyLock" OR w."publishingDisabled" OR w."connectorDisabled")
+        LIMIT 1
+      `;
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        internalState: row.internalState, externalState: row.externalState,
+        hasFixtureReceipt: row.hasFixtureReceipt,
+        credentialReferencePresent: row.credentialReferencePresent,
+        credentialReferenceFresh: row.credentialReferenceFresh,
+        credentialGrantVerified: false, providerQueried: false, published: false,
+      } as const;
+    },
     async recordFixtureReceipt(input: { jobId: string; fixtureReceipt: string }) {
       denyIfWriteDisabled(workspaceId);
       if (!/^fixture-job-[a-f0-9-]{36}$/.test(input.jobId) ||

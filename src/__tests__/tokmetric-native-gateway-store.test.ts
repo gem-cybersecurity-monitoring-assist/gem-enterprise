@@ -21,10 +21,11 @@ function fixture() {
     publishJob: { findUnique: vi.fn(), updateMany: vi.fn(), findFirst: vi.fn() },
   };
   const transact = vi.fn((work: (value: typeof tx) => unknown) => work(tx));
+  const read = vi.fn();
   const authority = { workspaceId: "workspace", actorId: "actor", sessionVersion: 3,
-    database: { $transaction: transact } as unknown as Parameters<typeof createNativeGatewayStore>[0]["database"],
+    database: { $transaction: transact, $queryRaw: read } as unknown as Parameters<typeof createNativeGatewayStore>[0]["database"],
   };
-  return { store: createNativeGatewayStore(authority), tx, transact };
+  return { store: createNativeGatewayStore(authority), tx, transact, read };
 }
 
 describe("TokMetric native gateway database adapter", () => {
@@ -91,6 +92,40 @@ describe("TokMetric native gateway database adapter", () => {
     }));
     expect(await store.reserve(input)).toMatchObject({kind:"claimed"});
     expect(transact).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads fixture recovery from the same project without exposing a credential or asserting delivery", async () => {
+    const {store, read, transact} = fixture();
+    const jobId = "fixture-job-00000000-0000-0000-0000-000000000001";
+    read.mockResolvedValue([{internalState:"RUNNING", externalState:"UPLOAD_INITIALIZED",
+      hasFixtureReceipt:true, credentialReferencePresent:true, credentialReferenceFresh:true,
+      secretRef:"must-not-be-returned"}]);
+    expect(await store.readFixtureRecovery({jobId, environment:"sandbox"})).toEqual({
+      internalState:"RUNNING",externalState:"UPLOAD_INITIALIZED",hasFixtureReceipt:true,
+      credentialReferencePresent:true,credentialReferenceFresh:true,
+      credentialGrantVerified:false,providerQueried:false,published:false,
+    });
+    expect(read.mock.calls[0].slice(1)).toEqual(["actor",3,"oauth:sandbox",jobId,"workspace","actor"]);
+    const sql = read.mock.calls[0][0].join("?");
+    expect(sql).toContain('u."sessionVersion"');
+    expect(sql).toContain('t."workspaceId" = w.id');
+    expect(sql).toContain('j."requestedById"');
+    expect(sql).not.toContain('"secretRef"');
+    expect(transact).not.toHaveBeenCalled();
+  });
+
+  it("rejects non-fixture or disabled recovery and treats missing scoped rows as unavailable", async () => {
+    const {store, read} = fixture();
+    const jobId = "fixture-job-00000000-0000-0000-0000-000000000001";
+    await expect(store.readFixtureRecovery({jobId:"real-job", environment:"production"}))
+      .rejects.toMatchObject({code:"TOKMETRIC_FIXTURE_KEY_REQUIRED"});
+    vi.stubEnv("TOKMETRIC_LIVE_PUBLISHING_ENABLED","true");
+    await expect(store.readFixtureRecovery({jobId, environment:"production"}))
+      .rejects.toMatchObject({code:"TOKMETRIC_NATIVE_STORE_DISABLED"});
+    expect(read).not.toHaveBeenCalled();
+    vi.stubEnv("TOKMETRIC_LIVE_PUBLISHING_ENABLED","false");
+    read.mockResolvedValue([]);
+    expect(await store.readFixtureRecovery({jobId, environment:"production"})).toBeNull();
   });
 
   it("binds receipt updates to fixture job, workspace, actor, and an empty receipt", async () => {

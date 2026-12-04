@@ -87,6 +87,23 @@ test('GEM gateway adapter persists claims and receipts on Postgres 17.6 with two
     assert.equal(await aStore.recordFixtureReceipt({jobId,fixtureReceipt:'fixture-one'}),'same_receipt');
     assert.equal(await bStore.recordFixtureReceipt({jobId,fixtureReceipt:'fixture-other'}),'not_saved');
     assert.equal((await one.publishJob.findUnique({where:{id:jobId}})).externalRequestId,'fixture-one');
+    assert.deepEqual(await aStore.readFixtureRecovery({jobId,environment:'sandbox'}), {
+      internalState:'RUNNING',externalState:'UPLOAD_INITIALIZED',hasFixtureReceipt:true,
+      credentialReferencePresent:false,credentialReferenceFresh:false,
+      credentialGrantVerified:false,providerQueried:false,published:false,
+    });
+    await a.query(`INSERT INTO public.tokmetric_connector_credential_references
+      (id,"connectorId","referenceType","secretRef","expiresAt","updatedAt")
+      VALUES ('ref','connector','oauth:sandbox','synthetic-not-a-token',NOW()+interval '1 hour',NOW())`);
+    const recovery=await bStore.readFixtureRecovery({jobId,environment:'sandbox'});
+    assert.equal(recovery?.credentialReferencePresent,true);
+    assert.equal(recovery?.credentialReferenceFresh,true);
+    assert.equal(recovery?.credentialGrantVerified,false);
+    assert.equal((await bStore.readFixtureRecovery({jobId,environment:'production'}))?.credentialReferencePresent,false);
+    await a.query(`UPDATE public.users SET "sessionVersion"=5 WHERE id='publisher'`);
+    assert.equal(await aStore.readFixtureRecovery({jobId,environment:'sandbox'}),null);
+    await a.query(`UPDATE public.users SET "sessionVersion"=4 WHERE id='publisher'`);
+
     const unknown=await aStore.reserve({...intent,idempotencyKey:'fixture:unknown'});
     assert.equal(unknown.kind,'claimed');
     assert.equal((await bStore.reserve({...intent,idempotencyKey:'fixture:unknown'})).kind,'duplicate');
