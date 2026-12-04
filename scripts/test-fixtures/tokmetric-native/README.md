@@ -59,3 +59,18 @@ node_modules/.bin/vitest run src/__tests__/tokmetric-native-signed-session.test.
 
 This complements the real Postgres proof above. It is not a substitute for a
 hosted protected preview connected to an isolated Supabase project.
+
+To combine the application's signed-in route with real, disposable PostgreSQL,
+use the same fixture dependencies and generated SQL above:
+
+```sh
+FIXTURE_SCHEMA_SQL="$proof/schema.sql" \
+FIXTURE_EMBEDDED_POSTGRES_MODULE="$proof/node_modules/embedded-postgres/dist/index.js" \
+  node scripts/test-fixtures/tokmetric-native/signed-route-postgres.mjs
+```
+
+This sends the actual route's reads through Prisma to a new loopback Postgres
+17.6 cluster. The identity gateway reply is simulated, and the only database
+configured from the harness is the disposable one. The test verifies a matched
+approval, database-side session revocation, and that no jobs were created and
+no TikTok requests were made. The parent process destroys the cluster afterward.

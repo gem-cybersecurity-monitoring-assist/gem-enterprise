@@ -1,6 +1,12 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const fixtureDatabaseUrl = process.env.FIXTURE_SIGNED_ROUTE_DATABASE_URL;
+if (fixtureDatabaseUrl &&
+    !/^postgresql:\/\/gem_fixture:[a-f0-9-]{36}@127\.0\.0\.1:[0-9]{1,5}\/postgres$/.test(fixtureDatabaseUrl)) {
+  throw new Error("Signed-route proof requires a disposable loopback database");
+}
+
 const fixtureDb = vi.hoisted(() => ({
   user: { findUnique: vi.fn() },
   workspaceMember: { findFirst: vi.fn() },
@@ -129,4 +135,37 @@ describe("TokMetric native preview with the real gateway session and authority p
     expect((await POST(request(wrapGatewayToken(token)))).status).toBe(403);
     expect(fixtureDb.$queryRaw).not.toHaveBeenCalled();
   });
+
+  it.runIf(Boolean(fixtureDatabaseUrl))("reads real Postgres evidence through the signed-in handler without creating a job", async () => {
+    if (!fixtureDatabaseUrl) throw new Error("The disposable database is required");
+    const { PrismaClient } = await vi.importActual<typeof import("@prisma/client")>("@prisma/client");
+    const database = new PrismaClient({ datasourceUrl: fixtureDatabaseUrl });
+    try {
+      fixtureDb.user.findUnique.mockImplementation((args) => database.user.findUnique(args));
+      fixtureDb.workspaceMember.findFirst.mockImplementation((args) => database.workspaceMember.findFirst(args));
+      fixtureDb.$queryRaw.mockImplementation((strings, ...values) => database.$queryRaw(strings, ...values));
+      expect(await database.publishJob.count()).toBe(0);
+      const result = await POST(request(wrapGatewayToken(token)));
+      expect(result.status).toBe(200);
+      expect(await result.json()).toMatchObject({ data: {
+        evidenceMatched: true, workspacePublishLocked: false, reserved: false, uploaded: false, published: false,
+      } });
+      await database.mediaAsset.update({ where: { id: fixture.assetId }, data: { checksum: "c".repeat(64) } });
+      const changed = await POST(request(wrapGatewayToken(token)));
+      expect(changed.status).toBe(200);
+      expect(await changed.json()).toMatchObject({ data: {
+        evidenceMatched: false, workspacePublishLocked: null, reserved: false, uploaded: false, published: false,
+      } });
+      await database.user.update({ where: { id: account.id }, data: { sessionVersion: account.sessionVersion + 1 } });
+      const revoked = await POST(request(wrapGatewayToken(token)));
+      expect(revoked.status).toBe(401);
+      expect(await revoked.json()).toMatchObject({ error: { code: "SESSION_REVOKED" } });
+      expect(fixtureDb.$queryRaw).toHaveBeenCalledTimes(2);
+      expect(await database.publishJob.count()).toBe(0);
+      expect(transport).toHaveBeenCalledTimes(3);
+    } finally {
+      await database.$disconnect();
+    }
+  });
+
 });
