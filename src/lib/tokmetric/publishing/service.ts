@@ -10,6 +10,7 @@ import {
 } from "@/lib/tokmetric/security";
 import { getAuthorizedTikTokCredential } from "@/lib/tokmetric/oauth/connectors";
 import { getTikTokOAuthConfig } from "@/lib/tokmetric/oauth/config";
+import { claimPublishingJob } from "./claim";
 import { enforceTokMetricPublishingGate, getTokMetricPublishingGate } from "./gates";
 import {
   cancelTikTokPublish,
@@ -429,33 +430,63 @@ export async function initializeVideoPublish(input: InitializeVideoPublishInput)
     isAigc: input.isAigc,
     source: input.source,
     mediaAssetId: mediaAsset.id,
+    approvedAssetChecksum: mediaAsset.checksum,
     file: input.file,
     videoUrl: verifiedUrl?.toString(),
   });
 
-  const existing = await db.publishJob.findUnique({
-    where: { workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey } },
-  });
-  if (existing) {
-    if (existing.objectHash !== version.objectHash) {
-      throw new TokMetricError(409, "IDEMPOTENCY_CONFLICT", "This idempotency key belongs to a different content version.");
-    }
-    throw new TokMetricError(409, "PUBLISH_ALREADY_INITIALIZED", "This publishing request was already initialized. Refresh its status or start a new request.");
-  }
-
-  const job = await db.publishJob.create({
-    data: {
-      workspaceId: input.workspaceId,
-      connectorId: input.connectorId,
-      contentId: content.id,
-      contentVersionId: version.id,
-      requestedById: input.actorId,
-      idempotencyKey: input.idempotencyKey,
-      internalState: "RUNNING",
-      externalState: "NOT_SUBMITTED",
-      objectHash: version.objectHash,
+  const claim = await claimPublishingJob({
+    create: () => db.publishJob.create({
+      data: {
+        workspaceId: input.workspaceId,
+        connectorId: input.connectorId,
+        contentId: content.id,
+        contentVersionId: version.id,
+        requestedById: input.actorId,
+        idempotencyKey: input.idempotencyKey,
+        internalState: "RUNNING",
+        externalState: "NOT_SUBMITTED",
+        objectHash: version.objectHash,
+        attempts: {
+          create: {
+            attempt: 1,
+            state: "RUNNING",
+            safeMetadata: { event: "publish_init_claimed", requestHash },
+          },
+        },
+      },
+    }),
+    isUniqueCollision: (error) => {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") return false;
+      const target = error.meta?.target;
+      return (Array.isArray(target) && target.length === 2
+        && target.includes("workspaceId") && target.includes("idempotencyKey"))
+        || target === "tokmetric_publish_jobs_workspaceId_idempotencyKey_key";
+    },
+    inspectExisting: async () => {
+      const row = await db.publishJob.findUnique({
+        where: { workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey } },
+        include: { attempts: { where: { attempt: 1 }, select: { safeMetadata: true } } },
+      });
+      if (!row) return "missing";
+      const metadata = row.attempts[0]?.safeMetadata;
+      const matchesRequest = metadata && typeof metadata === "object" && !Array.isArray(metadata)
+        && metadata.event === "publish_init_claimed" && metadata.requestHash === requestHash;
+      return row.workspaceId === input.workspaceId
+        && row.requestedById === input.actorId
+        && row.connectorId === input.connectorId
+        && row.contentId === content.id
+        && row.contentVersionId === version.id
+        && row.objectHash === version.objectHash && matchesRequest ? "same" : "different";
     },
   });
+  if (claim.kind === "conflict") {
+    throw new TokMetricError(409, "IDEMPOTENCY_CONFLICT", "This key cannot be used for this publishing request.");
+  }
+  if (claim.kind === "duplicate") {
+    throw new TokMetricError(409, "PUBLISH_ALREADY_INITIALIZED", "This request is already reserved. Check its status before trying again.");
+  }
+  const job = claim.job;
 
   const postInput: TikTokDirectPostInput = {
     title: input.title,
