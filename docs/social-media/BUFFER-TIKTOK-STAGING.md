@@ -51,3 +51,11 @@ cannot mistake the claim for a direct TikTok job. The store is unexposed
 until an approval screen explicitly shows the destination, asset and time
 before approval and a trusted provider media receipt lookup is implemented.
 Do not derive a media receipt from browser-supplied asset metadata.
+
+`tiktok-media-upload.ts` is an unrouted server-side transport candidate for
+separately consented media preparation. It verifies the bytes against the
+approved SHA-256 digest, reserves the attempt before transfer, and requires
+a ready video receipt matching size and MIME type. Starts with the documented
+one-shot upload path (up to 100 MiB); larger resumable uploads stay disabled.
+No public link or private object URL is passed to Buffer, and no post is created.
+See [Buffer's media upload contract](https://developers.buffer.com/guides/hosting-media.html).
