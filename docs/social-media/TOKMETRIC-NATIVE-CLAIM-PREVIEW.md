@@ -1,0 +1,31 @@
+# Native TokMetric claim preview
+
+This draft connects GEM's existing same-project gateway session to a read-only
+exact-media and independent-approval check. It does not modify the existing
+publishing endpoints and cannot approve, reserve, upload, or post.
+
+Use a protected Vercel **Preview** with an isolated fixture workspace and
+the existing same-project gateway and scoped Postgres configuration. Set
+`TOKMETRIC_DIRECT_POST_CLAIM_PREVIEW_ENABLED=true` and pin the fixture with
+`TOKMETRIC_DIRECT_POST_CLAIM_PREVIEW_WORKSPACE_ID` in that Preview only.
+Leave both TikTok publishing flags off; either enabled flag makes the preview
+unavailable. No new secrets are used. Do not attach a production workspace to
+a preview accepting fixture validation requests.
+
+As an active member with `publish:content`, use a same-origin POST to
+`/api/tokmetric/publishing/claim-preview` with fixture workspace, connector,
+content, version, approval and asset IDs plus the expected SHA-256 media
+checksum and content object hash. The route returns only whether the evidence
+matched, the workspace lock state when evidence matched, and three explicit
+false values for reservation, upload and publication. An approved asset digest
+is evidence only, not a verification of a new video upload.
+
+A route response is not a successful TikTok audit, creator consent, commercial
+disclosure, moderation check, or proof of a provider post. Before enabling any
+production write, integrate a same-project atomic claim, durable provider
+receipts and reconciliation, retain exact content settings and creator consent,
+and certify the overlap and lost-reply cases with two independent database
+connections, fake TikTok transport, and exact hosted checks.
+
+Rollback: unset the preview flag or revert the preview-only commit. No database
+rollback is needed.
