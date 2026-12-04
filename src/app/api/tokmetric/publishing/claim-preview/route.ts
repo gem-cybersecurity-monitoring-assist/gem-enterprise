@@ -25,6 +25,8 @@ const schema = z.object({
   approvalId: id, assetId: id, checksum: sha256, objectHash: sha256,
 }).strict();
 
+type ClaimPreviewPayload = Omit<Parameters<typeof readTokMetricClaimEvidence>[1], "actorId" | "sessionVersion">;
+
 export async function POST(request: NextRequest) {
   const cid = correlationId(request);
   try {
@@ -34,7 +36,7 @@ export async function POST(request: NextRequest) {
     requireSameOriginRequest(request);
     const session = await requireSocialConnectorSession(request, true);
     const workspace = process.env.TOKMETRIC_DIRECT_POST_CLAIM_PREVIEW_WORKSPACE_ID?.trim();
-    const input = await parseJson(request, schema);
+    const input = await parseJson(request, schema) as ClaimPreviewPayload;
     if (input.workspaceId !== workspace) {
       throw new TokMetricError(403, "CLAIM_PREVIEW_WORKSPACE_FORBIDDEN", "This workspace is not enabled for claim preview.");
     }
