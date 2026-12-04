@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  requireSocialConnectorSession,
-  requireSocialConnectorWorkspace,
-  tokMetricConnectorDatabase,
-} from "@/lib/social-media/connector-authority";
+import { getNativeGatewayAuthority } from "@/lib/tokmetric/publishing/native-gateway-store";
 import {
   isTokMetricClaimPreviewEnabled,
   readTokMetricClaimEvidence,
@@ -12,7 +8,6 @@ import {
 import {
   correlationId,
   parseJson,
-  requirePermission,
   requireSameOriginRequest,
   TokMetricError,
   tokMetricErrorResponse,
@@ -34,22 +29,13 @@ export async function POST(request: NextRequest) {
       throw new TokMetricError(404, "DIRECT_POST_CLAIM_PREVIEW_DISABLED", "Claim preview is unavailable.");
     }
     requireSameOriginRequest(request);
-    const session = await requireSocialConnectorSession(request, true);
     const workspace = process.env.TOKMETRIC_DIRECT_POST_CLAIM_PREVIEW_WORKSPACE_ID?.trim();
     const input = await parseJson(request, schema) as ClaimPreviewPayload;
     if (input.workspaceId !== workspace) {
       throw new TokMetricError(403, "CLAIM_PREVIEW_WORKSPACE_FORBIDDEN", "This workspace is not enabled for claim preview.");
     }
-    const sessionVersion = session.sessionVersion;
-    const database = tokMetricConnectorDatabase(session);
-    if (session.authSource !== "supabase_gateway" || !database ||
-        typeof sessionVersion !== "number" || !Number.isSafeInteger(sessionVersion) || sessionVersion < 0) {
-      throw new TokMetricError(503, "CLAIM_PREVIEW_BACKEND_REQUIRED", "Claim preview requires a verified database for this gateway session.");
-    }
-    const membership = await requireSocialConnectorWorkspace(input.workspaceId, session, database);
-    if (!membership) throw new TokMetricError(403, "WORKSPACE_FORBIDDEN", "Workspace membership is required.");
-    requirePermission(membership, "publish", "content");
-    const row = await readTokMetricClaimEvidence(database, { ...input, actorId: session.userId, sessionVersion });
+    const { database, actorId, sessionVersion } = await getNativeGatewayAuthority(request, input.workspaceId);
+    const row = await readTokMetricClaimEvidence(database, { ...input, actorId, sessionVersion });
     return NextResponse.json({ ok: true, correlationId: cid, data: {
       evidenceMatched: row !== null,
       workspacePublishLocked: row?.publishLocked ?? null,

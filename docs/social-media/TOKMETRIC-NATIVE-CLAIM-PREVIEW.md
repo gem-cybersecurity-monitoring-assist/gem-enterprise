@@ -29,3 +29,11 @@ connections, fake TikTok transport, and exact hosted checks.
 
 Rollback: unset the preview flag or revert the preview-only commit. No database
 rollback is needed.
+
+The preview route and the fixture store share the same authenticated database
+selector. The store is not exposed over HTTP and cannot be activated in
+production. Its persistence methods additionally require the isolated preview
+workspace, both publishing flags off, and
+`TOKMETRIC_NATIVE_STORE_FIXTURE_ENABLED=true`. They accept only synthetic
+request keys, job IDs and receipts. The adapter does not call TikTok; do not
+treat a stored fixture receipt as an upload or a published post.

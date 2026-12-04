@@ -31,3 +31,17 @@ reviewed server adapter; verify the actual authenticated protected preview with
 an isolated workspace and fake provider; track native provider approval
 separately. No live feature flag, publishing route, credentials, or schema
 migration is changed by this fixture.
+
+To exercise the actual application adapter rather than the standalone proof,
+keep the temporary fixture directory from the commands above and run from the
+repository root after Prisma generation:
+
+```sh
+FIXTURE_SCHEMA_SQL="$proof/schema.sql" \
+FIXTURE_EMBEDDED_POSTGRES_MODULE="$proof/node_modules/embedded-postgres/dist/index.js" \
+  node --import tsx --test scripts/test-fixtures/tokmetric-native/gateway-adapter.test.mts
+```
+
+This starts a separate disposable cluster and directly calls the app store with
+two generated Prisma clients. It proves persistence and recovery, not hosted
+sign-in, provider authorization or posting.
