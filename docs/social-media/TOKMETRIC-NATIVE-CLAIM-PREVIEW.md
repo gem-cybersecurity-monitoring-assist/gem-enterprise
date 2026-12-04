@@ -64,3 +64,21 @@ Expired/unscoped approvals and stale creator choices are rejected rather
 than silently changing the post. Older jobs still block duplicates and
 are neither replayed nor backfilled. The read-only preview does not itself
 persist consent or enable the native provider.
+
+## Delivery evidence
+
+The [TikTok status contract](https://developers.tiktok.com/docs/en/content-posting-api-reference-get-video-status)
+distinguishes a draft arriving in the creator's inbox from successful delivery.
+Only the exact `PUBLISH_COMPLETE` status confirms a published post. A private
+post may be complete without a public video ID. For any workflow expected to
+be publicly viewable, keep public verification separate: require the exact
+provider-issued public post ID and confirm the result on TikTok. Preserve the
+original digits of numeric IDs; JavaScript's default number parser can round
+them. An initialization receipt, inbox delivery, fixture, or unknown
+provider status cannot establish publication.
+
+Before any live delivery check, reconcile this deployment and intended use
+with the production app's actual approval and audit record. TikTok's
+[Direct Post guidelines](https://developers.tiktok.com/docs/en/content-sharing-guidelines)
+exclude internal-only upload utilities and distinguish audit status from API
+access. Do not infer public posting eligibility from scope approval alone.
