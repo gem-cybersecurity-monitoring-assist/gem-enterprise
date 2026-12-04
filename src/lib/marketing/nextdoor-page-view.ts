@@ -27,7 +27,7 @@ export function installNextdoorPageView(browser: NextdoorPixelWindow, document: 
   if (browser.ndp || document.getElementById("gem-nextdoor-page-view")) return null;
   const pixel: Pixel = Object.assign(
     (...args: unknown[]) => {
-      if (pixel.handleRequest) pixel.handleRequest.apply(pixel, args);
+      if (pixel.handleRequest) pixel.handleRequest.call(pixel, ...args);
       else pixel.queue.push(args);
     },
     { queue: [] as unknown[][], v: 1 },
