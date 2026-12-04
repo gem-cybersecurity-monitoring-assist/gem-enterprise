@@ -37,3 +37,11 @@ workspace, both publishing flags off, and
 `TOKMETRIC_NATIVE_STORE_FIXTURE_ENABLED=true`. They accept only synthetic
 request keys, job IDs and receipts. The adapter does not call TikTok; do not
 treat a stored fixture receipt as an upload or a published post.
+
+The existing publishing initializer and the gateway fixture use the same
+claim/start/persist sequence. The transport runs only after the store commits
+a new claim; duplicates are rejected and ambiguous results are never retried
+here. The gateway fixture uses a synthetic receipt with no network call.
+This shared sequencing does not grant gateway sessions production access or
+change any release flag. The provider and signed-in production gateway still
+need a protected acceptance run before activation.

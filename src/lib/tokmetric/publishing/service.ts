@@ -11,6 +11,7 @@ import {
 import { getAuthorizedTikTokCredential } from "@/lib/tokmetric/oauth/connectors";
 import { getTikTokOAuthConfig } from "@/lib/tokmetric/oauth/config";
 import { claimPublishingJob } from "./claim";
+import { runGuardedPublishInitialization } from "./guarded-initialization";
 import { enforceTokMetricPublishingGate, getTokMetricPublishingGate } from "./gates";
 import {
   cancelTikTokPublish,
@@ -435,61 +436,6 @@ export async function initializeVideoPublish(input: InitializeVideoPublishInput)
     videoUrl: verifiedUrl?.toString(),
   });
 
-  const claim = await claimPublishingJob({
-    create: () => db.publishJob.create({
-      data: {
-        workspaceId: input.workspaceId,
-        connectorId: input.connectorId,
-        contentId: content.id,
-        contentVersionId: version.id,
-        requestedById: input.actorId,
-        idempotencyKey: input.idempotencyKey,
-        internalState: "RUNNING",
-        // The reservation authorizes exactly one outbound call. A crash or
-        // missing response after this point cannot prove TikTok did not act.
-        externalState: "UNKNOWN",
-        objectHash: version.objectHash,
-        attempts: {
-          create: {
-            attempt: 1,
-            state: "RUNNING",
-            safeMetadata: { event: "publish_init_claimed", requestHash },
-          },
-        },
-      },
-    }),
-    isUniqueCollision: (error) => {
-      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") return false;
-      const target = error.meta?.target;
-      return (Array.isArray(target) && target.length === 2
-        && target.includes("workspaceId") && target.includes("idempotencyKey"))
-        || target === "tokmetric_publish_jobs_workspaceId_idempotencyKey_key";
-    },
-    inspectExisting: async () => {
-      const row = await db.publishJob.findUnique({
-        where: { workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey } },
-        include: { attempts: { where: { attempt: 1 }, select: { safeMetadata: true } } },
-      });
-      if (!row) return "missing";
-      const metadata = row.attempts[0]?.safeMetadata;
-      const matchesRequest = metadata && typeof metadata === "object" && !Array.isArray(metadata)
-        && metadata.event === "publish_init_claimed" && metadata.requestHash === requestHash;
-      return row.workspaceId === input.workspaceId
-        && row.requestedById === input.actorId
-        && row.connectorId === input.connectorId
-        && row.contentId === content.id
-        && row.contentVersionId === version.id
-        && row.objectHash === version.objectHash && matchesRequest ? "same" : "different";
-    },
-  });
-  if (claim.kind === "conflict") {
-    throw new TokMetricError(409, "IDEMPOTENCY_CONFLICT", "This key cannot be used for this publishing request.");
-  }
-  if (claim.kind === "duplicate") {
-    throw new TokMetricError(409, "PUBLISH_ALREADY_INITIALIZED", "This request is already reserved. Check its status before trying again.");
-  }
-  const job = claim.job;
-
   const postInput: TikTokDirectPostInput = {
     title: input.title,
     privacyLevel: input.privacyLevel,
@@ -505,65 +451,108 @@ export async function initializeVideoPublish(input: InitializeVideoPublishInput)
     videoUrl: verifiedUrl?.toString(),
   };
 
-  try {
-    const initialized = await initializeTikTokDirectPost(credential.accessToken, postInput);
-    const externalState = input.source === "FILE_UPLOAD" ? "UPLOAD_INITIALIZED" : "PROCESSING";
-    const internalState = input.source === "FILE_UPLOAD" ? "RUNNING" : "WAITING_FOR_PLATFORM";
-    await db.publishJob.update({
-      where: { id: job.id },
-      data: { externalRequestId: initialized.publishId, externalState, internalState },
-    });
-    await addJobAttempt(job.id, internalState, {
-      requestHash,
-      source: input.source,
-      privacyLevel: input.privacyLevel,
-      titleLength: input.title.length,
-      brandContentToggle: input.brandContentToggle,
-      brandOrganicToggle: input.brandOrganicToggle,
-      isAigc: input.isAigc,
-      chunkPlan,
-      fileName: input.file?.name,
-      verifiedMediaHost: verifiedUrl?.hostname,
-      publishId: initialized.publishId,
-    });
-    await emitTokMetricAudit({
-      workspaceId: input.workspaceId,
-      actorId: input.actorId,
-      action: "tokmetric.tiktok.publish_initialized",
-      entityType: "publish_job",
-      entityId: job.id,
-      correlationId: input.correlationId,
-      outcome: "success",
-      sourceChannel: "website",
-      metadata: { source: input.source, publishId: initialized.publishId, privacyLevel: input.privacyLevel },
-    });
-    await emitDomainEvent({
-      workspaceId: input.workspaceId,
-      aggregateType: "publish_job",
-      aggregateId: job.id,
-      eventType: "TIKTOK_VIDEO_PUBLISH_INITIALIZED",
-      correlationId: input.correlationId,
-      metadata: { source: input.source, publishId: initialized.publishId },
-    });
+  return runGuardedPublishInitialization({
+    claim: async () => {
+      const claim = await claimPublishingJob({
+        create: () => db.publishJob.create({
+          data: {
+            workspaceId: input.workspaceId,
+            connectorId: input.connectorId,
+            contentId: content.id,
+            contentVersionId: version.id,
+            requestedById: input.actorId,
+            idempotencyKey: input.idempotencyKey,
+            internalState: "RUNNING",
+            // The reservation authorizes exactly one outbound call. A crash or
+            // missing response after this point cannot prove TikTok did not act.
+            externalState: "UNKNOWN",
+            objectHash: version.objectHash,
+            attempts: {
+              create: {
+                attempt: 1,
+                state: "RUNNING",
+                safeMetadata: { event: "publish_init_claimed", requestHash },
+              },
+            },
+          },
+        }),
+        isUniqueCollision: (error) => {
+          if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") return false;
+          const target = error.meta?.target;
+          return (Array.isArray(target) && target.length === 2
+            && target.includes("workspaceId") && target.includes("idempotencyKey"))
+            || target === "tokmetric_publish_jobs_workspaceId_idempotencyKey_key";
+        },
+        inspectExisting: async () => {
+          const row = await db.publishJob.findUnique({
+            where: { workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey } },
+            include: { attempts: { where: { attempt: 1 }, select: { safeMetadata: true } } },
+          });
+          if (!row) return "missing";
+          const metadata = row.attempts[0]?.safeMetadata;
+          const matchesRequest = metadata && typeof metadata === "object" && !Array.isArray(metadata)
+            && metadata.event === "publish_init_claimed" && metadata.requestHash === requestHash;
+          return row.workspaceId === input.workspaceId
+            && row.requestedById === input.actorId
+            && row.connectorId === input.connectorId
+            && row.contentId === content.id
+            && row.contentVersionId === version.id
+            && row.objectHash === version.objectHash && matchesRequest ? "same" : "different";
+        },
+      });
+      return claim.kind === "claimed" ? { kind: "claimed", jobId: claim.job.id } : claim;
+    },
+    initialize: () => initializeTikTokDirectPost(credential.accessToken, postInput),
+    persist: async (jobId, initialized) => {
+      const externalState = input.source === "FILE_UPLOAD" ? "UPLOAD_INITIALIZED" : "PROCESSING";
+      const internalState = input.source === "FILE_UPLOAD" ? "RUNNING" : "WAITING_FOR_PLATFORM";
+      await db.publishJob.update({
+        where: { id: jobId },
+        data: { externalRequestId: initialized.publishId, externalState, internalState },
+      });
+      await addJobAttempt(jobId, internalState, {
+        requestHash,
+        source: input.source,
+        privacyLevel: input.privacyLevel,
+        titleLength: input.title.length,
+        brandContentToggle: input.brandContentToggle,
+        brandOrganicToggle: input.brandOrganicToggle,
+        isAigc: input.isAigc,
+        chunkPlan,
+        fileName: input.file?.name,
+        verifiedMediaHost: verifiedUrl?.hostname,
+        publishId: initialized.publishId,
+      });
+      await emitTokMetricAudit({
+        workspaceId: input.workspaceId,
+        actorId: input.actorId,
+        action: "tokmetric.tiktok.publish_initialized",
+        entityType: "publish_job",
+        entityId: jobId,
+        correlationId: input.correlationId,
+        outcome: "success",
+        sourceChannel: "website",
+        metadata: { source: input.source, publishId: initialized.publishId, privacyLevel: input.privacyLevel },
+      });
+      await emitDomainEvent({
+        workspaceId: input.workspaceId,
+        aggregateType: "publish_job",
+        aggregateId: jobId,
+        eventType: "TIKTOK_VIDEO_PUBLISH_INITIALIZED",
+        correlationId: input.correlationId,
+        metadata: { source: input.source, publishId: initialized.publishId },
+      });
 
-    return {
-      jobId: job.id,
-      publishId: initialized.publishId,
-      uploadUrl: initialized.uploadUrl,
-      chunkPlan: chunkPlan ?? null,
-      source: input.source,
-      processingNotice: "TikTok processing may take several minutes. Keep this page open to follow the status.",
-    };
-  } catch {
-    // A transport, persistence, or audit failure is not a provider verdict.
-    // Preserve UNKNOWN if no receipt was saved, and preserve the receipt and
-    // state if a subsequent write failed. Never issue another init here.
-    throw new TokMetricError(
-      502,
-      "PUBLISH_INITIALIZATION_UNCONFIRMED",
-      "TikTok publishing could not be confirmed. Check the existing job and TikTok before trying again.",
-    );
-  }
+      return {
+        jobId,
+        publishId: initialized.publishId,
+        uploadUrl: initialized.uploadUrl,
+        chunkPlan: chunkPlan ?? null,
+        source: input.source,
+        processingNotice: "TikTok processing may take several minutes. Keep this page open to follow the status.",
+      };
+    },
+  });
 }
 
 export async function markVideoUploadComplete(input: { workspaceId: string; jobId: string; actorId: string; correlationId: string }) {

@@ -1,6 +1,7 @@
 import {pathToFileURL} from 'node:url';
 import {PrismaClient} from '@prisma/client';
 import {createNativeGatewayStore} from '../../../src/lib/tokmetric/publishing/native-gateway-store.ts';
+import {initializeNativeGatewayFixture} from '../../../src/lib/tokmetric/publishing/native-gateway-fixture-initialization.ts';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:net';
 import {randomUUID} from 'node:crypto';
@@ -92,6 +93,20 @@ test('GEM gateway adapter persists claims and receipts on Postgres 17.6 with two
     assert.equal((await two.publishJob.findUnique({where:{id:unknown.jobId}})).externalState,'UNKNOWN');
     await assert.rejects(aStore.reserve({...intent,idempotencyKey:'fixture:invalid',checksum:'different'}),
       e=>e.code==='TOKMETRIC_NATIVE_CLAIM_DENIED');
+    const fixtureIntent={...intent,idempotencyKey:'fixture:orchestrated'};
+    const starts=await Promise.allSettled([one,two].map(database=>initializeNativeGatewayFixture(
+      {database,workspaceId:'workspace',actorId:'publisher',sessionVersion:4},fixtureIntent)));
+    assert.deepEqual(starts.map(result=>result.status).sort(),['fulfilled','rejected']);
+    const success=starts.find(result=>result.status==='fulfilled');
+    const duplicate=starts.find(result=>result.status==='rejected');
+    assert.equal(duplicate?.reason?.code,'PUBLISH_ALREADY_INITIALIZED');
+    if (!success) throw Error('Expected one fixture receipt');
+    assert.equal(success.value.uploaded,false);
+    assert.equal(success.value.published,false);
+    const finished=await one.publishJob.findUnique({where:{id:success.value.jobId}});
+    assert.equal(finished?.externalRequestId,success.value.fixtureReceipt);
+    assert.equal(finished?.externalState,'UPLOAD_INITIALIZED');
+    assert.equal(await one.publishJob.count({where:{idempotencyKey:fixtureIntent.idempotencyKey}}),1);
   } finally {
     await Promise.allSettled([one.$disconnect(),two.$disconnect(),a.end(),b.end()]);
     await pg.stop();
