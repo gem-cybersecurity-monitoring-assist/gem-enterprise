@@ -13,7 +13,7 @@ type EvidenceInput = {
   objectHash: string;
 };
 
-type CheckRow = { publishLocked: boolean };
+type CheckRow = { publishLocked: boolean; fileSize: number; mimeType: string };
 
 export function isTokMetricClaimPreviewEnabled(env = process.env) {
   return env.VERCEL_ENV === "preview"
@@ -33,7 +33,8 @@ export async function readTokMetricClaimEvidence(
   i: EvidenceInput,
 ): Promise<CheckRow | null> {
   const rows = await database.$queryRaw<CheckRow[]>`
-    SELECT (w."globalEmergencyLock" OR w."publishingDisabled" OR w."connectorDisabled") AS "publishLocked"
+    SELECT (w."globalEmergencyLock" OR w."publishingDisabled" OR w."connectorDisabled") AS "publishLocked",
+      x."fileSize", x."mimeType"
     FROM public.tokmetric_workspaces w
     JOIN public.tokmetric_organizations o ON o.id = w."organizationId" AND o.status = 'active'
     JOIN public.tokmetric_workspace_members m ON m."workspaceId" = w.id AND m."userId" = ${i.actorId} AND m.status = 'active'

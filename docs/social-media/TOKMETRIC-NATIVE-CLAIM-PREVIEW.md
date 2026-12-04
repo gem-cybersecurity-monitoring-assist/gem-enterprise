@@ -45,3 +45,14 @@ here. The gateway fixture uses a synthetic receipt with no network call.
 This shared sequencing does not grant gateway sessions production access or
 change any release flag. The provider and signed-in production gateway still
 need a protected acceptance run before activation.
+
+To validate consent and creator-control wiring through the actual initializer,
+a protected Preview can also set `TOKMETRIC_SIGNED_INIT_PREVIEW_ENABLED=true`.
+Send the normal file-upload fields plus `contentVersionId`, `approvalId` and
+`objectHash` to the initializer with the header `x-tokmetric-publish-preview: 1`.
+This requires the same explicit workspace and both publishing flags off, the
+real signed-in workspace permission, exact file evidence, all four rights and
+consent confirmations, and a synthetic private creator profile. No job,
+receipt, credential access or TikTok request is produced. A preview request
+never falls back to live initialization. This is not a TikTok-side consent,
+current creator settings, or live publication result.
