@@ -67,3 +67,20 @@ over the exact workspace, organization, authorization, bytes, and provider
 asset ID. The scheduling intent must carry the upload authorization ID.
 The caller must implement the independent, authenticated upload-only consent
 check; these methods do not create consent or expose routes.
+
+The preview-only consent endpoint records explicit permission to transfer
+one owned video to the configured Buffer organization. The signed grant is
+valid for 15 minutes and the upload claim rechecks the current identity,
+session version, workspace permissions and digest. Even when enabled, this
+endpoint only records consent. It cannot upload or publish anything.
+Enable `TOKMETRIC_BUFFER_UPLOAD_CONSENT_PREVIEW_ENABLED` only on a protected
+preview with an authorized test workspace pinned by `TOKMETRIC_BUFFER_UPLOAD_CONSENT_PREVIEW_WORKSPACE_ID` and a dedicated 32-byte hex secret
+in `TOKMETRIC_BUFFER_CONSENT_SIGNING_KEY`. The provider receipt key stays
+separate. The next preview step is displaying the exact asset and destination
+in the existing review screen and wiring approved private storage retrieval.
+
+The preview form is part of the existing TokMetric Video Studio and appears
+only for the pinned eligible workspace, with the exact account handle set via
+`TOKMETRIC_BUFFER_UPLOAD_CONSENT_PREVIEW_HANDLE`. Changing the selected asset
+clears the prior confirmation. The form records file-transfer permission;
+caption/time review and all actual upload/publish controls remain separate.
