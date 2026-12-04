@@ -92,3 +92,12 @@ rejects redirects and foreign objects, streams at most 32 MiB and verifies
 SHA-256 before handing bytes to the upload adapter. It remains unrouted and
 needs a dedicated read credential against the authorized private render bucket.
 See [Supabase private object downloads](https://supabase.com/docs/guides/storage/serving/downloads).
+
+The read-only exact-post review in Video Studio requires the consent-preview
+configuration plus `TOKMETRIC_BUFFER_POST_REVIEW_PREVIEW_ENABLED` and the
+preview-specific `TOKMETRIC_BUFFER_POST_REVIEW_PREVIEW_CHANNEL_ID` and
+`TOKMETRIC_BUFFER_POST_REVIEW_PREVIEW_SERVICE_ID` pinned to the same Buffer
+destination. It re-reads the exact saved, current approved content version
+and owned video, then displays the stored caption, account, fingerprint and
+proposed UTC time. A fingerprint is not approval; the preview only returns
+`approved: false` and `scheduled: false`. It has no provider or write calls.

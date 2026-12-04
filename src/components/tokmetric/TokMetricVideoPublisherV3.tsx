@@ -19,6 +19,7 @@ import {
   type TikTokPublishStatus,
   type TikTokVideoSource,
 } from "@/lib/tokmetric/publishing/types";
+import { BufferPostReviewPreview } from "./BufferPostReviewPreview";
 import { BufferUploadConsentPreview } from "./BufferUploadConsentPreview";
 import { GemVideoPlayer } from "@/components/video/GemVideoPlayer";
 import { explainTokMetricPublishingContextError } from "@/lib/tokmetric/publishing/readiness";
@@ -37,6 +38,7 @@ type WorkspaceContext = {
   contents: Array<{
     id: string;
     title: string;
+    currentVersionId?: string | null;
     caption: string | null;
     script: string | null;
     hashtags: string[];
@@ -46,6 +48,7 @@ type WorkspaceContext = {
 
 type PublishingContext = {
   bufferConsent?: { workspaceId: string; handle: string };
+  bufferPostReview?: boolean;
   gatewayPreflight?: boolean;
   gate: {
     environment: "sandbox" | "production";
@@ -692,6 +695,16 @@ export function TokMetricVideoPublisherV3() {
         <BufferUploadConsentPreview
           key={`${workspaceId}:${context.bufferConsent.handle}:${mediaAsset.id}:${mediaAsset.checksum}`}
           handle={context.bufferConsent.handle}
+          asset={mediaAsset}
+        />
+      )}
+
+      {mediaAsset && content?.currentVersionId && context.bufferPostReview && context.bufferConsent?.workspaceId === workspaceId && (
+        <BufferPostReviewPreview
+          key={`${workspaceId}:${context.bufferConsent.handle}:${content.currentVersionId}:${mediaAsset.id}:${mediaAsset.checksum}`}
+          handle={context.bufferConsent.handle}
+          contentId={content.id}
+          contentVersionId={content.currentVersionId}
           asset={mediaAsset}
         />
       )}
