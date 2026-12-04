@@ -1,0 +1,33 @@
+# Native TikTok claim and receipt proof
+
+This is a disposable engineering fixture, not a replacement for GEM's
+publishing service. It starts a local-only Postgres 17.6 server, applies DDL
+generated from this checkout's Prisma schema, opens two independently
+identified database sessions, and uses an injected fake provider. It does not
+use any production URL, token, table, fixture user, or TikTok API.
+
+With Node 24, repository dependencies installed, and a non-root account on
+Linux, run from the root of this checkout:
+
+```sh
+proof="$(mktemp -d)"
+cp scripts/test-fixtures/tokmetric-native/*.mjs "$proof/"
+node_modules/.bin/prisma migrate diff --from-empty \
+  --to-schema-datamodel prisma/schema.prisma --script >"$proof/schema.sql"
+(cd "$proof" && npm install --no-save --no-audit --no-fund \
+  embedded-postgres@17.6.0-beta.15 pg@8.23.1 && \
+  FIXTURE_SCHEMA_SQL="$proof/schema.sql" node --test server-postgres.test.mjs)
+```
+
+The suite checks one durable claim and provider receipt across overlapping
+requests, conflict on changed request settings, no resend after a missing
+provider reply or failed receipt storage, protection against receipt overwrite,
+and denial before new work for unapproved media. The serializable retry loop
+handles database conflicts only; the fake provider starts after the claim
+commits. A second confirmed receipt never replaces the first.
+
+Remaining: bind the production-selected project, actor and exact approval to a
+reviewed server adapter; verify the actual authenticated protected preview with
+an isolated workspace and fake provider; track native provider approval
+separately. No live feature flag, publishing route, credentials, or schema
+migration is changed by this fixture.
