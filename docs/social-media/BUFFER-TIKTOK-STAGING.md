@@ -84,3 +84,11 @@ only for the pinned eligible workspace, with the exact account handle set via
 `TOKMETRIC_BUFFER_UPLOAD_CONSENT_PREVIEW_HANDLE`. Changing the selected asset
 clears the prior confirmation. The form records file-transfer permission;
 caption/time review and all actual upload/publish controls remain separate.
+
+The private video loader candidate joins the owned asset to a completed
+render and its trusted, authenticated upload audit record in the same database.
+It rechecks separate consent, reconstructs the single private Storage URL,
+rejects redirects and foreign objects, streams at most 32 MiB and verifies
+SHA-256 before handing bytes to the upload adapter. It remains unrouted and
+needs a dedicated read credential against the authorized private render bucket.
+See [Supabase private object downloads](https://supabase.com/docs/guides/storage/serving/downloads).
