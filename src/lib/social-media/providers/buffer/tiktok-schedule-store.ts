@@ -12,6 +12,7 @@ const intentSchema = z.object({
   channelId: z.string().min(1),
   serviceId: z.string().min(1),
   mediaAssetId: z.string().min(1),
+  authorizationId: z.string().trim().min(1).max(256),
   assetSha256: z.string().regex(/^[a-f0-9]{64}$/),
   bufferAssetId: z.string().min(1),
   dueAt: z.string().datetime({ precision: 3 }),

@@ -59,3 +59,11 @@ a ready video receipt matching size and MIME type. Starts with the documented
 one-shot upload path (up to 100 MiB); larger resumable uploads stay disabled.
 No public link or private object URL is passed to Buffer, and no post is created.
 See [Buffer's media upload contract](https://developers.buffer.com/guides/hosting-media.html).
+
+The upload receipt store uses namespaced existing idempotency rows, with
+upload consent bounded to 24 hours and records kept for 30 days. It requires
+a separate managed signing key (at least 32 bytes), and validates an HMAC
+over the exact workspace, organization, authorization, bytes, and provider
+asset ID. The scheduling intent must carry the upload authorization ID.
+The caller must implement the independent, authenticated upload-only consent
+check; these methods do not create consent or expose routes.

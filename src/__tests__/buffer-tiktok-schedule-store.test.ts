@@ -16,7 +16,7 @@ const when = new Date("2030-01-01T00:00:00.000Z");
 const payload = {
   script: null, caption: request.caption, hashtags: [],
   mediaAssetIds: ["asset"],
-  settings: { bufferTikTok: { ...target, mediaAssetId: "asset", assetSha256,
+  settings: { bufferTikTok: { ...target, mediaAssetId: "asset", authorizationId: "upload-consent", assetSha256,
     bufferAssetId: request.bufferAssetId, dueAt, consentToSchedule: true, rightsConfirmed: true } },
 };
 const objectHash = contentHash(payload);
