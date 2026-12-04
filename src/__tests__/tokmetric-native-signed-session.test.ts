@@ -1,0 +1,132 @@
+import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const fixtureDb = vi.hoisted(() => ({
+  user: { findUnique: vi.fn() },
+  workspaceMember: { findFirst: vi.fn() },
+  $queryRaw: vi.fn(),
+}));
+vi.mock("@prisma/client", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@prisma/client")>();
+  return { ...original, PrismaClient: class FixtureClient {
+    user = fixtureDb.user;
+    workspaceMember = fixtureDb.workspaceMember;
+    $queryRaw = fixtureDb.$queryRaw;
+  } };
+});
+vi.mock("@/lib/db", () => ({ db: {
+  user: { findUnique: () => { throw new Error("Unexpected shared database access"); } },
+  workspaceMember: { findFirst: () => { throw new Error("Unexpected shared database access"); } },
+} }));
+
+import { POST } from "@/app/api/tokmetric/publishing/claim-preview/route";
+import { SESSION_COOKIE } from "@/lib/auth";
+import { wrapGatewayToken } from "@/lib/supabase-gateway";
+
+const origin = "https://tokmetric-preview.example.test";
+const project = "abcdefghijklmnopqrst";
+const gateway = `https://${project}.supabase.co/functions/v1`;
+const token = "test-only-gateway-session-token";
+const workspaceId = "fixture-workspace";
+const fixture = {
+  workspaceId, connectorId: "connector", contentId: "content", versionId: "version",
+  approvalId: "approval", assetId: "asset", checksum: "a".repeat(64), objectHash: "b".repeat(64),
+};
+const account = {
+  id: "fixture-publisher", email: "publisher@example.test", role: "admin",
+  organizationId: "fixture-org", isActive: true, status: "active", sessionVersion: 7,
+};
+function request(cookie?: string) {
+  return new NextRequest(origin + "/api/tokmetric/publishing/claim-preview", {
+    method: "POST", headers: {
+      origin, "content-type": "application/json",
+      ...(cookie ? { cookie: `${SESSION_COOKIE}=${cookie}` } : {}),
+    }, body: JSON.stringify(fixture),
+  });
+}
+
+describe("TokMetric native preview with the real gateway session and authority path", () => {
+  let transport: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("TOKMETRIC_DIRECT_POST_CLAIM_PREVIEW_ENABLED", "true");
+    vi.stubEnv("TOKMETRIC_DIRECT_POST_CLAIM_PREVIEW_WORKSPACE_ID", workspaceId);
+    vi.stubEnv("TOKMETRIC_LIVE_PUBLISHING_ENABLED", "false");
+    vi.stubEnv("TOKMETRIC_SANDBOX_PUBLISHING_ENABLED", "false");
+    vi.stubEnv("SOCIAL_GATEWAY_DIRECT_TRANSACTIONS_ENABLED", "true");
+    vi.stubEnv("GEM_SUPABASE_GATEWAY_BASE_URL", gateway);
+    vi.stubEnv("GEM_SUPABASE_GATEWAY_ANON_KEY", "fixture-only");
+    vi.stubEnv("GEM_SOCIAL_POSTGRES_PRISMA_URL", `postgresql://postgres@db.${project}.supabase.co/postgres`);
+    fixtureDb.user.findUnique.mockResolvedValue(account);
+    fixtureDb.workspaceMember.findFirst.mockResolvedValue({
+      role: { permissions: [{ action: "publish", scope: "content" }] },
+    });
+    fixtureDb.$queryRaw.mockResolvedValue([{ publishLocked: false }]);
+    transport = vi.fn(async (url: string, init: RequestInit) => {
+      if (url !== gateway + "/gem-auth-gateway" || init.method !== "POST") {
+        throw new Error("Unexpected network destination in fixture");
+      }
+      const body = JSON.parse(String(init.body));
+      if (body.action !== "verify" || body.token !== token) return Response.json({}, { status: 401 });
+      return Response.json({ session: {
+        userId: account.id, email: account.email, role: account.role,
+        sessionVersion: account.sessionVersion, kycStatus: "approved", entitlements: [],
+      } });
+    });
+    vi.stubGlobal("fetch", transport);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("resolves the gateway cookie, rechecks active DB membership, and reads exact approval without provider traffic", async () => {
+    const result = await POST(request(wrapGatewayToken(token)));
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({ data: {
+      evidenceMatched: true, workspacePublishLocked: false, reserved: false, uploaded: false, published: false,
+    } });
+    expect(transport).toHaveBeenCalledTimes(1);
+    expect(fixtureDb.user.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { id: account.id } }));
+    expect(fixtureDb.workspaceMember.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ userId: account.id, workspaceId, status: "active" }),
+    }));
+    expect(fixtureDb.$queryRaw).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses a missing session before making network or database calls", async () => {
+    expect((await POST(request())).status).toBe(401);
+    expect(transport).not.toHaveBeenCalled();
+    expect(fixtureDb.user.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("refuses a rejected gateway session before using the database", async () => {
+    expect((await POST(request(wrapGatewayToken(token + "-invalid")))).status).toBe(401);
+    expect(transport).toHaveBeenCalledTimes(1);
+    expect(fixtureDb.user.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("refuses a revoked database session before reading workspace evidence", async () => {
+    fixtureDb.user.findUnique.mockResolvedValue({ ...account, sessionVersion: 8 });
+    const result = await POST(request(wrapGatewayToken(token)));
+    expect(result.status).toBe(401);
+    expect(await result.json()).toMatchObject({ error: { code: "SESSION_REVOKED" } });
+    expect(fixtureDb.workspaceMember.findFirst).not.toHaveBeenCalled();
+    expect(fixtureDb.$queryRaw).not.toHaveBeenCalled();
+  });
+
+  it("denies a database belonging to a different Supabase project", async () => {
+    vi.stubEnv("GEM_SOCIAL_POSTGRES_PRISMA_URL", "postgresql://postgres@db.zzzzzzzzzzzzzzzzzzzz.supabase.co/postgres");
+    expect((await POST(request(wrapGatewayToken(token)))).status).toBe(503);
+    expect(fixtureDb.user.findUnique).not.toHaveBeenCalled();
+    expect(fixtureDb.$queryRaw).not.toHaveBeenCalled();
+  });
+
+  it("denies a verified account with no active workspace membership", async () => {
+    fixtureDb.workspaceMember.findFirst.mockResolvedValue(null);
+    expect((await POST(request(wrapGatewayToken(token)))).status).toBe(403);
+    expect(fixtureDb.$queryRaw).not.toHaveBeenCalled();
+  });
+});

@@ -45,3 +45,17 @@ FIXTURE_EMBEDDED_POSTGRES_MODULE="$proof/node_modules/embedded-postgres/dist/ind
 This starts a separate disposable cluster and directly calls the app store with
 two generated Prisma clients. It proves persistence and recovery, not hosted
 sign-in, provider authorization or posting.
+
+The app-level signed-session regression exercises the real cookie parser,
+gateway verification client, account/session-version reconciliation, and
+workspace authority through the actual claim-preview handler. Only the external
+gateway transport and Prisma client are replaced in that test. It proves no
+TikTok traffic is needed for preview and denies a different database project,
+a revoked session, or missing membership. Run:
+
+```sh
+node_modules/.bin/vitest run src/__tests__/tokmetric-native-signed-session.test.ts
+```
+
+This complements the real Postgres proof above. It is not a substitute for a
+hosted protected preview connected to an isolated Supabase project.
