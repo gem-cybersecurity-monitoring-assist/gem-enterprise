@@ -40,3 +40,14 @@ Where a media transfer is needed, get explicit consent for that upload and
 bind the resulting ID to the approved media checksum. No live scheduling,
 account changes or credentials are part of this branch. Roll back the preview
 by unsetting the preflight flag. Nothing else changes.
+
+The staging store in `tiktok-schedule-store.ts` uses the existing durable
+TokMetric job and attempt tables. It rechecks active workspace membership,
+session version, emergency controls, the independent approval, the current
+content digest and media receipt in a serializable transaction. It stores
+one claim for an exact approval, with external state unknown until a receipt
+is committed. The connector field is empty so the direct provider worker
+cannot mistake the claim for a direct TikTok job. The store is unexposed
+until an approval screen explicitly shows the destination, asset and time
+before approval and a trusted provider media receipt lookup is implemented.
+Do not derive a media receipt from browser-supplied asset metadata.

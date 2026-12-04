@@ -26,12 +26,14 @@ type Request = z.input<typeof approvedRequest>;
 type Target = { apiKey: string; organizationId: string; channelId: string; serviceId: string; workspaceId: string };
 type Reservation = { workspaceId: string; approvalId: string; fingerprint: string };
 type Receipt = { providerPostId: string; providerStatus: string; dueAt: string };
-type Dependencies = {
+export type BufferTikTokScheduleStore = {
   /** MUST atomically revalidate owner authorization, active workspace, media/asset mapping, gate and time;
    * reserve uniquely by workspace and approval ID, saving the fingerprint before returning "reserved".
    * A provider failure must never release the reservation. No production implementation is wired here. */
   reserveApprovedSchedule: (data: Reservation & { request: Request; target: Omit<Target, "apiKey"> }) => Promise<"reserved" | "already_reserved" | "denied">;
   saveReceipt: (data: Reservation & Receipt) => Promise<void>;
+};
+type Dependencies = BufferTikTokScheduleStore & {
   transport?: typeof fetch;
   now?: () => number;
 };
@@ -39,6 +41,13 @@ type Result =
   | { status: "not_scheduled"; reason: "disabled" | "invalid_request" | "channel_not_verified" | "denied" | "already_reserved" }
   | { status: "receipt_unconfirmed"; reason: "provider_or_storage"; retryAllowed: false }
   | { status: "scheduled" | "provider_state_other"; receipt: Receipt };
+
+export function bufferScheduleFingerprint(request: Request, mapping: Omit<Target, "apiKey">) {
+  return createHash("sha256").update(JSON.stringify([
+    request.workspaceId, request.approvalId, request.contentVersionId, request.assetSha256,
+    request.bufferAssetId, request.caption, request.dueAt, mapping.organizationId, mapping.channelId, mapping.serviceId,
+  ])).digest("hex");
+}
 
 /** Server-side candidate. An existing Buffer asset is required, so this never exposes GEM's asset URLs. */
 export async function scheduleApprovedBufferTikTok(
@@ -60,12 +69,9 @@ export async function scheduleApprovedBufferTikTok(
   if ((await preflightBufferTikTok(target, transport)).status !== "channel_verified") {
     return { status: "not_scheduled", reason: "channel_not_verified" };
   }
-  const fingerprint = createHash("sha256").update(JSON.stringify([
-    request.workspaceId, request.approvalId, request.contentVersionId, request.assetSha256,
-    request.bufferAssetId, request.caption, request.dueAt, mapping.organizationId, mapping.channelId, mapping.serviceId,
-  ])).digest("hex");
+  const fingerprint = bufferScheduleFingerprint(request, mapping);
   const reservation = { workspaceId: request.workspaceId, approvalId: request.approvalId, fingerprint };
-  let claimed: Awaited<ReturnType<Dependencies["reserveApprovedSchedule"]>>;
+  let claimed: Awaited<ReturnType<BufferTikTokScheduleStore["reserveApprovedSchedule"]>>;
   try {
     claimed = await dependencies.reserveApprovedSchedule({ ...reservation, request, target: mapping });
   } catch {
