@@ -1,0 +1,42 @@
+# Buffer TikTok staging
+
+This branch separates a commercially supported scheduling service from the
+TokMetric Direct Post client. It does not change other channels or enable publishing.
+
+## Read-only preflight
+
+`POST /api/tokmetric/publishing/buffer-preflight` accepts only `workspaceId`.
+It requires same-origin, an active workspace member with publish permission,
+and, for a gateway session, the workspace database bound to that sign-in
+project. Only the workspace configured server-side can query Buffer. Results
+contain no key, provider identifiers, raw response, or permission to publish.
+
+Configure only in an approved protected preview:
+
+- `TOKMETRIC_BUFFER_PREFLIGHT_ENABLED` (default off)
+- `TOKMETRIC_BUFFER_WORKSPACE_ID`
+- `TOKMETRIC_BUFFER_ORGANIZATION_ID`
+- `TOKMETRIC_BUFFER_TIKTOK_CHANNEL_ID`
+- `TOKMETRIC_BUFFER_TIKTOK_SERVICE_ID` (verify from Buffer for the approved account;
+  do not substitute a TikTok OAuth open ID)
+- `TOKMETRIC_BUFFER_API_KEY` (server secret only, never chat or logs)
+
+Official API guidance:
+[Channels](https://developers.buffer.com/types/Channel.html) and
+[Posts & Scheduling](https://developers.buffer.com/guides/posts-and-scheduling.html).
+
+## Scheduling is deliberately not routed
+
+The candidate uses the explicitly pinned Buffer channel, an asset ID already
+in the approved Buffer organization, and an exact future UTC timestamp. It
+does not copy or fetch private GEM media. It requires a production reservation
+adapter to revalidate workspace, identity, immutable content, asset ownership,
+per-post consent, emergency locks and time in one transaction. Reserve only
+once per workspace and approval ID. Do not start a second mutation without
+proof that the first did not enqueue. Record and reconcile the provider
+receipt. Only a matching, persisted scheduled receipt is called scheduled.
+
+Where a media transfer is needed, get explicit consent for that upload and
+bind the resulting ID to the approved media checksum. No live scheduling,
+account changes or credentials are part of this branch. Roll back the preview
+by unsetting the preflight flag. Nothing else changes.
