@@ -56,3 +56,11 @@ consent confirmations, and a synthetic private creator profile. No job,
 receipt, credential access or TikTok request is produced. A preview request
 never falls back to live initialization. This is not a TikTok-side consent,
 current creator settings, or live publication result.
+
+For the guarded initializer, new job attempts bind a versioned confirmation
+digest to the signed-in actor, exact request, approval and content version,
+without storing captions, tokens or source URLs in the initial evidence.
+Expired/unscoped approvals and stale creator choices are rejected rather
+than silently changing the post. Older jobs still block duplicates and
+are neither replayed nor backfilled. The read-only preview does not itself
+persist consent or enable the native provider.

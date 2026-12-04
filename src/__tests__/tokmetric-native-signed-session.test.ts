@@ -225,6 +225,14 @@ describe("TokMetric native preview with the real gateway session and authority p
         evidenceMatched: true, workspacePublishLocked: false, reserved: false, uploaded: false, published: false,
       } });
       expect((await initialize(initRequest())).status).toBe(200);
+      const prior = await database.approvalRequest.findUniqueOrThrow({ where: { id: fixture.approvalId } });
+      const newer = await database.approvalRequest.create({ data: {
+        workspaceId, contentId: fixture.contentId, contentVersionId: fixture.versionId,
+        requestedById: "requester", requiredRole: "reviewer", action: "publish_content",
+        objectHash: fixture.objectHash, state: "APPROVAL_REQUIRED", createdAt: new Date(prior.createdAt.getTime() + 1000),
+      } });
+      expect((await initialize(initRequest())).status).toBe(409);
+      await database.approvalRequest.delete({ where: { id: newer.id } });
       await database.mediaAsset.update({ where: { id: fixture.assetId }, data: { checksum: "c".repeat(64) } });
       const changed = await POST(request(wrapGatewayToken(token)));
       expect(changed.status).toBe(200);
@@ -237,9 +245,9 @@ describe("TokMetric native preview with the real gateway session and authority p
       expect(revoked.status).toBe(401);
       expect(await revoked.json()).toMatchObject({ error: { code: "SESSION_REVOKED" } });
       expect((await initialize(initRequest())).status).toBe(401);
-      expect(fixtureDb.$queryRaw).toHaveBeenCalledTimes(4);
+      expect(fixtureDb.$queryRaw).toHaveBeenCalledTimes(5);
       expect(await database.publishJob.count()).toBe(0);
-      expect(transport).toHaveBeenCalledTimes(6);
+      expect(transport).toHaveBeenCalledTimes(7);
     } finally {
       await database.$disconnect();
     }

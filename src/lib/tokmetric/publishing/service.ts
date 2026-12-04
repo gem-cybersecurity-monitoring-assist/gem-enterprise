@@ -268,15 +268,20 @@ async function assertApprovedContent(
     throw new TokMetricError(409, "CONTENT_NOT_APPROVED", "Select an approved content version before publishing.");
   }
   const version = await db.contentVersion.findUnique({ where: { id: content.currentVersionId } });
-  if (!version) throw new TokMetricError(409, "CONTENT_VERSION_MISSING", "The approved content version was not found.");
+  if (!version || version.contentId !== content.id) throw new TokMetricError(409, "CONTENT_VERSION_MISSING", "The approved content version was not found.");
   const approval = await db.approvalRequest.findFirst({
-    where: { contentVersionId: version.id, objectHash: version.objectHash, state: "APPROVED" },
-    orderBy: { updatedAt: "desc" },
-    include: { decisions: { orderBy: { createdAt: "desc" }, take: 1 } },
+    where: {
+      workspaceId, contentId, contentVersionId: version.id, objectHash: version.objectHash, action: "publish_content",
+    },
+    // The newest request controls; never fall back to an older approval.
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    include: { decisions: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1 } },
   });
   const decision = approval?.decisions[0];
   if (
-    !approval ||
+    !approval?.requestedById ||
+    approval.state !== "APPROVED" ||
+    (approval.expiresAt != null && approval.expiresAt <= new Date()) ||
     decision?.decision !== "approve" ||
     decision.objectHash !== version.objectHash ||
     !decision.actorId ||
@@ -373,11 +378,15 @@ export function assertSelectedVideoMatchesApprovedAsset(input: {
 export async function initializeVideoPublish(input: InitializeVideoPublishInput) {
   await enforceEmergencyLocks(input.workspaceId, "publish");
   const gate = enforceTokMetricPublishingGate();
-  if (!input.consentToUpload || !input.rightsConfirmed || !input.musicRightsConfirmed || !input.processingNoticeAccepted) {
+  const confirmations = {
+    consentToUpload: input.consentToUpload, rightsConfirmed: input.rightsConfirmed,
+    musicRightsConfirmed: input.musicRightsConfirmed, processingNoticeAccepted: input.processingNoticeAccepted,
+  };
+  if (Object.values(confirmations).some(value => value !== true)) {
     throw new TokMetricError(400, "PUBLISHING_CONSENT_REQUIRED", "All publishing consent and rights confirmations are required.");
   }
 
-  const { content, version, mediaAsset } = await assertApprovedContent(
+  const { content, version, approval, mediaAsset } = await assertApprovedContent(
     input.workspaceId,
     input.contentId,
     input.mediaAssetId,
@@ -395,6 +404,12 @@ export async function initializeVideoPublish(input: InitializeVideoPublishInput)
   }
   if (gate.mode === "sandbox" && input.privacyLevel !== "SELF_ONLY") {
     throw new TokMetricError(400, "SANDBOX_REQUIRES_SELF_ONLY", "Sandbox and unaudited posting must use SELF_ONLY privacy.");
+  }
+  if ((creator.commentDisabled && !input.disableComment) ||
+      (creator.duetDisabled && !input.disableDuet) ||
+      (creator.stitchDisabled && !input.disableStitch)) {
+    throw new TokMetricError(409, "TIKTOK_CREATOR_SETTINGS_CHANGED",
+      "TikTok’s available settings changed. Refresh the settings and confirm the post again.");
   }
 
   const selectedMedia = assertSelectedVideoMatchesApprovedAsset({
@@ -436,12 +451,21 @@ export async function initializeVideoPublish(input: InitializeVideoPublishInput)
     videoUrl: verifiedUrl?.toString(),
   });
 
+  // Record the actor's explicit confirmations against the requested settings,
+  // approval and media. Persist only a digest, not captions or source URLs.
+  const confirmationPolicy = "tiktok-direct-post-intent-v1";
+  const confirmationHash = contentHash({
+    confirmationPolicy, confirmations, requestHash, actorId: input.actorId,
+    workspaceId: input.workspaceId, contentId: content.id, approvalId: approval.id,
+    approvedObjectHash: version.objectHash,
+  });
+
   const postInput: TikTokDirectPostInput = {
     title: input.title,
     privacyLevel: input.privacyLevel,
-    disableComment: input.disableComment || creator.commentDisabled,
-    disableDuet: input.disableDuet || creator.duetDisabled,
-    disableStitch: input.disableStitch || creator.stitchDisabled,
+    disableComment: input.disableComment,
+    disableDuet: input.disableDuet,
+    disableStitch: input.disableStitch,
     videoCoverTimestampMs: input.videoCoverTimestampMs,
     brandContentToggle: input.brandContentToggle,
     brandOrganicToggle: input.brandOrganicToggle,
@@ -471,7 +495,9 @@ export async function initializeVideoPublish(input: InitializeVideoPublishInput)
               create: {
                 attempt: 1,
                 state: "RUNNING",
-                safeMetadata: { event: "publish_init_claimed", requestHash },
+                safeMetadata: {
+                    event: "publish_init_claimed", requestHash, confirmationPolicy, confirmationHash, approvalId: approval.id,
+                  },
               },
             },
           },
@@ -491,7 +517,11 @@ export async function initializeVideoPublish(input: InitializeVideoPublishInput)
           if (!row) return "missing";
           const metadata = row.attempts[0]?.safeMetadata;
           const matchesRequest = metadata && typeof metadata === "object" && !Array.isArray(metadata)
-            && metadata.event === "publish_init_claimed" && metadata.requestHash === requestHash;
+            && metadata.event === "publish_init_claimed" && metadata.requestHash === requestHash
+            // Older claims still deny duplicates. Never backfill or replay them.
+            && (metadata.confirmationHash === undefined
+              ? metadata.confirmationPolicy === undefined
+              : metadata.confirmationPolicy === confirmationPolicy && metadata.confirmationHash === confirmationHash);
           return row.workspaceId === input.workspaceId
             && row.requestedById === input.actorId
             && row.connectorId === input.connectorId

@@ -10,12 +10,16 @@ const mock = vi.hoisted(() => ({
   create: vi.fn(),
   findUnique: vi.fn(),
   checksum: "a".repeat(64),
+  approvalId: "approval-1",
+  approvalState: "APPROVED",
+  expiry: null as Date | null,
+  commentDisabled: false,
 }));
 
 vi.mock("@/lib/db", () => ({ db: {
   content: { findFirst: async () => ({ id: "content", currentVersionId: "version", state: "APPROVED" }) },
-  contentVersion: { findUnique: async () => ({ id: "version", objectHash: "approved-hash", mediaAssetIds: ["asset"] }) },
-  approvalRequest: { findFirst: async () => ({ requestedById: "owner", decisions: [
+  contentVersion: { findUnique: async () => ({ id: "version", contentId: "content", objectHash: "approved-hash", mediaAssetIds: ["asset"] }) },
+  approvalRequest: { findFirst: async () => ({ id: mock.approvalId, state: mock.approvalState, expiresAt: mock.expiry, requestedById: "owner", decisions: [
     { decision: "approve", actorId: "reviewer", objectHash: "approved-hash" },
   ] }) },
   mediaAsset: { findFirst: async () => ({
@@ -46,7 +50,7 @@ vi.mock("@/lib/tokmetric/publishing/gates", () => ({
 vi.mock("@/lib/tokmetric/publishing/tiktok", () => ({
   initializeTikTokDirectPost: mock.initialize,
   queryTikTokCreatorInfo: async () => ({
-    privacyLevelOptions: ["SELF_ONLY"], maxVideoPostDurationSec: 60,
+    privacyLevelOptions: ["SELF_ONLY"], maxVideoPostDurationSec: 60, commentDisabled: mock.commentDisabled,
   }),
 }));
 
@@ -71,6 +75,10 @@ describe("TokMetric publish initialization route with a fake provider", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mock.actor = "actor-a";
+    mock.approvalId = "approval-1";
+    mock.approvalState = "APPROVED";
+    mock.expiry = null;
+    mock.commentDisabled = false;
     mock.update.mockReset();
     mock.audit.mockReset();
     let stored: unknown;
@@ -95,6 +103,8 @@ describe("TokMetric publish initialization route with a fake provider", () => {
     expect(mock.initialize).toHaveBeenCalledTimes(1);
     expect(mock.create.mock.calls[0][0].data.attempts.create.safeMetadata).toMatchObject({
       event: "publish_init_claimed", requestHash: expect.any(String),
+      approvalId: "approval-1", confirmationPolicy: "tiktok-direct-post-intent-v1",
+      confirmationHash: expect.stringMatching(/^[a-f0-9]{64}$/),
     });
   });
 
@@ -146,4 +156,55 @@ describe("TokMetric publish initialization route with a fake provider", () => {
     }
     expect(mock.initialize).toHaveBeenCalledTimes(1);
   });
+
+  it("does not silently change creator settings or reserve a job without fresh confirmation", async () => {
+    mock.commentDisabled = true;
+    const response = await POST(request());
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: "TIKTOK_CREATOR_SETTINGS_CHANGED" } });
+    expect(mock.create).not.toHaveBeenCalled();
+    expect(mock.initialize).not.toHaveBeenCalled();
+  });
+
+  it("rejects expired approval evidence before provider initialization", async () => {
+    mock.expiry = new Date(0);
+    const response = await POST(request());
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: "APPROVAL_EVIDENCE_INVALID" } });
+    expect(mock.create).not.toHaveBeenCalled();
+    expect(mock.initialize).not.toHaveBeenCalled();
+  });
+
+  it("refuses to reuse a claim for a different approval even with identical post settings", async () => {
+    expect((await POST(request())).status).toBe(201);
+    mock.approvalId = "approval-2";
+    const response = await POST(request());
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: "IDEMPOTENCY_CONFLICT" } });
+    expect(mock.initialize).toHaveBeenCalledTimes(1);
+  });
+
+
+  it("keeps older reservations duplicate-blocked without rewriting their evidence", async () => {
+    expect((await POST(request())).status).toBe(201);
+    const data = mock.create.mock.calls[0][0].data;
+    const { event, requestHash } = data.attempts.create.safeMetadata;
+    mock.findUnique.mockResolvedValueOnce({ ...data, attempts: [{ safeMetadata: { event, requestHash } }] });
+    const response = await POST(request());
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: "PUBLISH_ALREADY_INITIALIZED" } });
+    expect(mock.initialize).toHaveBeenCalledTimes(1);
+    expect(mock.update).toHaveBeenCalledTimes(1);
+  });
+
+
+  it("does not reuse an earlier approval when the latest request is not approved", async () => {
+    mock.approvalState = "APPROVAL_REQUIRED";
+    const response = await POST(request());
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: "APPROVAL_EVIDENCE_INVALID" } });
+    expect(mock.create).not.toHaveBeenCalled();
+    expect(mock.initialize).not.toHaveBeenCalled();
+  });
+
 });

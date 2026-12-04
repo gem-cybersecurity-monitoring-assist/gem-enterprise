@@ -50,6 +50,12 @@ export async function readTokMetricClaimEvidence(
     JOIN public.tokmetric_approval_requests a ON a.id = ${i.approvalId} AND a."workspaceId" = w.id AND a."contentId" = c.id
       AND a."contentVersionId" = v.id AND a."objectHash" = v."objectHash" AND a.action = 'publish_content'
       AND a.state = 'APPROVED' AND a."requestedById" IS NOT NULL AND (a."expiresAt" IS NULL OR a."expiresAt" > CURRENT_TIMESTAMP)
+      AND NOT EXISTS (
+        SELECT 1 FROM public.tokmetric_approval_requests newer
+        WHERE newer."workspaceId" = a."workspaceId" AND newer."contentId" = a."contentId"
+          AND newer."contentVersionId" = a."contentVersionId" AND newer."objectHash" = a."objectHash"
+          AND newer.action = a.action AND (newer."createdAt", newer.id) > (a."createdAt", a.id)
+      )
     JOIN LATERAL (
       SELECT d."actorId", d.decision, d."objectHash"
       FROM public.tokmetric_approval_decisions d
