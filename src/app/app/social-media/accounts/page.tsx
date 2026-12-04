@@ -1,3 +1,4 @@
+import { AlignableManualCard } from "@/components/social-media/AlignableManualCard";
 import { hasScopedSocialTransactionalAuthority } from "@/lib/social-media/transactional-authority";
 import Link from "next/link";
 import { oauthByDestination, socialAccountsHref, socialChannels } from "@/lib/social-media/channel-routes";
@@ -125,12 +126,12 @@ export default async function SocialMediaAccountsPage({
     }
   }
 
-  const allProviders = getSocialMediaProviderReadiness();
+  const allProviders = getSocialMediaProviderReadiness().filter(({ id }) => id !== "YOUTUBE");
   const destination = allProviders.find((provider) => provider.id === params.provider);
   if (params.provider !== undefined && !destination) notFound();
   const providers = destination ? [destination] : allProviders;
   const oauthProviders = getSafeSocialOAuthReadiness().filter(
-    (provider) => !destination || provider.provider === oauthByDestination[destination.id],
+    (provider) => provider.provider !== "YOUTUBE" && (!destination || provider.provider === oauthByDestination[destination.id]),
   );
   const configured = providers.filter((provider) => provider.configurationReady).length;
   const connectedForWrites = providers.filter((provider) => provider.externalWriteAllowed).length;
@@ -150,6 +151,7 @@ export default async function SocialMediaAccountsPage({
         {socialChannels.map(({ id, label }) => (
           <Link key={id} href={socialAccountsHref(id, requestedWorkspaceId)} aria-current={destination?.id === id ? "page" : undefined} className="rounded-lg border border-white/15 px-4 py-2 text-sm text-cyan-200 aria-[current=page]:bg-cyan-400/15">{label}</Link>
         ))}
+        <Link href={`${socialAccountsHref(undefined, requestedWorkspaceId)}#alignable`} className="rounded-lg border border-white/15 px-4 py-2 text-sm text-cyan-200">Alignable</Link>
       </nav>
       <section className="grid gap-4 lg:grid-cols-[1fr_0.7fr]">
         <article className="rounded-2xl border border-white/10 bg-card/75 p-5 sm:p-6">
@@ -159,7 +161,7 @@ export default async function SocialMediaAccountsPage({
           </div>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-400">
             Authorize the exact Facebook Page, Instagram professional account, X account, LinkedIn organization,
-            YouTube channel, Nextdoor destination, TikTok account, or approved Indeed employer feed your team is
+            Nextdoor destination, TikTok account, or approved Indeed employer feed your team is
             permitted to manage. GEM uses provider authorization flows; account passwords are never entered here.
           </p>
         </article>
@@ -203,6 +205,7 @@ export default async function SocialMediaAccountsPage({
       /> : null}
 
       <section className="grid gap-4 lg:grid-cols-2">
+        {!destination && <AlignableManualCard />}
         {providers.map((provider) => (
           <article key={provider.id} className="rounded-2xl border border-white/10 bg-card/75 p-5">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
