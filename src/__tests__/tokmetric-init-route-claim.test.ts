@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({
   actor: "actor-a",
   initialize: vi.fn(),
+  update: vi.fn(),
+  audit: vi.fn(),
   create: vi.fn(),
   findUnique: vi.fn(),
   checksum: "a".repeat(64),
@@ -19,7 +21,7 @@ vi.mock("@/lib/db", () => ({ db: {
   mediaAsset: { findFirst: async () => ({
     id: "asset", mimeType: "video/mp4", fileSize: 16_000, checksum: mock.checksum,
   }) },
-  publishJob: { create: mock.create, findUnique: mock.findUnique, update: vi.fn() },
+  publishJob: { create: mock.create, findUnique: mock.findUnique, update: mock.update },
   jobAttempt: { count: async () => 1, create: vi.fn() },
 } }));
 
@@ -29,7 +31,7 @@ vi.mock("@/lib/tokmetric/security", async (importOriginal) => ({
   requireWorkspaceAccess: async () => ({ role: "administrator" }),
   requirePermission: vi.fn(),
   enforceEmergencyLocks: vi.fn(),
-  emitTokMetricAudit: vi.fn(),
+  emitTokMetricAudit: mock.audit,
   emitDomainEvent: vi.fn(),
 }));
 
@@ -69,6 +71,8 @@ describe("TokMetric publish initialization route with a fake provider", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mock.actor = "actor-a";
+    mock.update.mockReset();
+    mock.audit.mockReset();
     let stored: unknown;
     mock.create.mockImplementation(async ({ data }) => {
       if (stored) {
@@ -92,6 +96,43 @@ describe("TokMetric publish initialization route with a fake provider", () => {
     expect(mock.create.mock.calls[0][0].data.attempts.create.safeMetadata).toMatchObject({
       event: "publish_init_claimed", requestHash: expect.any(String),
     });
+  });
+
+  it("keeps a durable uncertain state and does not resend when TikTok times out", async () => {
+    mock.initialize.mockRejectedValueOnce(new Error("network timeout"));
+    const original = await POST(request());
+    expect(original.status).toBe(502);
+    expect(await original.json()).toMatchObject({ error: { code: "PUBLISH_INITIALIZATION_UNCONFIRMED" } });
+    expect(mock.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ externalState: "UNKNOWN" }),
+    }));
+    expect(mock.update).not.toHaveBeenCalled();
+    expect((await POST(request())).status).toBe(409);
+    expect(mock.initialize).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not overwrite the TikTok receipt if audit logging fails after acceptance", async () => {
+    mock.audit.mockRejectedValueOnce(new Error("audit not saved"));
+    const response = await POST(request());
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ error: { code: "PUBLISH_INITIALIZATION_UNCONFIRMED" } });
+    expect(mock.update).toHaveBeenCalledExactlyOnceWith({
+      where: { id: "job" },
+      data: { externalRequestId: "mock-id", externalState: "UPLOAD_INITIALIZED", internalState: "RUNNING" },
+    });
+    expect((await POST(request())).status).toBe(409);
+    expect(mock.initialize).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not resend when the provider accepted but the receipt write failed", async () => {
+    mock.update.mockRejectedValueOnce(new Error("write result unknown"));
+    const response = await POST(request());
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ error: { code: "PUBLISH_INITIALIZATION_UNCONFIRMED" } });
+    expect(mock.update).toHaveBeenCalledTimes(1);
+    expect(mock.audit).not.toHaveBeenCalled();
+    expect((await POST(request())).status).toBe(409);
+    expect(mock.initialize).toHaveBeenCalledTimes(1);
   });
 
   it("rejects a changed caption or actor without another provider call", async () => {

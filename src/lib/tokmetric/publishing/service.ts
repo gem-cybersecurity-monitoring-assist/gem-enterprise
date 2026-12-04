@@ -445,7 +445,9 @@ export async function initializeVideoPublish(input: InitializeVideoPublishInput)
         requestedById: input.actorId,
         idempotencyKey: input.idempotencyKey,
         internalState: "RUNNING",
-        externalState: "NOT_SUBMITTED",
+        // The reservation authorizes exactly one outbound call. A crash or
+        // missing response after this point cannot prove TikTok did not act.
+        externalState: "UNKNOWN",
         objectHash: version.objectHash,
         attempts: {
           create: {
@@ -552,10 +554,15 @@ export async function initializeVideoPublish(input: InitializeVideoPublishInput)
       source: input.source,
       processingNotice: "TikTok processing may take several minutes. Keep this page open to follow the status.",
     };
-  } catch (error) {
-    await db.publishJob.update({ where: { id: job.id }, data: { internalState: "FAILED", externalState: "FAILED" } });
-    await addJobAttempt(job.id, "FAILED", { requestHash, source: input.source, errorCode: error instanceof TokMetricError ? error.code : "UNKNOWN" });
-    throw error;
+  } catch {
+    // A transport, persistence, or audit failure is not a provider verdict.
+    // Preserve UNKNOWN if no receipt was saved, and preserve the receipt and
+    // state if a subsequent write failed. Never issue another init here.
+    throw new TokMetricError(
+      502,
+      "PUBLISH_INITIALIZATION_UNCONFIRMED",
+      "TikTok publishing could not be confirmed. Check the existing job and TikTok before trying again.",
+    );
   }
 }
 
