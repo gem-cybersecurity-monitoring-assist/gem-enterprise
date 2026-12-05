@@ -7,6 +7,7 @@ import {
   tokMetricConnectorDatabase,
 } from "@/lib/social-media/connector-authority";
 import { requirePermission, TokMetricError } from "@/lib/tokmetric/security";
+import { validateStoredNativeGrant } from "./native-grant-evidence";
 import { readTokMetricClaimEvidence } from "./gateway-claim-preview";
 
 type Input = Parameters<typeof readTokMetricClaimEvidence>[1];
@@ -154,6 +155,45 @@ export function createNativeGatewayStore(authority: Authority) {
         credentialReferencePresent: row.credentialReferencePresent,
         credentialReferenceFresh: row.credentialReferenceFresh,
         credentialGrantVerified: false, providerQueried: false, published: false,
+      } as const;
+    },
+    /**
+     * Local encrypted grant evidence only. Never refresh, return tokens, call
+     * a provider, or claim that the approved app/account is verified.
+     */
+    async readFixtureGrantEvidence(input: { jobId: string; environment: "sandbox" | "production" }) {
+      denyIfWriteDisabled(workspaceId);
+      if (!/^fixture-job-[a-f0-9-]{36}$/.test(input.jobId) ||
+          !["sandbox", "production"].includes(input.environment)) {
+        throw new TokMetricError(400, "TOKMETRIC_FIXTURE_KEY_REQUIRED", "Only scoped fixture status is accepted.");
+      }
+      const referenceType = `oauth:${input.environment}`;
+      const rows = await database.$queryRaw<{
+        externalAccountId: string | null; grantedScopes: string[]; secretRef: string; expiresAt: Date | null;
+      }[]>`
+        SELECT t."externalAccountId", t."grantedScopes", ref."secretRef", ref."expiresAt"
+        FROM public.tokmetric_publish_jobs j
+        JOIN public.tokmetric_workspaces w ON w.id = j."workspaceId"
+        JOIN public.tokmetric_organizations o ON o.id = w."organizationId" AND o.status = 'active'
+        JOIN public.tokmetric_workspace_members m ON m."workspaceId" = w.id AND m."userId" = ${actorId} AND m.status = 'active'
+        JOIN public.users u ON u.id = m."userId" AND u."isActive" AND u.status = 'active' AND u."sessionVersion" = ${sessionVersion}
+        JOIN public.tokmetric_roles r ON r.id = m."roleId" AND r."workspaceId" = w.id
+        JOIN public.tokmetric_permissions p ON p."roleId" = r.id AND p.action = 'publish' AND p.scope IN ('content', '*')
+        JOIN public.tokmetric_connectors t ON t.id = j."connectorId" AND t."workspaceId" = w.id
+          AND t.provider = 'TIKTOK_CONTENT_POSTING_API' AND t.state = 'CONNECTED'
+          AND t."disabledAt" IS NULL AND 'video.publish' = ANY (t."grantedScopes")
+        JOIN public.tokmetric_connector_credential_references ref ON ref."connectorId" = t.id
+          AND ref."referenceType" = ${referenceType}
+        WHERE j.id = ${input.jobId} AND w.id = ${workspaceId} AND j."requestedById" = ${actorId}
+          AND j."idempotencyKey" LIKE 'fixture:%'
+          AND (j."externalRequestId" IS NULL OR j."externalRequestId" LIKE 'fixture-%')
+          AND NOT (w."globalEmergencyLock" OR w."publishingDisabled" OR w."connectorDisabled")
+        LIMIT 1
+      `;
+      return {
+        storedGrantValidated: rows.length === 1 &&
+          validateStoredNativeGrant(rows[0], input.environment),
+        providerQueried: false, published: false,
       } as const;
     },
     async recordFixtureReceipt(input: { jobId: string; fixtureReceipt: string }) {

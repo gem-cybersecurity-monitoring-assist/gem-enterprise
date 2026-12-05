@@ -82,3 +82,12 @@ with the production app's actual approval and audit record. TikTok's
 [Direct Post guidelines](https://developers.tiktok.com/docs/en/content-sharing-guidelines)
 exclude internal-only upload utilities and distinguish audit status from API
 access. Do not infer public posting eligibility from scope approval alone.
+
+The fixture-only encrypted grant evidence check validates the exact connector
+account, environment, provider, both connector and decrypted stored scopes,
+access-token presence and both expiry timestamps. It runs on the signed-in
+actor's scoped fixture job and current session/role; no raw credential is
+returned and no refresh or provider request is made. A positive
+`storedGrantValidated` is local persisted evidence only, not app audit,
+provider authorization, or delivery. The disposable two-client Postgres test
+covers invalid ciphertext, exact account/environment and revoked session.

@@ -2,6 +2,7 @@ import {pathToFileURL} from 'node:url';
 import {PrismaClient} from '@prisma/client';
 import {createNativeGatewayStore} from '../../../src/lib/tokmetric/publishing/native-gateway-store.ts';
 import {initializeNativeGatewayFixture} from '../../../src/lib/tokmetric/publishing/native-gateway-fixture-initialization.ts';
+import {encryptCredential} from '../../../src/lib/tokmetric/oauth/crypto.ts';
 import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:net';
 import {randomUUID} from 'node:crypto';
@@ -100,7 +101,21 @@ test('GEM gateway adapter persists claims and receipts on Postgres 17.6 with two
     assert.equal(recovery?.credentialReferenceFresh,true);
     assert.equal(recovery?.credentialGrantVerified,false);
     assert.equal((await bStore.readFixtureRecovery({jobId,environment:'production'}))?.credentialReferencePresent,false);
+    const grant = {jobId,environment:'sandbox'} as const;
+    assert.equal((await bStore.readFixtureGrantEvidence(grant)).storedGrantValidated,false);
+    process.env.TOKMETRIC_TOKEN_ENCRYPTION_KEY = 'fixture-only-test-key';
+    const expiresAt = new Date(Date.now()+3600000);
+    const encrypted = encryptCredential({provider:'TIKTOK_CONTENT_POSTING_API',environment:'sandbox',
+      externalAccountId:'fixture-account',accessToken:'fixture-token',grantedScopes:['video.publish'],expiresAt:expiresAt.toISOString()});
+    await a.query(`UPDATE public.tokmetric_connectors SET "externalAccountId"='fixture-account' WHERE id='connector'`);
+    await a.query('UPDATE public.tokmetric_connector_credential_references SET "secretRef"=$1 WHERE id=$2',[encrypted,'ref']);
+    assert.deepEqual(await bStore.readFixtureGrantEvidence(grant),{storedGrantValidated:true,providerQueried:false,published:false});
+    assert.equal((await bStore.readFixtureGrantEvidence({...grant,environment:'production'})).storedGrantValidated,false);
+    await a.query(`UPDATE public.tokmetric_connectors SET "externalAccountId"='other-account' WHERE id='connector'`);
+    assert.equal((await bStore.readFixtureGrantEvidence(grant)).storedGrantValidated,false);
+    await a.query(`UPDATE public.tokmetric_connectors SET "externalAccountId"='fixture-account' WHERE id='connector'`);
     await a.query(`UPDATE public.users SET "sessionVersion"=5 WHERE id='publisher'`);
+    assert.equal((await aStore.readFixtureGrantEvidence(grant)).storedGrantValidated,false);
     assert.equal(await aStore.readFixtureRecovery({jobId,environment:'sandbox'}),null);
     await a.query(`UPDATE public.users SET "sessionVersion"=4 WHERE id='publisher'`);
 
