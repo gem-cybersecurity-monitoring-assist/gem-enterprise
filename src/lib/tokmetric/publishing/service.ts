@@ -11,6 +11,7 @@ import {
 import { getAuthorizedTikTokCredential } from "@/lib/tokmetric/oauth/connectors";
 import { getTikTokOAuthConfig } from "@/lib/tokmetric/oauth/config";
 import { claimPublishingJob } from "./claim";
+import { isPrivateRenderStorageUrl } from "./managed-video-source";
 import { runGuardedPublishInitialization } from "./guarded-initialization";
 import { enforceTokMetricPublishingGate, getTokMetricPublishingGate } from "./gates";
 import {
@@ -55,6 +56,10 @@ export function validateVerifiedMediaUrl(rawUrl: string) {
 
   if (url.protocol !== "https:" || url.username || url.password || url.hash) {
     throw new TokMetricError(400, "INVALID_VIDEO_URL", "Video URL must use HTTPS without credentials or fragments.");
+  }
+
+  if (isPrivateRenderStorageUrl(url)) {
+    throw new TokMetricError(403, "PRIVATE_VIDEO_URL_NOT_PULLABLE", "TikTok cannot pull a private render storage URL.");
   }
 
   const allowedHosts = (process.env.TOKMETRIC_VERIFIED_MEDIA_HOSTS ?? "")
