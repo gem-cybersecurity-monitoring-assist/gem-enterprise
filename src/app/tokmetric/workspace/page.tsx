@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -55,9 +56,9 @@ export default function TokMetricWorkspacePage() {
               <CircleDashed className="h-4 w-4" aria-hidden="true" />
               Sandbox preview
             </span>
-            <Link href="/request-access" className="rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-semibold text-[#071019] hover:bg-cyan-200">
+            <DocumentLink href="/request-access" className="rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-semibold text-[#071019] hover:bg-cyan-200">
               Request access
-            </Link>
+            </DocumentLink>
           </div>
         </div>
       </header>

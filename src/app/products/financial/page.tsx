@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import Image from "next/image";
 import { Shield, BarChart2, Lock, Eye, Globe, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +37,7 @@ export default function FinancialShieldPage() {
           <p className="text-slate-300 text-xl max-w-2xl leading-relaxed mb-8">Asset protection workflows, wealth preservation structures, secure escrow coordination, and institutional vault operations — for qualified individuals, family offices, and enterprise clients.</p>
           <div className="flex flex-wrap gap-4">
             <Button asChild size="lg" className="bg-cyan-400 text-black hover:bg-cyan-500 font-semibold rounded-full px-8">
-              <Link href="/request-access">Request Access</Link>
+              <DocumentLink href="/request-access">Request Access</DocumentLink>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 font-semibold rounded-full px-8">
               <Link href="/services">All Services</Link>
@@ -122,7 +123,7 @@ export default function FinancialShieldPage() {
           <p className="text-slate-400 text-lg mb-10 leading-relaxed">Financial Shield is available to qualified clients only. Begin your eligibility review today.</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg" className="bg-cyan-400 text-black hover:bg-cyan-500 font-semibold rounded-full px-10">
-              <Link href="/request-access">Apply for Access</Link>
+              <DocumentLink href="/request-access">Apply for Access</DocumentLink>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 font-semibold rounded-full px-10">
               <Link href="/contact">Talk to a Specialist</Link>

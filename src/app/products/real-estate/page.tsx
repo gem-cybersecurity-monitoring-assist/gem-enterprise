@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import Image from "next/image";
 import { Shield, Building2, Eye, Lock, Globe, BarChart2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +38,7 @@ export default function ATRPropertyTrustPage() {
           <p className="text-slate-400 text-sm mb-8">US EIN: 39-3307036 &nbsp;|&nbsp; UK Companies House: SC001731 &nbsp;|&nbsp; 444 Alaska Ave, Torrance, CA 90503</p>
           <div className="flex flex-wrap gap-4">
             <Button asChild size="lg" className="bg-amber-400 text-black hover:bg-amber-500 font-semibold rounded-full px-8">
-              <Link href="/request-access">Request Access</Link>
+              <DocumentLink href="/request-access">Request Access</DocumentLink>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 font-semibold rounded-full px-8">
               <Link href="/atr">Explore ATR</Link>
@@ -135,7 +136,7 @@ export default function ATRPropertyTrustPage() {
           <p className="text-slate-400 text-lg mb-10 leading-relaxed">Qualified real estate investors, family offices, and institutional operators. Begin your eligibility review today.</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg" className="bg-amber-400 text-black hover:bg-amber-500 font-semibold rounded-full px-10">
-              <Link href="/request-access">Apply for Access</Link>
+              <DocumentLink href="/request-access">Apply for Access</DocumentLink>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 font-semibold rounded-full px-10">
               <Link href="/contact">Talk to a Specialist</Link>

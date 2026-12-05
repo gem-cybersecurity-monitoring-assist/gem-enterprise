@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import { useEffect, useState } from "react";
 
 type FormState = "idle" | "loading" | "success" | "error";
@@ -130,9 +130,9 @@ export default function ResetPasswordPage() {
         ) : null}
 
         <p className="mt-6 text-sm text-slate-400">
-          <Link className="text-cyan-300" href={state === "success" ? "/client-login" : "/forgot-password"}>
+          <DocumentLink className="text-cyan-300" href={state === "success" ? "/client-login" : "/forgot-password"}>
             {state === "success" ? "Continue to client login" : "Request another reset link"}
-          </Link>
+          </DocumentLink>
         </p>
       </div>
     </section>

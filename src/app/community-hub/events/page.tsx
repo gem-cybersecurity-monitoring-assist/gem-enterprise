@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import { CalendarDays, ArrowUpRight, MapPin, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -96,10 +96,10 @@ export default function EventsPage() {
                 size="sm"
                 className="h-9 shrink-0 bg-primary/10 text-primary hover:bg-primary/15"
               >
-                <Link href="/request-access">
+                <DocumentLink href="/request-access">
                   Register interest
                   <ArrowUpRight className="ml-1 h-3 w-3" aria-hidden="true" />
-                </Link>
+                </DocumentLink>
               </Button>
             </div>
           ))}
@@ -163,7 +163,7 @@ function FeaturedEvent({ event }: { event: (typeof EVENTS)[number] }) {
             asChild
             className="bg-primary font-semibold text-primary-foreground hover:bg-primary/90 md:h-11"
           >
-            <Link href="/request-access">Register interest</Link>
+            <DocumentLink href="/request-access">Register interest</DocumentLink>
           </Button>
         </div>
       </div>

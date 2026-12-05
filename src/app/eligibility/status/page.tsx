@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -96,9 +97,9 @@ export default function EligibilityStatusPage() {
           </p>
           <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg" className="gap-2 glow-cyan">
-              <Link href="/request-access">
+              <DocumentLink href="/request-access">
                 Start Access Request <ArrowRight className="h-4 w-4" />
-              </Link>
+              </DocumentLink>
             </Button>
             <Button asChild size="lg" variant="outline" className="gap-2">
               <Link href="/eligibility">View Full Requirements</Link>
