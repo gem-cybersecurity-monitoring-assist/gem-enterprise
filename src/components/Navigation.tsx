@@ -8,7 +8,6 @@ import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 // Account links intentionally load a fresh document for the separate portal layout.
-/* eslint-disable @next/next/no-html-link-for-pages */
 
 type NavItem = {
   label: string;
