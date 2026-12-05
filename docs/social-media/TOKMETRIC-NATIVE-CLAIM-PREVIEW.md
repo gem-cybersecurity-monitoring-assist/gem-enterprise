@@ -102,3 +102,11 @@ to published, uploaded or completed. No HTTP caller or provider transport is
 added. The disposable Postgres proof races both the first observation and
 conflicting terminal observations across independent clients, and rejects
 a mismatched receipt or revoked session.
+
+The signed-route disposable Postgres harness now combines the actual signed-in
+init preview, current gateway authority, synthetic claim and receipt, local
+encrypted grant check, and durable simulated status recovery. It denies a
+duplicate and rejects a revoked session without any provider traffic. The
+identity gateway response is simulated and the fixture store is called
+directly by the test after the read-only HTTP preview; no hosted fixture write
+route or real signed-in hosted acceptance is implied.

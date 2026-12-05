@@ -11,6 +11,7 @@ const fixtureDb = vi.hoisted(() => ({
   user: { findUnique: vi.fn() },
   workspaceMember: { findFirst: vi.fn() },
   $queryRaw: vi.fn(),
+  $transaction: vi.fn(),
   initializeVideoPublish: vi.fn(),
 }));
 vi.mock("@prisma/client", async (importOriginal) => {
@@ -19,6 +20,7 @@ vi.mock("@prisma/client", async (importOriginal) => {
     user = fixtureDb.user;
     workspaceMember = fixtureDb.workspaceMember;
     $queryRaw = fixtureDb.$queryRaw;
+    $transaction = fixtureDb.$transaction;
   } };
 });
 vi.mock("@/lib/db", () => ({ db: {
@@ -31,6 +33,9 @@ import { POST } from "@/app/api/tokmetric/publishing/claim-preview/route";
 import { POST as initialize } from "@/app/api/tokmetric/publishing/init/route";
 import { SESSION_COOKIE } from "@/lib/auth";
 import { wrapGatewayToken } from "@/lib/supabase-gateway";
+import { getNativeGatewayAuthority, createNativeGatewayStore } from "@/lib/tokmetric/publishing/native-gateway-store";
+import { initializeNativeGatewayFixture } from "@/lib/tokmetric/publishing/native-gateway-fixture-initialization";
+import { encryptCredential } from "@/lib/tokmetric/oauth/crypto";
 
 const origin = "https://tokmetric-preview.example.test";
 const project = "abcdefghijklmnopqrst";
@@ -208,6 +213,59 @@ describe("TokMetric native preview with the real gateway session and authority p
     expect((await initialize(initRequest({ file: { ...initFixture.file, size: 17 } }))).status).toBe(409);
     fixtureDb.$queryRaw.mockResolvedValue([{ publishLocked: true, fileSize: 16, mimeType: "video/mp4" }]);
     expect((await initialize(initRequest())).status).toBe(423);
+  });
+
+  it.runIf(Boolean(fixtureDatabaseUrl))("binds a signed-in preview to the isolated native fixture and recovers simulated status", async () => {
+    if (!fixtureDatabaseUrl) throw new Error("The disposable database is required");
+    const { PrismaClient } = await vi.importActual<typeof import("@prisma/client")>("@prisma/client");
+    const database = new PrismaClient({ datasourceUrl: fixtureDatabaseUrl });
+    const key = "fixture:signed-flow";
+    vi.stubEnv("TOKMETRIC_NATIVE_STORE_FIXTURE_ENABLED", "true");
+    vi.stubEnv("TOKMETRIC_TOKEN_ENCRYPTION_KEY", "fixture-only-test-key");
+    try {
+      fixtureDb.user.findUnique.mockImplementation(args => database.user.findUnique(args));
+      fixtureDb.workspaceMember.findFirst.mockImplementation(args => database.workspaceMember.findFirst(args));
+      fixtureDb.$queryRaw.mockImplementation((strings, ...values) => database.$queryRaw(strings, ...values));
+      fixtureDb.$transaction.mockImplementation((work, options) => database.$transaction(work, options));
+
+      const preview = await initialize(initRequest());
+      expect(preview.status).toBe(200);
+      expect(await preview.json()).toMatchObject({ data: { evidenceMatched: true, reserved: false, published: false } });
+      const authority = await getNativeGatewayAuthority(initRequest(), workspaceId);
+      const store = createNativeGatewayStore(authority);
+      const intent = { ...fixture, idempotencyKey: key, requestHash: "signed-fixture-digest" };
+      const receipt = await initializeNativeGatewayFixture(authority, intent);
+      expect(receipt).toMatchObject({ uploaded: false, published: false });
+      await expect(initializeNativeGatewayFixture(authority, intent)).rejects.toMatchObject({ code: "PUBLISH_ALREADY_INITIALIZED" });
+      expect(await database.publishJob.count({ where: { idempotencyKey: key } })).toBe(1);
+
+      const expiresAt = new Date(Date.now() + 3600000);
+      await database.connector.update({ where: { id: fixture.connectorId }, data: { externalAccountId: "fixture-account" } });
+      await database.connectorCredentialReference.create({ data: {
+        connectorId: fixture.connectorId, referenceType: "oauth:sandbox", expiresAt,
+        secretRef: encryptCredential({ provider: "TIKTOK_CONTENT_POSTING_API", environment: "sandbox",
+          externalAccountId: "fixture-account", accessToken: "fixture-token", grantedScopes: ["video.publish"],
+          expiresAt: expiresAt.toISOString() }),
+      } });
+      expect(await store.readFixtureGrantEvidence({ jobId: receipt.jobId, environment: "sandbox" }))
+        .toEqual({ storedGrantValidated: true, providerQueried: false, published: false });
+      expect(await store.recordFixtureStatus({ ...receipt, status: "PUBLISH_COMPLETE" })).toBe("saved");
+      const freshAuthority = await getNativeGatewayAuthority(initRequest(), workspaceId);
+      expect(await createNativeGatewayStore(freshAuthority).readFixtureStatus(receipt))
+        .toEqual({ fixtureStatus: "PUBLISH_COMPLETE", simulated: true, providerQueried: false, published: false });
+      expect((await database.publishJob.findUniqueOrThrow({ where: { id: receipt.jobId } })).externalState)
+        .toBe("UPLOAD_INITIALIZED");
+      await database.user.update({ where: { id: account.id }, data: { sessionVersion: account.sessionVersion + 1 } });
+      expect(await store.readFixtureStatus(receipt)).toBeNull();
+      await expect(getNativeGatewayAuthority(initRequest(), workspaceId)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
+      expect(transport).toHaveBeenCalledTimes(4);
+    } finally {
+      await database.user.update({ where: { id: account.id }, data: { sessionVersion: account.sessionVersion } });
+      await database.connectorCredentialReference.deleteMany({ where: { connectorId: fixture.connectorId, referenceType: "oauth:sandbox" } });
+      await database.connector.update({ where: { id: fixture.connectorId }, data: { externalAccountId: null } });
+      await database.publishJob.deleteMany({ where: { workspaceId, idempotencyKey: key } });
+      await database.$disconnect();
+    }
   });
 
   it.runIf(Boolean(fixtureDatabaseUrl))("reads real Postgres evidence through the signed-in handler without creating a job", async () => {
