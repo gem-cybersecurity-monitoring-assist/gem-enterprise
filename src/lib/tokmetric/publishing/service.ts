@@ -615,8 +615,37 @@ export async function refreshVideoPublishStatus(input: { workspaceId: string; jo
 
   const internalState = status.isFinal ? (status.succeeded ? "COMPLETED" : "FAILED") : "WAITING_FOR_PLATFORM";
   const externalState = status.isFinal ? (status.succeeded ? "PUBLISHED_CONFIRMED" : "FAILED") : "PROCESSING";
-  await db.publishJob.update({ where: { id: job.id }, data: { internalState, externalState } });
-  await addJobAttempt(job.id, internalState, status);
+  await db.$transaction(async (transaction) => {
+    // A slower status poll must not overwrite a terminal outcome. Re-reading
+    // PUBLISH_COMPLETE is allowed so TikTok can supply a public ID later.
+    const terminalStates: TokMetricPublishState[] = ["COMPLETED", "FAILED", "CANCELLED"];
+    const updated = await transaction.publishJob.updateMany({
+      where: {
+        id: job.id,
+        workspaceId: input.workspaceId,
+        connectorId: job.connectorId,
+        externalRequestId: job.externalRequestId,
+        OR: [
+          { internalState: { notIn: terminalStates } },
+          ...(internalState === "COMPLETED" ? [{ internalState: "COMPLETED" as const, externalState: "PUBLISHED_CONFIRMED" as const }] : []),
+        ],
+      },
+      data: { internalState, externalState },
+    });
+    if (updated.count !== 1) {
+      throw new TokMetricError(409, "PUBLISH_STATUS_ALREADY_RESOLVED",
+        "This response could not replace the saved publishing outcome. Keep the original TikTok receipt; do not send the video again.");
+    }
+    const latest = await transaction.jobAttempt.findFirst({
+      where: { publishJobId: job.id },
+      orderBy: { attempt: "desc" },
+      select: { attempt: true },
+    });
+    await transaction.jobAttempt.create({
+      data: { publishJobId: job.id, attempt: (latest?.attempt ?? 0) + 1,
+        state: internalState, safeMetadata: toInputJson(status) },
+    });
+  });
   await emitTokMetricAudit({
     workspaceId: input.workspaceId,
     actorId: input.actorId,
