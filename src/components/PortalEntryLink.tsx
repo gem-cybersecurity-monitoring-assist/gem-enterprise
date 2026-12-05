@@ -9,6 +9,7 @@ export const DocumentLink = forwardRef<HTMLAnchorElement, LinkProps>(function Do
 });
 
 const portalEntryPaths = new Set([
+  "/client-login",
   "/request-access",
   "/forgot-password",
   "/reset-password",

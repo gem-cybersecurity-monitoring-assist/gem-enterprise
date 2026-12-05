@@ -17,6 +17,7 @@ describe("portal entry navigation", () => {
   });
 
   it.each([
+    "/client-login?next=%2Fapp%2Fworkspace",
     "/forgot-password",
     "/reset-password#synthetic-token",
     "/workspace-invitation#synthetic-token",
