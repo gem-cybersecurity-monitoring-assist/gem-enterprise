@@ -91,3 +91,14 @@ returned and no refresh or provider request is made. A positive
 `storedGrantValidated` is local persisted evidence only, not app audit,
 provider authorization, or delivery. The disposable two-client Postgres test
 covers invalid ciphertext, exact account/environment and revoked session.
+
+Fixture-only status polling evidence is bound to the exact synthetic receipt,
+current actor/session/role, workspace, connector and running fixture job.
+Store the simulated observation separately in attempt 2 (source
+`fake-provider`); repeat observations are idempotent, a terminal simulated
+observation is immutable, and a later processing observation cannot regress
+it. A simulated terminal status never changes the actual publish-job state
+to published, uploaded or completed. No HTTP caller or provider transport is
+added. The disposable Postgres proof races both the first observation and
+conflicting terminal observations across independent clients, and rejects
+a mismatched receipt or revoked session.

@@ -119,6 +119,26 @@ test('GEM gateway adapter persists claims and receipts on Postgres 17.6 with two
     assert.equal(await aStore.readFixtureRecovery({jobId,environment:'sandbox'}),null);
     await a.query(`UPDATE public.users SET "sessionVersion"=4 WHERE id='publisher'`);
 
+    const observation={jobId,fixtureReceipt:'fixture-one'} as const;
+    assert.deepEqual(await aStore.readFixtureStatus(observation),{fixtureStatus:null,simulated:true,providerQueried:false,published:false});
+    assert.equal(await aStore.recordFixtureStatus({...observation,fixtureReceipt:'fixture-other',status:'PROCESSING_UPLOAD'}),'not_saved');
+    const initial=await Promise.all([aStore.recordFixtureStatus({...observation,status:'PROCESSING_UPLOAD'}),
+      bStore.recordFixtureStatus({...observation,status:'PROCESSING_UPLOAD'})]);
+    assert.deepEqual(initial.sort(),['same_status','saved']);
+    const terminal=await Promise.all([aStore.recordFixtureStatus({...observation,status:'PUBLISH_COMPLETE'}),
+      bStore.recordFixtureStatus({...observation,status:'FAILED'})]);
+    assert.deepEqual(terminal.sort(),['not_saved','saved']);
+    const observed=await aStore.readFixtureStatus(observation);
+    assert.ok(observed?.fixtureStatus==='PUBLISH_COMPLETE'||observed?.fixtureStatus==='FAILED');
+    assert.equal(observed?.published,false);
+    assert.equal(observed?.providerQueried,false);
+    assert.equal(await bStore.recordFixtureStatus({...observation,status:'PROCESSING_UPLOAD'}),'not_saved');
+    assert.equal((await one.publishJob.findUnique({where:{id:jobId}}))?.externalState,'UPLOAD_INITIALIZED');
+    await a.query(`UPDATE public.users SET "sessionVersion"=5 WHERE id='publisher'`);
+    assert.equal(await aStore.readFixtureStatus(observation),null);
+    assert.equal(await aStore.recordFixtureStatus({...observation,status:'FAILED'}),'not_saved');
+    await a.query(`UPDATE public.users SET "sessionVersion"=4 WHERE id='publisher'`);
+
     const unknown=await aStore.reserve({...intent,idempotencyKey:'fixture:unknown'});
     assert.equal(unknown.kind,'claimed');
     assert.equal((await bStore.reserve({...intent,idempotencyKey:'fixture:unknown'})).kind,'duplicate');

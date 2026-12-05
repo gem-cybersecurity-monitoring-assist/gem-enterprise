@@ -60,6 +60,54 @@ async function serialize<T>(database: Pick<PrismaClient, "$transaction">, work: 
   }
 }
 
+const fixtureStatuses = ["PROCESSING_UPLOAD", "PUBLISH_COMPLETE", "FAILED"] as const;
+type FixtureStatus = typeof fixtureStatuses[number];
+type FixtureReceiptInput = { jobId: string; fixtureReceipt: string };
+
+function validateFixtureStatusInput(input: FixtureReceiptInput) {
+  if (!/^fixture-job-[a-f0-9-]{36}$/.test(input.jobId) ||
+      !/^fixture-[A-Za-z0-9_-]{1,100}$/.test(input.fixtureReceipt)) {
+    throw new TokMetricError(400, "TOKMETRIC_FIXTURE_RECEIPT_REQUIRED", "Only synthetic receipt IDs are accepted.");
+  }
+}
+
+function fixtureStatusFromMetadata(metadata: Prisma.JsonValue | null): FixtureStatus | null {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata) ||
+      metadata.event !== "native_fixture_status" || metadata.source !== "fake-provider" ||
+      !fixtureStatuses.includes(metadata.status as FixtureStatus)) return null;
+  return metadata.status as FixtureStatus;
+}
+
+async function scopedFixtureStatus(
+  database: Pick<PrismaClient, "$queryRaw">,
+  authority: Authority,
+  input: FixtureReceiptInput,
+  lock: boolean,
+) {
+  const { workspaceId, actorId, sessionVersion } = authority;
+  const rows = await database.$queryRaw<{ id: string; attemptId: string | null; safeMetadata: Prisma.JsonValue | null }[]>(Prisma.sql`
+    SELECT j.id, a.id AS "attemptId", a."safeMetadata"
+    FROM public.tokmetric_publish_jobs j
+    JOIN public.tokmetric_workspaces w ON w.id = j."workspaceId"
+    JOIN public.tokmetric_organizations o ON o.id = w."organizationId" AND o.status = 'active'
+    JOIN public.tokmetric_workspace_members m ON m."workspaceId" = w.id AND m."userId" = ${actorId} AND m.status = 'active'
+    JOIN public.users u ON u.id = m."userId" AND u."isActive" AND u.status = 'active' AND u."sessionVersion" = ${sessionVersion}
+    JOIN public.tokmetric_roles r ON r.id = m."roleId" AND r."workspaceId" = w.id
+    JOIN public.tokmetric_permissions p ON p."roleId" = r.id AND p.action = 'publish' AND p.scope IN ('content', '*')
+    JOIN public.tokmetric_connectors t ON t.id = j."connectorId" AND t."workspaceId" = w.id
+      AND t.provider = 'TIKTOK_CONTENT_POSTING_API' AND t.state = 'CONNECTED'
+      AND t."disabledAt" IS NULL AND 'video.publish' = ANY (t."grantedScopes")
+    LEFT JOIN public.tokmetric_job_attempts a ON a."publishJobId" = j.id AND a.attempt = 2
+    WHERE j.id = ${input.jobId} AND w.id = ${workspaceId} AND j."requestedById" = ${actorId}
+      AND j."idempotencyKey" LIKE 'fixture:%'
+      AND j."externalRequestId" = ${input.fixtureReceipt}
+      AND j."internalState" = 'RUNNING' AND j."externalState" = 'UPLOAD_INITIALIZED'
+      AND NOT (w."globalEmergencyLock" OR w."publishingDisabled" OR w."connectorDisabled")
+    LIMIT 1 ${lock ? Prisma.sql`FOR UPDATE OF j` : Prisma.empty}
+  `);
+  return rows[0] ?? null;
+}
+
 export function createNativeGatewayStore(authority: Authority) {
   const { database, workspaceId, actorId, sessionVersion } = authority;
   return {
@@ -195,6 +243,41 @@ export function createNativeGatewayStore(authority: Authority) {
           validateStoredNativeGrant(rows[0], input.environment),
         providerQueried: false, published: false,
       } as const;
+    },
+    /**
+     * Record synthetic provider polling evidence separately from real job state.
+     * An exact terminal observation is immutable, including across clients.
+     * No real provider is called and no job becomes published or uploaded.
+     */
+    async recordFixtureStatus(input: FixtureReceiptInput & { status: FixtureStatus }) {
+      denyIfWriteDisabled(workspaceId);
+      validateFixtureStatusInput(input);
+      if (!fixtureStatuses.includes(input.status)) {
+        throw new TokMetricError(400, "TOKMETRIC_FIXTURE_STATUS_REQUIRED", "Only known synthetic status is accepted.");
+      }
+      return serialize(database, async tx => {
+        const row = await scopedFixtureStatus(tx, authority, input, true);
+        if (!row) return "not_saved" as const;
+        const previous = fixtureStatusFromMetadata(row.safeMetadata);
+        if (row.attemptId && !previous) return "not_saved" as const;
+        if (previous === input.status) return "same_status" as const;
+        if (previous && previous !== "PROCESSING_UPLOAD") return "not_saved" as const;
+        const safeMetadata = { event: "native_fixture_status", source: "fake-provider", status: input.status };
+        if (row.attemptId) {
+          await tx.jobAttempt.update({ where: { id: row.attemptId }, data: { safeMetadata } });
+        } else {
+          await tx.jobAttempt.create({ data: { publishJobId: row.id, attempt: 2, state: "RUNNING", safeMetadata } });
+        }
+        return "saved" as const;
+      });
+    },
+    async readFixtureStatus(input: FixtureReceiptInput) {
+      denyIfWriteDisabled(workspaceId);
+      validateFixtureStatusInput(input);
+      const row = await scopedFixtureStatus(database, authority, input, false);
+      if (!row) return null;
+      return { fixtureStatus: fixtureStatusFromMetadata(row.safeMetadata),
+        simulated: true, providerQueried: false, published: false } as const;
     },
     async recordFixtureReceipt(input: { jobId: string; fixtureReceipt: string }) {
       denyIfWriteDisabled(workspaceId);
