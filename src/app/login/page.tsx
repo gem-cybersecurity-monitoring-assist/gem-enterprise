@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { PlatformAccessDirectory } from "@/components/home/PlatformAccessDirectory";
 
@@ -18,8 +19,8 @@ export default function LoginDirectoryPage() {
         </div>
       </header>
       <nav aria-label="Account help" className="mx-auto flex max-w-7xl flex-wrap gap-6 px-6 pt-6 text-sm text-cyan-300">
-        <Link href="/forgot-password">Reset your GEM password</Link>
-        <Link href="/request-access">Request access</Link>
+        <DocumentLink href="/forgot-password">Reset your GEM password</DocumentLink>
+        <DocumentLink href="/request-access">Request access</DocumentLink>
       </nav>
       <PlatformAccessDirectory exclude="login" compact headingLevel={1} />
     </div>

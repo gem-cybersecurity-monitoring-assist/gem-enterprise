@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PortalEntryLink } from "@/components/PortalEntryLink";
 import { ArrowRight, CheckCircle2, ShieldCheck, FileCheck2, LockKeyhole, Activity } from "lucide-react";
 
 export const metadata = {
@@ -80,7 +81,7 @@ export default function GetStartedPage() {
           {onboardingSteps.map((step, index) => {
             const Icon = step.icon;
             return (
-              <Link key={step.title} href={step.href} className="group rounded-2xl border border-border/70 bg-card/70 p-6 shadow-sm backdrop-blur transition hover:border-primary/40 hover:bg-card">
+              <PortalEntryLink key={step.title} href={step.href} className="group rounded-2xl border border-border/70 bg-card/70 p-6 shadow-sm backdrop-blur transition hover:border-primary/40 hover:bg-card">
                 <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Icon className="h-5 w-5" />
                 </div>
@@ -90,7 +91,7 @@ export default function GetStartedPage() {
                 <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
                   Continue <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                 </span>
-              </Link>
+              </PortalEntryLink>
             );
           })}
         </div>

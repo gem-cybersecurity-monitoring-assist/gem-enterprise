@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import Image from "next/image";
 import { Shield, Eye, Zap, Globe, Lock, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +37,7 @@ export default function GEMCyberFundPage() {
           <p className="text-slate-300 text-xl max-w-2xl leading-relaxed mb-8">Threat intelligence, dark web monitoring, 24/7 SOC, and rapid incident response — engineered for organizations that cannot afford to be wrong.</p>
           <div className="flex flex-wrap gap-4">
             <Button asChild size="lg" className="bg-cyan-400 text-black hover:bg-cyan-500 font-semibold rounded-full px-8">
-              <Link href="/request-access">Request Access</Link>
+              <DocumentLink href="/request-access">Request Access</DocumentLink>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 font-semibold rounded-full px-8">
               <Link href="/services">All Services</Link>
@@ -123,9 +124,9 @@ export default function GEMCyberFundPage() {
             <h2 className="text-4xl font-black text-white mb-6">4-Hour Activation. Immediate Containment.</h2>
             <p className="text-slate-400 leading-relaxed mb-5">When an incident occurs, minutes matter. GEM&apos;s incident response team activates within 4 hours of notification — deploying trained responders with full forensic capabilities to your environment.</p>
             <p className="text-slate-400 leading-relaxed mb-6">Every response follows a documented kill-chain containment methodology — isolating threats, preserving evidence for legal proceedings, and restoring operations with minimal downtime.</p>
-            <Link href="/request-access" className="self-start inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white font-semibold px-6 py-3 rounded-full transition-all text-sm">
+            <DocumentLink href="/request-access" className="self-start inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white font-semibold px-6 py-3 rounded-full transition-all text-sm">
               Activate IR Coverage
-            </Link>
+            </DocumentLink>
           </div>
           <div className="relative h-[400px] lg:h-auto">
             <Image src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/c974a8817_generated_image.png" alt="GEM Enterprise incident response war room in action — 8 security analysts at a circular workstation formation, large wall screens showing live attack timeline, affected systems heatmap and network traffic anomaly graphs under emergency lighting" fill className="object-cover" />
@@ -146,9 +147,9 @@ export default function GEMCyberFundPage() {
             <h2 className="text-4xl font-black text-white mb-6">Think Like Your Adversary</h2>
             <p className="text-slate-400 leading-relaxed mb-5">GEM&apos;s red team conducts full-scope adversarial simulations using the same tools, techniques, and procedures used by nation-state actors and advanced criminal organizations.</p>
             <p className="text-slate-400 leading-relaxed mb-5">Every engagement delivers a board-level executive brief, a technical remediation roadmap, and validated re-test credits to confirm that identified vulnerabilities have been resolved.</p>
-            <Link href="/request-access" className="self-start inline-flex items-center gap-2 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 border border-orange-500/30 font-semibold px-6 py-3 rounded-full transition-all text-sm">
+            <DocumentLink href="/request-access" className="self-start inline-flex items-center gap-2 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 border border-orange-500/30 font-semibold px-6 py-3 rounded-full transition-all text-sm">
               Request Red Team Engagement
-            </Link>
+            </DocumentLink>
           </div>
         </div>
       </section>
@@ -159,7 +160,7 @@ export default function GEMCyberFundPage() {
         <p className="text-slate-400 text-lg mb-10 max-w-lg mx-auto">Qualified clients only. Begin your eligibility review today.</p>
         <div className="flex flex-wrap gap-4 justify-center">
           <Button asChild size="lg" className="bg-cyan-400 text-black hover:bg-cyan-500 font-semibold rounded-full px-10">
-            <Link href="/request-access">Apply for Access</Link>
+            <DocumentLink href="/request-access">Apply for Access</DocumentLink>
           </Button>
           <Button asChild size="lg" variant="outline" className="border-white/20 text-white hover:bg-white/10 font-semibold rounded-full px-10">
             <Link href="/contact">Talk to a Specialist</Link>

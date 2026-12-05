@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -102,7 +103,7 @@ export function RoleLoginPortal({ portal }: { portal: LoginPortalKind }) {
             {serverError ? <Alert variant="destructive" className="mb-5"><AlertDescription>{serverError}</AlertDescription></Alert> : null}
             <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
               <div className="space-y-2"><Label htmlFor={`${portal}-email`}>Email address</Label><Input id={`${portal}-email`} type="email" autoComplete="email" placeholder="you@example.com" {...register("email")} aria-invalid={Boolean(errors.email)} className="min-h-11 border-white/10 bg-white/5" />{errors.email ? <p className="text-xs text-red-300">{errors.email.message}</p> : null}</div>
-              <div className="space-y-2"><div className="flex items-center justify-between"><Label htmlFor={`${portal}-password`}>Password</Label><Link href="/forgot-password" className="text-xs text-cyan-300 hover:underline">Forgot password?</Link></div><Input id={`${portal}-password`} type="password" autoComplete="current-password" placeholder="••••••••" {...register("password")} aria-invalid={Boolean(errors.password)} className="min-h-11 border-white/10 bg-white/5" />{errors.password ? <p className="text-xs text-red-300">{errors.password.message}</p> : null}</div>
+              <div className="space-y-2"><div className="flex items-center justify-between"><Label htmlFor={`${portal}-password`}>Password</Label><DocumentLink href="/forgot-password" className="text-xs text-cyan-300 hover:underline">Forgot password?</DocumentLink></div><Input id={`${portal}-password`} type="password" autoComplete="current-password" placeholder="••••••••" {...register("password")} aria-invalid={Boolean(errors.password)} className="min-h-11 border-white/10 bg-white/5" />{errors.password ? <p className="text-xs text-red-300">{errors.password.message}</p> : null}</div>
               <Button type="submit" disabled={isSubmitting} className="min-h-11 w-full bg-cyan-300 font-semibold text-slate-950 hover:bg-cyan-200">{isSubmitting ? "Verifying access…" : `Continue to ${config.title}`}</Button>
             </form>
             <p className="mt-5 text-center text-xs leading-5 text-slate-500">Official access is resolved from the authenticated account and active workspace membership.</p>

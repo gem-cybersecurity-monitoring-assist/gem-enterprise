@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import dynamic from "next/dynamic";
 import {
   Play,
@@ -621,9 +622,9 @@ export default function ATRPage() {
               <Link href="/atr/login">
                 <Button className="bg-slate-900 hover:bg-slate-800 text-white font-bold px-8 py-6 rounded-xl">Login</Button>
               </Link>
-              <Link href="/atr/register">
+              <DocumentLink href="/atr/register">
                 <Button variant="outline" className="font-bold px-8 py-6 rounded-xl">Request Access</Button>
-              </Link>
+              </DocumentLink>
             </div>
           </div>
         </div>

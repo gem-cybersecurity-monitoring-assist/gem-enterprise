@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -138,11 +138,11 @@ export default function RequestAccessPage() {
             <p className="text-sm text-muted-foreground mb-4">
               Prefer a direct conversation before applying?
             </p>
-            <Link href="/contact">
+            <DocumentLink href="/contact">
               <Button variant="outline" className="gap-2">
                 Contact Us First <ArrowRight className="h-4 w-4" />
               </Button>
-            </Link>
+            </DocumentLink>
           </div>
         </div>
       </section>

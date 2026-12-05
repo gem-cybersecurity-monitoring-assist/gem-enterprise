@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import {
   ArrowRight,
   Building2,
@@ -67,9 +67,9 @@ export default function ControlledRequestAccessPage() {
             </div>
             <h2 className="mt-5 text-xl font-semibold">{title}</h2>
             <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">{description}</p>
-            <Link href={href} className="mt-6 inline-flex items-center gap-2 font-semibold text-primary">
+            <DocumentLink href={href} className="mt-6 inline-flex items-center gap-2 font-semibold text-primary">
               {action} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            </DocumentLink>
           </article>
         ))}
       </section>

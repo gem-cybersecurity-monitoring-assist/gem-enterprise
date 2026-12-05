@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, memo } from "react";
 import Link from "next/link";
+import { PortalEntryLink } from "@/components/PortalEntryLink";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
@@ -281,7 +282,7 @@ function NavigationContent() {
                       </Link>
                       <div className="grid gap-4">
                         {section.items.map((item) => (
-                          <Link
+                          <PortalEntryLink
                             key={item.path}
                             href={item.path}
                             className={cn(
@@ -299,7 +300,7 @@ function NavigationContent() {
                             {item.description && (
                               <div className="mt-1 text-sm text-white/40">{item.description}</div>
                             )}
-                          </Link>
+                          </PortalEntryLink>
                         ))}
                       </div>
                     </div>
