@@ -237,4 +237,4 @@ Owner: ChatGPT Work. Task: [SHARED-SOCIAL-CONNECTIONS](tasks/SHARED-SOCIAL-CONNE
 ## GEM Business Brief reader and owner preview — 2026-12-06
 
 Issue #535; branch `feat/gem-business-brief`; [task contract](tasks/GEM-BUSINESS-BRIEF.md).
-Scope: dedicated editorial issue, one GEM News navigation link, one admin Campaigns navigation link and owner-only preview, static photo assets, and focused tests. Preserve existing feeds, editorial slugs, signup, SMTP, and campaign send behavior. No activation, DNS, external recipients, or production credentials.
+Scope: public Intelligence entry, shared access-directory reuse, editorial issue, GEM News and admin Campaigns navigation, owner-only preview, static photo assets, and focused tests. Preserve existing feeds, editorial slugs, signup, SMTP, and campaign send behavior. No activation, DNS, external recipients, or production credentials.

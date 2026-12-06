@@ -20,7 +20,10 @@ export default async function BusinessBriefWorkspace() {
         <p>Subject: {subject}</p>
         <p className="text-slate-300">{preheader}</p>
         <p className="text-slate-300">A dedicated newsletter sender and unsubscribe flow must be verified before subscribers can receive this issue. The existing general campaign audience is not used.</p>
-        <Link href={BRIEF_PATH} className="inline-block text-cyan-300 underline">Open the reader route on this deployment</Link>
+        <div className="flex flex-wrap gap-x-5 gap-y-2 text-cyan-300">
+          <Link href="/intel" className="underline">Open public GEM Intelligence</Link>
+          <Link href={BRIEF_PATH} className="underline">Open the reader route on this deployment</Link>
+        </div>
       </section>
       <iframe title="GEM Business Brief email preview" sandbox="" referrerPolicy="no-referrer"
         srcDoc={html} className="h-[48rem] w-full max-w-2xl rounded-xl border border-white/15 bg-white" />

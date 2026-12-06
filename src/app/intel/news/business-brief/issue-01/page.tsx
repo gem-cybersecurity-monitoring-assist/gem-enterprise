@@ -22,7 +22,10 @@ export default function GemBusinessBriefIssue() {
       <div className="mx-auto max-w-5xl border-t-4 border-[#15292d] bg-[#fcfcf8] px-5 py-5 sm:px-10">
         <header id="issue" className="scroll-mt-24 border-b border-[#d5dfda] pb-6">
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-bold uppercase tracking-[0.14em] text-[#14594e]">
-            <Link href="/intel/news" className="underline underline-offset-4">GEM News</Link>
+            <nav aria-label="Intelligence navigation" className="flex flex-wrap gap-4">
+              <Link href="/intel" className="underline underline-offset-4">GEM Intelligence</Link>
+              <Link href="/intel/news" className="underline underline-offset-4">GEM News</Link>
+            </nav>
             <span>Issue 01</span>
           </div>
           <div className="mt-6 flex items-center gap-3">
