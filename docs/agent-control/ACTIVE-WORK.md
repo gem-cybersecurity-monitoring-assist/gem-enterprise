@@ -233,3 +233,8 @@ Scope: exact Meta destination probes, existing health/test routes and connector 
 
 ## Shared social connections — 2026-11-14
 Owner: ChatGPT Work. Task: [SHARED-SOCIAL-CONNECTIONS](tasks/SHARED-SOCIAL-CONNECTIONS.md). Branch: `fix/shared-social-database`. Scope: existing OAuth/account persistence and readiness. No publishing, provider approval claims, schema or other projects. Status: IN_PROGRESS; no overlapping owner identified.
+
+## GEM Business Brief reader and owner preview — 2026-12-06
+
+Issue #535; branch `feat/gem-business-brief`; [task contract](tasks/GEM-BUSINESS-BRIEF.md).
+Scope: dedicated editorial issue, one GEM News navigation link, one admin Campaigns navigation link and owner-only preview, static photo assets, and focused tests. Preserve existing feeds, editorial slugs, signup, SMTP, and campaign send behavior. No activation, DNS, external recipients, or production credentials.

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bookmark, Newspaper, PlayCircle, Settings2, Sparkles } from "lucide-react";
 import { CuratedNewsFeed } from "@/components/intel/CuratedNewsFeed";
 import { NEWS_CATEGORIES } from "@/lib/news/catalog";
+import { BRIEF_PATH } from "@/lib/newsletter/businessBrief";
 
 export const metadata: Metadata = { title: "GEM News | Live Intelligence", description: "GEM's native, continuously refreshed intelligence briefing.", alternates: { canonical: "/intel/news" } };
 export default function IntelNewsPage() {
@@ -13,6 +14,7 @@ export default function IntelNewsPage() {
         <div className="flex items-center gap-3"><Newspaper className="h-9 w-9 text-[#FFBF00]" /><h1 className="text-4xl font-black tracking-tight sm:text-5xl">GEM News</h1></div>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">One clear, continuously refreshed view of the stories shaping digital security, business, markets, policy, property and global operations.</p>
       </div><nav aria-label="News tools" className="flex flex-wrap gap-2">
+        <Link className="rounded-xl border border-cyan-300/30 bg-cyan-300/10 px-4 py-2 text-sm font-semibold text-cyan-100 hover:border-cyan-300/60" href={BRIEF_PATH}>Business Brief</Link>
         <Link className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm hover:border-cyan-400/40" href="/intel/news/videos"><PlayCircle className="mr-2 inline h-4 w-4" />Videos</Link>
         <Link className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm hover:border-cyan-400/40" href="/intel/news/saved"><Bookmark className="mr-2 inline h-4 w-4" />Saved</Link>
         <Link className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm hover:border-cyan-400/40" href="/intel/news/preferences"><Settings2 className="mr-2 inline h-4 w-4" />Preferences</Link>

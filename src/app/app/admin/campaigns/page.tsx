@@ -62,6 +62,9 @@ export default function AdminCampaignsPage() {
             <RefreshCw className="h-3.5 w-3.5" />
           </Button>
           <Button asChild variant="outline" size="sm" className="border-white/10 text-slate-300 hover:bg-white/10 hover:text-white">
+            <Link href="/app/admin/campaigns/business-brief"><Mail className="mr-2 h-4 w-4" /> Business Brief</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="border-white/10 text-slate-300 hover:bg-white/10 hover:text-white">
             <Link href="/app/admin/market/outreach"><Users className="mr-2 h-4 w-4" /> First-20 Outreach</Link>
           </Button>
           <Button asChild variant="outline" size="sm" className="border-white/10 text-slate-300 hover:bg-white/10 hover:text-white">
