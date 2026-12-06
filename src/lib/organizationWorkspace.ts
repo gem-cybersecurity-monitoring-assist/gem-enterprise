@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { clientWorkspaceModules } from "@/lib/clientWorkspaceCatalog";
 
@@ -95,7 +96,7 @@ export async function getOrganizationProjectWorkspace(userId: string, projectId:
   // Project cards link by id, but a person may also arrive by the project
   // slug (for example infinite-wealth-well-being). Resolve both; workspace
   // membership is still required below either way.
-  const projectInclude = {
+  const projectInclude: Prisma.OrganizationProjectInclude = {
       _count: { select: { updates: true } },
       updates: {
         orderBy: { weekEnding: "desc" },
