@@ -77,7 +77,11 @@ export function ClientActivationAdministration({
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-8 px-6 py-12">
+    <main
+      className="min-h-screen px-6 py-12"
+      style={{ backgroundImage: "var(--gradient-mesh)" }}
+    >
+      <div className="mx-auto max-w-3xl space-y-8">
       <header className="space-y-3">
         <p className="text-xs font-medium uppercase tracking-widest text-cyan-300">
           Admin Center
@@ -113,7 +117,42 @@ export function ClientActivationAdministration({
         ) : null}
       </header>
 
-      <section className="space-y-5">
+
+      <section
+        aria-label="What this page does"
+        className="rounded-2xl border border-cyan-300/25 bg-white/[0.04] p-6 shadow-[0_0_40px_hsl(var(--electric-cyan)/0.12)]"
+      >
+        <h2 className="text-lg font-semibold text-slate-50">
+          What this page does — in plain words
+        </h2>
+        <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-300">
+          <p>
+            This is the control page for {config.clientName}&rsquo;s account
+            page — the page {config.clientName} opens from the link in the
+            company email. Whatever is written here is what{" "}
+            {config.clientName} sees there.
+          </p>
+          <p>
+            Right now the status says{" "}
+            <strong className="text-slate-100">
+              &ldquo;Platform access not configured — urgent activation
+              needed.&rdquo;
+            </strong>{" "}
+            In plain words, that means {config.clientName}&rsquo;s account has
+            not been switched on yet, because the outstanding payment and
+            activation are still pending. Until that is completed,{" "}
+            {config.clientName} cannot use the workspace or services.
+          </p>
+          <p>
+            If you change the status or the wording below and save,{" "}
+            {config.clientName}&rsquo;s public account page updates to match.
+            Nothing here sends an email or takes a payment — this page only
+            controls what the account page says.
+          </p>
+        </div>
+      </section>
+
+      <section className="space-y-5 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
         <div className="space-y-2">
           <label className={labelClassName} htmlFor="activation-status">
             Activation status
@@ -254,6 +293,7 @@ export function ClientActivationAdministration({
       >
         {saving ? "Saving…" : "Save to dashboard"}
       </button>
+      </div>
     </main>
   );
 }
