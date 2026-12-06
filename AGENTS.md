@@ -83,6 +83,40 @@ Preserve existing authentication, audit, validation, design-system, and
 fail-closed boundaries. See [CLAUDE.md](CLAUDE.md) for the application map and
 [AGENT_BUILD_FLOW](docs/AGENT_BUILD_FLOW.md) for the delivery procedure.
 
+
+## Client Activation — exists and is live (do not rebuild or overlook)
+
+Search terms: client activation, Leonard, Infinite Wealth.
+
+Client Activation is a live, dashboard-managed feature (PRs #530–#534 plus
+its admin/client-workspace home). Do not ask for it as if missing, and do
+not build a duplicate.
+
+- Public client page: `/client/leonard` — Leonard's account page, linked
+  from the company email.
+- Super-admin dashboard: `/app/admin/client-activation` (owner-only, nav
+  label "Client Activation", also a card on the Super Admin Control Center
+  at `/app/admin`). Gem is Super Admin (company owner) and manages status
+  and wording there.
+- Client workspace surface: `/app/workspace#client-activation` — when
+  Leonard signs in, his workspace shows his client project
+  **Infinite Wealth & Well-Being** (exact name) with its activation state.
+  Leonard manages it as workspace admin once activated, under Gem's super
+  admin; access is blocked until the outstanding bill is cleared.
+- Config/defaults: `src/lib/clientActivation.ts` (types and the
+  project-home registry in `src/lib/clientActivationTypes.ts`); built-in
+  defaults reproduce the live page content.
+- API: `/api/admin/client-activation` (platform-owner only).
+- Storage: Prisma model `ClientActivationPage`, migration
+  `20261206000100_client_activation_pages`. Reads/writes are gated on
+  `hasDirectDatabaseConfiguration()` — gateway sessions fall back to
+  defaults and saves fail honestly (503
+  `CLIENT_ACTIVATION_STORAGE_NOT_READY`); never guess state. Owner step
+  remaining: apply the migration to the production DB and ensure direct
+  DB configuration so dashboard saves persist.
+- Status flow: `NOT_CONFIGURED` (Not configured) → `ACTIVATION_PENDING`
+  (Activation pending) → `ACTIVATED` (Activated) / `CLOSED` (Closed).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
