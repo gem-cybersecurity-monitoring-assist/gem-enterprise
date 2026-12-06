@@ -342,6 +342,13 @@ export const adminPortalNavGroups: PlatformNavGroup[] = [
         ownerOnly: true,
       },
       {
+        href: "/app/admin/client-activation",
+        icon: "Building2",
+        label: "Client Activation",
+        description: "Owner-only dashboard management of client activation pages.",
+        ownerOnly: true,
+      },
+      {
         href: "/app/admin/plan-workspaces",
         icon: "Building2",
         label: "Plan Workspaces",

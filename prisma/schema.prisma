@@ -1487,3 +1487,22 @@ model LifecycleFunnelState {
 
   @@map("lifecycle_funnel_states")
 }
+
+model ClientActivationPage {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  clientName   String
+  status       String   @default("NOT_CONFIGURED")
+  noticeTitle  String
+  noticeBody   String
+  pendingTitle String
+  pendingBody  String
+  closureTitle String
+  closureBody  String
+  contactEmail String
+  updatedById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("client_activation_pages")
+}
