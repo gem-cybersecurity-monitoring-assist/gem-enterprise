@@ -32,7 +32,10 @@ export default async function LeonardClientActivationPage() {
     .filter(Boolean);
 
   return (
-    <div className="min-h-screen bg-[hsl(var(--background))]">
+    <div
+      className="min-h-screen bg-[hsl(var(--background))]"
+      style={{ backgroundImage: "var(--gradient-mesh)" }}
+    >
       <div className="border-b border-[hsl(var(--border))] bg-[hsl(var(--card)/0.5)]">
         <div className="mx-auto max-w-3xl px-6 py-16">
           <Badge
