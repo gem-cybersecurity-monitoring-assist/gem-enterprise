@@ -23,6 +23,9 @@ import { OrganizationWorkspaceOperatingSystem } from "@/components/workspace/Org
 import { WorkspaceDirectory } from "@/components/workspace/WorkspaceDirectory";
 import { WorkspaceOperatingPicture, type OperatingActionItem, type OperatingSignals } from "@/components/workspace/WorkspaceOperatingPicture";
 import { WorkspaceJourney, type JourneySignals } from "@/components/workspace/WorkspaceJourney";
+import { ClientActivationStatusCard } from "@/components/workspace/ClientActivationStatusCard";
+import { getClientActivationConfig } from "@/lib/clientActivation";
+import { getClientActivationHomeForProject } from "@/lib/clientActivationTypes";
 import { type WorkspaceModuleItem } from "@/components/workspace/WorkspaceOSModuleDirectory";
 import { getGatewaySessionToken } from "@/lib/auth";
 import { hasDirectDatabaseConfiguration, workspaceGateway } from "@/lib/supabase-gateway";
@@ -448,6 +451,18 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
     ? await workspaceGateway<Awaited<ReturnType<typeof getOrganizationWorkspaceOverview>>>("overview", gatewayToken, { workspaceId: selected.id })
     : await getOrganizationWorkspaceOverview(gate.session.userId, selected.id);
 
+  // Client activation home: when this workspace holds a client project
+  // with an activation page (for example Infinite Wealth & Well-Being),
+  // its activation status lives here in the client workspace, managed by
+  // the super admin at /app/admin/client-activation.
+  const activationHome =
+    operatingOverview.projects
+      .map((project) => getClientActivationHomeForProject(project.name))
+      .find((home) => home !== null) ?? null;
+  const activationResult = activationHome
+    ? await getClientActivationConfig(activationHome.slug)
+    : null;
+
   // Extended workspace signals require direct database access. In managed
   // gateway mode the signals are unavailable and the UI says so explicitly.
   const directDb = hasDirectDatabaseConfiguration();
@@ -583,6 +598,15 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
         roleName={selected.role.name}
         signals={operatingSignals}
       />
+
+      {activationHome && activationResult ? (
+        <ClientActivationStatusCard
+          home={activationHome}
+          result={activationResult}
+          roleName={selected.role.name}
+          viewerIsSuperAdmin={isPlatformOwnerRole(gate.session.role)}
+        />
+      ) : null}
 
       <OrganizationWorkspaceOperatingSystem overview={operatingOverview} moduleItems={moduleItems} />
 
