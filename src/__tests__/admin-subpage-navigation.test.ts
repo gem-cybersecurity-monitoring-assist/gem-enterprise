@@ -51,6 +51,7 @@ describe("enterprise admin sub-page navigation", () => {
       .map((item) => item.href);
     expect(ownerOnlyRoutes).toEqual([
       "/app/admin/workspace-access",
+      "/app/admin/client-activation",
       "/app/admin/plan-workspaces",
     ]);
     const navigation = source("src/components/admin/AdminSectionNavigation.tsx");

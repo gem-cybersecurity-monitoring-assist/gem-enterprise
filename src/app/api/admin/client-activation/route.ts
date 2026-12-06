@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requirePlatformOwner } from "@/lib/api/auth-helpers";
 import {
   ClientActivationStorageUnavailableError,
+  type ClientActivationConfig,
   clientActivationStatuses,
   getClientActivationConfig,
   updateClientActivationConfig,
@@ -59,7 +60,21 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { slug, ...patch } = parsed.data;
+  const { slug } = parsed.data;
+  // Build the patch explicitly with its full type: the rest-destructured
+  // zod output infers every field as optional, which fails typechecking
+  // against Omit<ClientActivationConfig, "slug"> in CI and next build.
+  const patch: Omit<ClientActivationConfig, "slug"> = {
+    clientName: parsed.data.clientName,
+    status: parsed.data.status,
+    noticeTitle: parsed.data.noticeTitle,
+    noticeBody: parsed.data.noticeBody,
+    pendingTitle: parsed.data.pendingTitle,
+    pendingBody: parsed.data.pendingBody,
+    closureTitle: parsed.data.closureTitle,
+    closureBody: parsed.data.closureBody,
+    contactEmail: parsed.data.contactEmail,
+  };
   try {
     const result = await updateClientActivationConfig(
       slug,
