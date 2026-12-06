@@ -96,7 +96,7 @@ export async function getOrganizationProjectWorkspace(userId: string, projectId:
   // Project cards link by id, but a person may also arrive by the project
   // slug (for example infinite-wealth-well-being). Resolve both; workspace
   // membership is still required below either way.
-  const projectInclude: Prisma.OrganizationProjectInclude = {
+  const projectInclude = {
       _count: { select: { updates: true } },
       updates: {
         orderBy: { weekEnding: "desc" },
@@ -128,7 +128,7 @@ export async function getOrganizationProjectWorkspace(userId: string, projectId:
           },
         },
       },
-  };
+  } satisfies Prisma.OrganizationProjectInclude;
   const project =
     (await db.organizationProject.findUnique({
       where: { id: projectId },
