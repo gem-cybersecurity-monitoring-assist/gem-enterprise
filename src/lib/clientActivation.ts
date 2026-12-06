@@ -50,13 +50,13 @@ export const clientActivationDefaults: Record<string, ClientActivationConfig> =
       noticeTitle:
         "Platform access not configured — urgent activation needed",
       noticeBody:
-        "Leonard, your platform access has not been configured yet because your account activation is still pending. Activation is required before your workspace and services can be made available to you.",
-      pendingTitle: "What is pending",
+        "Leonard, you are the owner of this platform. Your project, Infinite Wealth & Well-Being, is the active project inside it, and your platform and workspace are ready to be reviewed. However, your access is not yet activated: entry to your workspace is blocked until the outstanding bill is cleared. Once that payment is received, your account activation will be completed and you will be able to enter and review your workspace.",
+      pendingTitle: "What is pending — the bill to clear",
       pendingBody:
-        "Your $330 purchase remains pending. It has not completed through the payment profiles tried so far, over an extended period.\n\nTo complete it, the company has already provided you with the payment information for payment through the Base wallet wire details supplied to you directly. Once that payment is received, your account activation can be completed and your platform access configured.\n\nWe have not received a response from you since those details were provided. Please contact the company as soon as possible so we can finalise your payment and activate your account.",
+        "The outstanding bill is your $330 purchase, which remains pending. It has not completed through the payment profiles tried so far, over an extended period.\n\nTo clear it, please complete the payment using the Base wallet wire details the company has already provided to you directly. Once that payment is received, your account activation can be completed, your platform access configured, and your workspace opened for your review.\n\nWe have not received a response from you since those details were provided. Please contact the company as soon as possible so we can finalise your payment and activate your account.",
       closureTitle: "If we do not hear from you",
       closureBody:
-        "Accounts that remain inactive and unactivated may be closed and deleted. To keep your account and records with the company, please respond and complete your activation promptly.",
+        "Accounts that remain inactive and unactivated may be closed and deleted, including access to Infinite Wealth & Well-Being. To keep your account, your project, and your records with the company, please respond and complete your activation promptly.",
       contactEmail: "contact@gemcybersecurityassist.com",
     },
   };
