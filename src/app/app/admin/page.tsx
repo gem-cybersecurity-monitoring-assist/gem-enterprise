@@ -55,6 +55,7 @@ const groupDescriptions: Record<string, string> = {
 
 export default function AdminPage() {
   const [stats, setStats] = useState<AdminStats | null>(null);
+  const [activationStatus, setActivationStatus] = useState<string | null>(null);
   const [viewerRole, setViewerRole] = useState<string | null>(null);
 
   useEffect(() => {
@@ -66,11 +67,15 @@ export default function AdminPage() {
       fetch("/api/auth/session", { cache: "no-store" }).then((response) =>
         response.ok ? response.json() : null,
       ),
+      fetch("/api/admin/client-activation?slug=leonard", {
+        cache: "no-store",
+      }).then((response) => (response.ok ? response.json() : null)),
     ])
-      .then(([statsResult, sessionResult]) => {
+      .then(([statsResult, sessionResult, activationResult]) => {
         if (!active) return;
         setStats(statsResult);
         setViewerRole(sessionResult?.role ?? null);
+        setActivationStatus(activationResult?.config?.status ?? null);
       })
       .catch(() => {
         if (active) setStats(null);
@@ -207,6 +212,7 @@ export default function AdminPage() {
               {label:"Organization highlights",detail:"Receive approved weekly project reporting.",href:"/app/admin/organization-reports"},
               {label:"Users",detail:"Manage official platform account state.",href:"/app/admin/users"},
               {label:"Audit evidence",detail:"Review traceable administrative activity.",href:"/app/admin/audit"},
+              {label:"Client Activation — Leonard / Infinite Wealth & Well-Being",detail:`Client project activation, managed by you as super admin. Status: ${activationStatus === "ACTIVATED" ? "Activated — access open" : activationStatus === "ACTIVATION_PENDING" ? "Activation pending — bill being cleared" : activationStatus === "CLOSED" ? "Closed" : "Not activated — access blocked until the bill is cleared"}. Leonard manages it as workspace admin once activated.`,href:"/app/admin/client-activation"},
             ].map((item)=><Link key={item.href} href={item.href} className="group rounded-xl border border-white/10 bg-black/15 p-4 transition hover:border-amber-400/25"><div className="flex items-center justify-between"><p className="text-sm font-semibold text-white">{item.label}</p><ArrowRight className="h-4 w-4 text-slate-600 group-hover:text-amber-300"/></div><p className="mt-2 text-xs leading-5 text-slate-500">{item.detail}</p></Link>)}
           </div>
         </section>
