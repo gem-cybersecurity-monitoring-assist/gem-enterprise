@@ -130,7 +130,11 @@ export function ClientActivationAdministration({
             This is the control page for {config.clientName}&rsquo;s account
             page — the page {config.clientName} opens from the link in the
             company email. Whatever is written here is what{" "}
-            {config.clientName} sees there.
+            {config.clientName} sees there. {config.clientName} is the owner
+            of his platform, and his project, Infinite Wealth &amp; Well-Being, is the
+            active project inside it. The page explains this to him in plain
+            words the moment he lands on it, so he understands what is going
+            on without anyone having to explain it in chat.
           </p>
           <p>
             Right now the status says{" "}
@@ -138,9 +142,11 @@ export function ClientActivationAdministration({
               &ldquo;Platform access not configured — urgent activation
               needed.&rdquo;
             </strong>{" "}
-            In plain words, that means {config.clientName}&rsquo;s account has
-            not been switched on yet, because the outstanding payment and
-            activation are still pending. Until that is completed,{" "}
+            In plain words: {config.clientName}&rsquo;s platform and
+            workspace are ready to be reviewed, but his access is blocked
+            until the outstanding bill — the $330 purchase — is cleared.
+            Once that payment is received, his account can be activated and
+            he can enter and review his workspace. Until then,{" "}
             {config.clientName} cannot use the workspace or services.
           </p>
           <p>

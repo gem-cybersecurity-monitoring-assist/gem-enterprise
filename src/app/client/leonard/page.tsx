@@ -48,8 +48,13 @@ export default async function LeonardClientActivationPage() {
             Client Account — {config.clientName}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-[hsl(var(--foreground)/0.7)]">
-            This is your client account page with GEM Cybersecurity &amp;
-            Monitoring Assist. Your account status is shown below.
+            Welcome, {config.clientName}. This is your account page with GEM
+            Cybersecurity &amp; Monitoring Assist, the company building and
+            managing your platform. You are the owner of this platform, and
+            your project, Infinite Wealth &amp; Well-Being, is the active project
+            inside it. Your platform and workspace are ready to be reviewed —
+            this page explains your account status and the one step needed
+            before you can enter.
           </p>
         </div>
       </div>
