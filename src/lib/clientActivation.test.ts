@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   clientActivationDefaults,
+  clientActivationStatusLabel,
   getClientActivationDefault,
+  getClientActivationHomeForProject,
   mergeClientActivationConfig,
 } from "./clientActivation";
 
@@ -40,5 +42,23 @@ describe("client activation dashboard configuration", () => {
       status: "SOMETHING_ELSE" as never,
     });
     expect(merged.status).toBe(fallback.status);
+  });
+
+  it("gives Leonard's project a findable home in admin and client workspace", () => {
+    const home = getClientActivationHomeForProject(
+      "Infinite Wealth & Well-Being",
+    );
+    expect(home?.slug).toBe("leonard");
+    expect(home?.adminPath).toBe("/app/admin/client-activation");
+    expect(home?.workspacePath).toBe("/app/workspace#client-activation");
+    expect(home?.publicPath).toBe("/client/leonard");
+    expect(getClientActivationHomeForProject("Some Other Project")).toBeNull();
+  });
+
+  it("labels activation status in plain words", () => {
+    expect(clientActivationStatusLabel("NOT_CONFIGURED")).toContain(
+      "blocked until the bill is cleared",
+    );
+    expect(clientActivationStatusLabel("ACTIVATED")).toContain("access open");
   });
 });

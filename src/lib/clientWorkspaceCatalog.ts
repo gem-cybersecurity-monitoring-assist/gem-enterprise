@@ -28,6 +28,7 @@ export interface ClientWorkspaceModule {
 export const clientWorkspaceModules: ClientWorkspaceModule[] = [
   { id: "journey", label: "My Journey", description: "Current stage, milestones, progress, decisions, and next actions.", group: "Foundation", href: "/app/workspace", state: "AVAILABLE" },
   { id: "profile", label: "Profile & Company", description: "Client identity, organization profile, operating context, and account settings.", group: "Foundation", href: "/app/profile", state: "AVAILABLE" },
+  { id: "client_activation", label: "Account Activation", description: "Your client project activation status: blocked until the outstanding bill is cleared, then open with you as workspace admin under the company super admin.", group: "Foundation", href: "#client-activation", state: "AVAILABLE" },
   { id: "projects", label: "Projects", description: "Active delivery work, project status, ownership, milestones, and weekly progress.", group: "Delivery", href: "#workspace-projects", state: "AVAILABLE" },
   { id: "team", label: "Team & Roles", description: "Authorized workspace members, teams, roles, and membership scope.", group: "Delivery", href: "#workspace-team", state: "AVAILABLE" },
   { id: "weekly_updates", label: "Reporting", description: "Weekly delivery updates, accomplishments, blockers, decisions, and priorities.", group: "Delivery", href: "#workspace-weekly-reporting", state: "AVAILABLE" },

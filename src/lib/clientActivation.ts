@@ -8,7 +8,12 @@ import {
 } from "@/lib/clientActivationTypes";
 
 export {
+  clientActivationHomes,
+  clientActivationStatusLabel,
   clientActivationStatuses,
+  getClientActivationHome,
+  getClientActivationHomeForProject,
+  type ClientActivationHome,
   type ClientActivationConfig,
   type ClientActivationConfigResult,
   type ClientActivationConfigSource,

@@ -345,7 +345,7 @@ export const adminPortalNavGroups: PlatformNavGroup[] = [
         href: "/app/admin/client-activation",
         icon: "Building2",
         label: "Client Activation",
-        description: "Owner-only dashboard management of client activation pages.",
+        description: "Super-admin only: Leonard / Infinite Wealth & Well-Being activation — blocked until the bill is cleared.",
         ownerOnly: true,
       },
       {

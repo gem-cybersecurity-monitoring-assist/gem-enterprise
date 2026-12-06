@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { clientWorkspaceModules } from "@/lib/clientWorkspaceCatalog";
 
@@ -92,9 +93,10 @@ export async function getOrganizationWorkspaceOverview(userId: string, workspace
 }
 
 export async function getOrganizationProjectWorkspace(userId: string, projectId: string) {
-  const project = await db.organizationProject.findUnique({
-    where: { id: projectId },
-    include: {
+  // Project cards link by id, but a person may also arrive by the project
+  // slug (for example infinite-wealth-well-being). Resolve both; workspace
+  // membership is still required below either way.
+  const projectInclude = {
       _count: { select: { updates: true } },
       updates: {
         orderBy: { weekEnding: "desc" },
@@ -126,8 +128,16 @@ export async function getOrganizationProjectWorkspace(userId: string, projectId:
           },
         },
       },
-    },
-  });
+  } satisfies Prisma.OrganizationProjectInclude;
+  const project =
+    (await db.organizationProject.findUnique({
+      where: { id: projectId },
+      include: projectInclude,
+    })) ??
+    (await db.organizationProject.findFirst({
+      where: { slug: projectId },
+      include: projectInclude,
+    }));
   if (!project || project.status === "ARCHIVED") {
     throw new OrganizationWorkspaceError("Project workspace not found.", 404, "PROJECT_NOT_FOUND");
   }

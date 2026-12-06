@@ -93,6 +93,9 @@ Admin routes require `role = ADMIN`. Requests from non-admin authenticated users
 | `/app/admin/approvals` | Approvals | Admin | No | Yes — Admin | Admin Panel | Manage and process the approvals queue |
 | `/app/admin/users` | Users | Admin | No | Yes — Admin | Admin Panel | User directory with role and status management |
 | `/app/admin/allocations` | Allocations | Admin | No | Yes — Admin | Admin Panel | Manage product allocations per client |
+| `/app/admin/client-activation` | Client Activation | Admin | No | Yes — Super Admin (owner-only) | Admin Panel | Leonard / Infinite Wealth & Well-Being activation dashboard; see AGENTS.md "Client Activation" |
+| `/client/leonard` | Leonard account page | Client | Yes | No | — | Public client activation page for Leonard (Infinite Wealth & Well-Being) |
+| `/app/workspace#client-activation` | Account Activation | Client workspace | No | Yes — workspace member | Client workspace | Activation status inside the client workspace for Infinite Wealth & Well-Being |
 
 ### Compliance Routes
 
