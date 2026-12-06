@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -21,6 +22,12 @@ describe("Business Brief inside GEM Intelligence", () => {
     }
     expect(html).not.toContain('href="/app/admin"');
     expect(html).not.toContain('href="/app/workspace"');
+  });
+
+  it("allows GEM photos in the owner preview without enabling iframe scripts", () => {
+    const page = readFileSync("src/app/app/admin/campaigns/business-brief/page.tsx", "utf8");
+    expect(page.match(/sandbox="([^"]*)"/)?.[1]).toBe("allow-same-origin");
+    expect(page).toContain("requirePlatformOwner()");
   });
 
   it("returns readers to Intelligence and serves every story at its stable anchor", () => {
