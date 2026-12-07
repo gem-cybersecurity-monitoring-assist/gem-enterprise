@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PortalEntryLink } from "@/components/PortalEntryLink";
 import { ArrowRight, Lock, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -71,10 +72,10 @@ export function AccessRequestCTA({
             size="lg"
             className="bg-primary font-semibold text-primary-foreground shadow-[0_0_24px_hsl(var(--electric-cyan)/0.35)] hover:bg-primary/90"
           >
-            <Link href={primaryHref}>
+            <PortalEntryLink href={primaryHref}>
               {primaryLabel}
               <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-            </Link>
+            </PortalEntryLink>
           </Button>
           <Button
             asChild

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import Image from "next/image";
 import { ExternalLink } from "lucide-react";
 import { getFooterRoutes, navigationMenu } from "@/lib/siteRoutes";
@@ -161,12 +162,12 @@ export function Footer() {
             </ul>
 
             <div className="mt-6">
-              <Link
+              <DocumentLink
                 href="/request-access"
                 className="inline-flex items-center gap-2 rounded-lg bg-[hsl(185,100%,45%)] px-4 py-2 text-sm font-semibold text-[#131a26] shadow-[0_0_18px_hsl(185,100%,45%,0.3)] transition-all hover:bg-[hsl(185,100%,50%)]"
               >
                 Apply for Access
-              </Link>
+              </DocumentLink>
             </div>
           </div>
         </div>

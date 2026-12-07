@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import { usePathname } from "next/navigation";
 import { Mail, Menu, X, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -87,11 +88,11 @@ function ATRHeader() {
               Login
             </Button>
           </Link>
-          <Link href="/atr/register">
+          <DocumentLink href="/atr/register">
             <Button className="bg-[hsl(45,29%,47%)] hover:bg-[hsl(45,29%,40%)] text-white font-bold uppercase tracking-wide text-xs px-5">
               Join Now
             </Button>
-          </Link>
+          </DocumentLink>
         </div>
 
         <button
@@ -132,11 +133,11 @@ function ATRHeader() {
             <Link className="flex-1" href="/atr/login" onClick={() => setIsOpen(false)}>
               <Button variant="outline" className="w-full uppercase">Login</Button>
             </Link>
-            <Link className="flex-1" href="/atr/register" onClick={() => setIsOpen(false)}>
+            <DocumentLink className="flex-1" href="/atr/register" onClick={() => setIsOpen(false)}>
               <Button className="w-full bg-[hsl(45,29%,47%)] hover:bg-[hsl(45,29%,40%)] text-white uppercase font-bold">
                 Join Now
               </Button>
-            </Link>
+            </DocumentLink>
           </div>
         </nav>
       </div>

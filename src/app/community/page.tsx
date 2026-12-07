@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MemberWorkspaceShowcase } from "@/components/community/MemberWorkspaceShowcase";
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import {
   Users,
   MessageSquare,
@@ -251,9 +252,9 @@ export default function CommunityPage() {
                 </Link>
               </Button>
               <Button variant="outline" className="border-border/60 gap-2" asChild>
-                <Link href="/request-access">
+                <DocumentLink href="/request-access">
                   Request Access
-                </Link>
+                </DocumentLink>
               </Button>
             </div>
           </div>
@@ -321,9 +322,9 @@ export default function CommunityPage() {
             <Sparkles className="h-3.5 w-3.5 text-primary" />
             <span>
               Not a member yet?{" "}
-              <Link href="/request-access" className="text-primary hover:underline font-medium">
+              <DocumentLink href="/request-access" className="text-primary hover:underline font-medium">
                 Request access
-              </Link>{" "}
+              </DocumentLink>{" "}
               — we respond to every application.
             </span>
           </div>

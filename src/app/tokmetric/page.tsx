@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DocumentLink } from "@/components/PortalEntryLink";
 import {
   ArrowRight,
   BadgeCheck,
@@ -113,12 +114,12 @@ export default function TokMetricPage() {
               View TokMetric workspace
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link
+            <DocumentLink
               href="/request-access"
               className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3.5 font-semibold text-white transition hover:border-white/30 hover:bg-white/[0.08]"
             >
               Request authorized access
-            </Link>
+            </DocumentLink>
           </div>
 
           <p className="mt-5 max-w-3xl text-xs leading-5 text-white/40">
