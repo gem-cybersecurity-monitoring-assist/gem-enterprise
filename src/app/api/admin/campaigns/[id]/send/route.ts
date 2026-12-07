@@ -10,6 +10,8 @@ import {
   normalizeEmail,
   oneClickUnsubscribeUrl,
 } from "@/lib/communications/governance";
+import { listGemNewsletterRecipients, isGemNewsletterRecipientAllowed } from "@/lib/newsletter/audience";
+import { getMailDeliveryReadiness, createMailTransport } from "@/lib/mail/send";
 import { renderGemCampaignEmail } from "@/lib/email/gemCampaignTemplate";
 import {
   CAMPAIGN_AUDIENCE_SNAPSHOT,
@@ -90,6 +92,7 @@ export async function POST(
   let markedSending = false;
   let deliveryAttempted = false;
   let sentCount = 0;
+  let transporter: ReturnType<typeof nodemailer.createTransport> | undefined;
   let uncertainDeliveryCount = 0;
   let skippedBlockedCount = 0;
 
@@ -140,17 +143,25 @@ export async function POST(
       );
     }
 
-    const [users, allowedMarketingEmails, deliveryLedger] = await Promise.all([
-      db.user.findMany({
-        where: { status: "active", isActive: true, isEmailVerified: true },
-        select: { email: true },
-      }),
-      listAllowedMarketingEmails(),
+    const gemNewsletter = campaign.audience === "GEM_NEWSLETTER";
+    if (gemNewsletter && process.env.GEM_NEWSLETTER_DELIVERY_ENABLED !== "true") {
+      return NextResponse.json({ error: "GEM newsletter delivery is off", code: "NEWSLETTER_DELIVERY_DISABLED" }, { status: 503 });
+    }
+    if (gemNewsletter && !getMailDeliveryReadiness().configured) {
+      return NextResponse.json({ error: "Newsletter SMTP is not configured", code: "SMTP_NOT_CONFIGURED" }, { status: 503 });
+    }
+    const [currentlyGovernedRecipients, deliveryLedger] = await Promise.all([
+      gemNewsletter ? listGemNewsletterRecipients() : Promise.all([
+        db.user.findMany({
+          where: { status: "active", isActive: true, isEmailVerified: true },
+          select: { email: true },
+        }),
+        listAllowedMarketingEmails(),
+      ]).then(([users, allowedMarketingEmails]) => users.filter((user) =>
+        allowedMarketingEmails.has(normalizeEmail(user.email)),
+      )),
       loadCampaignDeliveryLedger(id),
     ]);
-    const currentlyGovernedRecipients = users.filter((user) =>
-      allowedMarketingEmails.has(normalizeEmail(user.email)),
-    );
     const originalAudience =
       deliveryLedger.audienceRecipientHashes ??
       new Set(currentlyGovernedRecipients.map((user) => campaignRecipientHash(user.email)));
@@ -213,17 +224,27 @@ export async function POST(
       return NextResponse.json(
         {
           error:
-            "No active verified users currently have an ALLOWED marketing-email preference",
+            gemNewsletter ? "No confirmed GEM newsletter subscribers are eligible" : "No active verified users currently have an ALLOWED marketing-email preference",
           code: "NO_GOVERNED_RECIPIENTS",
         },
         { status: 409 },
       );
     }
 
+    if (gemNewsletter) {
+      const limit = Number(process.env.GEM_NEWSLETTER_MAX_RECIPIENTS_PER_RUN);
+      if (!Number.isInteger(limit) || limit < 1 || limit > 25 || recipients.length > limit) {
+        return NextResponse.json({
+          error: "Newsletter delivery requires a configured pilot limit of 1–25, and the audience must fit it.",
+          code: "NEWSLETTER_PILOT_LIMIT_EXCEEDED",
+        }, { status: 409 });
+      }
+    }
+
     // Validate unsubscribe signing before changing campaign state.
     oneClickUnsubscribeUrl(recipients[0].email);
 
-    const transporter = nodemailer.createTransport({
+    transporter = gemNewsletter ? createMailTransport(true) : nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: Number(process.env.SMTP_PORT ?? 587),
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
@@ -284,7 +305,9 @@ export async function POST(
 
       // Permission can change after the initial audience query. Recheck immediately before
       // each delivery so an unsubscribe/block that lands mid-run takes effect before send.
-      const stillAllowed = await isMarketingEmailAllowed(user.email);
+      const stillAllowed = gemNewsletter
+        ? await isGemNewsletterRecipientAllowed(user.email)
+        : await isMarketingEmailAllowed(user.email);
       if (!stillAllowed) {
         skippedBlockedCount += 1;
         continue;
@@ -320,8 +343,9 @@ export async function POST(
 
       deliveryAttempted = true;
       try {
-        await transporter.sendMail({
+        const receipt = await transporter.sendMail({
           from:
+            (gemNewsletter ? process.env.SMTP_FROM?.trim() : process.env.EMAIL_FROM) ??
             process.env.EMAIL_FROM ??
             process.env.SMTP_FROM ??
             "GEM Enterprise <noreply@gemcybersecurityassist.com>",
@@ -335,6 +359,10 @@ export async function POST(
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
           },
         });
+
+        if (gemNewsletter && !receipt.accepted.some((address: string) => normalizeEmail(address) === normalizeEmail(user.email))) {
+          throw new Error("SMTP did not confirm acceptance of this newsletter recipient");
+        }
 
         // Delivery is not counted as confirmed until the durable recipient-level record exists.
         // If this insert fails after SMTP accepted the message, the outcome becomes ambiguous and
@@ -466,7 +494,8 @@ export async function POST(
       resourceId: id,
       metadata: {
         kind: "campaign_sent",
-        eligibleUserCount: users.length,
+        eligibleRecipientCount: currentlyGovernedRecipients.length,
+        audience: gemNewsletter ? "GEM_NEWSLETTER" : "VERIFIED_USERS",
         governedRecipientCount: originalAudience.size,
         recipientCount: confirmedRecipientHashes.size,
         sentThisRun: sentCount,
@@ -476,7 +505,7 @@ export async function POST(
         marketingComplianceConfigured: Boolean(postalAddress && replyTo),
         postalAddressConfigured: Boolean(postalAddress),
         monitoredReplyToConfigured: Boolean(replyTo),
-        consentGate: "communication_preferences:EMAIL:MARKETING:ALLOWED",
+        consentGate: gemNewsletter ? "double-opt-in-plus-marketing-suppression" : "communication_preferences:EMAIL:MARKETING:ALLOWED",
         permissionRecheck: "immediately-before-each-send",
         recipientProgress: "mandatory-audit-ledger",
         unsubscribe: "signed-link-and-one-click",
@@ -540,5 +569,7 @@ export async function POST(
     }
     console.error("[POST /api/admin/campaigns/[id]/send]", error);
     return serverError("Failed to send campaign");
+  } finally {
+    transporter?.close();
   }
 }
