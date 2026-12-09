@@ -125,6 +125,12 @@ export function Footer() {
                   {section.label}
                 </FooterLink>
               ))}
+              <FooterLink
+                href="https://muse.ai/s/gem-enterprise-community-rxp6xkxzyzfaxul/WAvCZgr7qt0AXGVMq7YeZkUETBH3E1JhYUFYcQTMFOo"
+                external
+              >
+                GEM Community
+              </FooterLink>
             </ul>
           </div>
 
