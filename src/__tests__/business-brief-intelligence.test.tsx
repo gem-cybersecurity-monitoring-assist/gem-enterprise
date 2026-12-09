@@ -26,7 +26,7 @@ describe("Business Brief inside GEM Intelligence", () => {
 
   it("allows GEM photos in the owner preview without enabling iframe scripts", () => {
     const page = readFileSync("src/app/app/admin/campaigns/business-brief/page.tsx", "utf8");
-    expect(page.match(/sandbox="([^"]*)"/)?.[1]).toBe("allow-same-origin");
+    expect(page.match(/sandbox="([^"]*)"/)?.[1]).toBe("allow-same-origin allow-popups allow-popups-to-escape-sandbox");
     expect(page).toContain("requirePlatformOwner()");
   });
 

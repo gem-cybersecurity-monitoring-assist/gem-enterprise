@@ -25,8 +25,8 @@ export default async function BusinessBriefWorkspace() {
           <Link href={BRIEF_PATH} className="underline">Open the reader route on this deployment</Link>
         </div>
       </section>
-      {/* Keep the GEM image origin while blocking scripts, forms and top-level navigation. */}
-      <iframe title="GEM Business Brief email preview" sandbox="allow-same-origin" referrerPolicy="no-referrer"
+      {/* Allow static story links to open a separate tab while blocking scripts, forms and top-level navigation in the preview. */}
+      <iframe title="GEM Business Brief email preview" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer"
         srcDoc={html} className="h-[48rem] w-full max-w-2xl rounded-xl border border-white/15 bg-white" />
     </main>
   );

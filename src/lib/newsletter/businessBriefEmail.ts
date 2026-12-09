@@ -10,14 +10,15 @@ function escape(value: string): string {
 /** A reader/email preview only. A marketing send must render a real recipient-specific footer. */
 export function renderBusinessBriefPreview({ sameDeployment = false } = {}) {
   const origin = sameDeployment ? "" : BRIEF_ORIGIN;
+  const previewLinkAttributes = sameDeployment ? ' target="_blank" rel="noopener noreferrer"' : "";
   const cards = BRIEF_STORIES.map((story) => {
     const url = sameDeployment ? `${BRIEF_PATH}${new URL(briefStoryUrl(story.slug)).hash}` : briefStoryUrl(story.slug);
     return `<tr><td style="padding:18px 0;border-top:1px solid #d5dfda">
-      <a href="${url}"><img src="${origin}${story.image}" width="540" alt="${escape(story.alt)}" style="display:block;border:0;width:100%;max-width:540px;height:auto"></a>
+      <a href="${url}"${previewLinkAttributes}><img src="${origin}${story.image}" width="540" alt="${escape(story.alt)}" style="display:block;border:0;width:100%;max-width:540px;height:auto"></a>
       <p style="color:#14594e;font:bold 11px Arial;margin:11px 0 6px">${escape(story.category.toUpperCase())}</p>
-      <h2 style="font:bold 26px/30px Georgia;margin:0 0 7px"><a href="${url}" style="color:#15292d;text-decoration:underline">${escape(story.title)}</a></h2>
+      <h2 style="font:bold 26px/30px Georgia;margin:0 0 7px"><a href="${url}"${previewLinkAttributes} style="color:#15292d;text-decoration:underline">${escape(story.title)}</a></h2>
       <p style="color:#3c5457;font:14px/20px Arial;margin:0 0 8px">${escape(story.summary)}</p>
-      <a href="${url}" style="color:#14594e">Read the story</a>
+      <a href="${url}"${previewLinkAttributes} style="color:#14594e">Read the story</a>
     </td></tr>`;
   }).join("");
 
@@ -29,7 +30,7 @@ export function renderBusinessBriefPreview({ sameDeployment = false } = {}) {
   <table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="47"><img src="${origin}/apple-touch-icon.png" width="35" height="35" alt="GEM"></td><td><strong style="font-size:25px">GEM Business Brief</strong><br><span style="font-size:12px">Cybersecurity · Finance &amp; business · Property</span></td></tr></table>
   <p style="font:14px/20px Arial">Practical checks to protect your business and the money it handles.</p>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${cards}</table>
-  <p style="border-top:1px solid #d5dfda;padding-top:12px;font:12px/18px Arial"><a href="${origin}${BRIEF_PATH}" style="color:#14594e">Read this issue on GEM</a><br>Internal preview only. A live email requires a verified reply address, business postal address and a recipient-specific unsubscribe link.</p>
+  <p style="border-top:1px solid #d5dfda;padding-top:12px;font:12px/18px Arial"><a href="${origin}${BRIEF_PATH}"${previewLinkAttributes} style="color:#14594e">Read this issue on GEM</a><br>Internal preview only. A live email requires a verified reply address, business postal address and a recipient-specific unsubscribe link.</p>
   </td></tr></table></td></tr></table></body></html>`;
 
   const text = [BRIEF_SUBJECT, BRIEF_PREHEADER, ...BRIEF_STORIES.flatMap((story) => [

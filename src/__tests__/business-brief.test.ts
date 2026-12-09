@@ -23,9 +23,11 @@ describe("GEM Business Brief", () => {
   it("can render images and story links on the deployment being reviewed", () => {
     const preview = renderBusinessBriefPreview({ sameDeployment: true });
     for (const story of BRIEF_STORIES) {
-      expect(preview.html).toContain(`href="${BRIEF_PATH}#${briefStoryAnchor(story.slug)}"`);
+      expect(preview.html.split(`href="${BRIEF_PATH}#${briefStoryAnchor(story.slug)}" target="_blank" rel="noopener noreferrer"`)).toHaveLength(4);
       expect(preview.html).toContain(`src="${story.image}"`);
     }
+    expect(preview.html).toContain(`href="${BRIEF_PATH}" target="_blank" rel="noopener noreferrer"`);
+    expect(renderBusinessBriefPreview().html).not.toContain('target="_blank"');
   });
 
   it("marks the email as internal and requires real compliance details", () => {
