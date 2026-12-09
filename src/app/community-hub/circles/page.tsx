@@ -39,6 +39,13 @@ export default function CirclesPage() {
             title={<>Private working groups for serious principals</>}
             description="Strategic Circles replace generic groups. Each is a focused, credentialled working group of senior members advancing a specific domain — with a Chair, a working cadence, and an on-record posture."
           />
+          <p className="mt-6 max-w-3xl text-sm leading-relaxed text-white/45">
+            Preview: Strategic Circles are shown as a design and workflow preview.
+            The people, member counts, chairs and membership states displayed are
+            fictional sample data, not a live member directory. Production access
+            opens only after verified member data, eligibility rules and security
+            controls are in place.
+          </p>
         </div>
       </section>
 
