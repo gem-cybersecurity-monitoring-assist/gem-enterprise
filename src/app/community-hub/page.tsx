@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata: Metadata = {
   title: { absolute: "GEM Community Preview" },
@@ -29,40 +30,40 @@ const sections = [
     title: "Member Circles Preview",
     href: "/community-hub/circles",
     desc: "Interface concept for topic-focused groups. The people, counts, organizations, discussions, and membership states shown in this preview are fictional sample data.",
-    img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/f2294c5d6_generated_image.png",
-    imgAlt: "Illustrative community-circle interface concept",
+    img: "/images/community/circles.jpg",
+    imgAlt: "Illustrative image of members in a Strategic Circle discussion around dashboards",
   },
   {
     icon: Calendar,
     title: "Events Preview",
     href: "/community-hub/events",
     desc: "Interface concept for future webinars, briefings, and roundtables. Displayed hosts, dates, speakers, registrations, and attendance are not live commitments.",
-    img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/fe8b6bcec_generated_image.png",
-    imgAlt: "Illustrative event and briefing interface concept",
+    img: "/images/community/events.jpg",
+    imgAlt: "Illustrative image of an executive briefing session in progress",
   },
   {
     icon: BookOpen,
     title: "Knowledge Library Preview",
     href: "/community-hub/knowledge",
     desc: "Interface concept for sourced guides and resources. Items must be reviewed for authorship, accuracy, publication date, permissions, and update status before production use.",
-    img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/2e5c40e81_generated_image.png",
-    imgAlt: "Illustrative knowledge-library interface concept",
+    img: "/images/community/knowledge.jpg",
+    imgAlt: "Illustrative image of analysts reviewing intelligence briefs and dashboards",
   },
   {
     icon: MessageSquare,
     title: "Messaging Preview",
     href: "/community-hub/messages",
     desc: "Interface concept only. This page does not claim that end-to-end encryption, a document vault, message delivery, retention, or production communication security has been activated.",
-    img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/c0b3cf9af_generated_image.png",
-    imgAlt: "Illustrative secure-messaging interface concept",
+    img: "/images/community/messaging.jpg",
+    imgAlt: "Illustrative image of professionals sharing documents in secure conversation",
   },
   {
     icon: Globe,
     title: "Opportunity Preview",
     href: "/community-hub/opportunities",
     desc: "Fictional marketplace interface for design testing. No displayed opportunity, sponsor, capital amount, deadline, verification badge, or introduction is real or available for transaction.",
-    img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/9b9d1f784_generated_image.png",
-    imgAlt: "Illustrative opportunity-marketplace interface concept",
+    img: "/images/community/opportunity.jpg",
+    imgAlt: "Illustrative image of an introduction handshake between professionals",
   },
 ];
 
@@ -71,12 +72,11 @@ export default function CommunityHubPage() {
     <div className="min-h-screen bg-background text-foreground">
       <section className="relative overflow-hidden pb-0 pt-32">
         <div className="relative h-[500px]">
-          <Image
-            src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/f2294c5d6_generated_image.png"
-            alt="Illustrative community-platform interface concept"
-            fill
-            className="object-cover"
-            priority
+          <AutoplayVideo
+            src="/images/community/hero.mp4"
+            poster="/images/community/hero.jpg"
+            label="Illustrative video of members connecting and reviewing dashboards in the GEM Community hub"
+            className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/20" />
           <div className="absolute inset-0 flex items-end pb-16">
@@ -164,8 +164,8 @@ export default function CommunityHubPage() {
           </div>
           <div className="relative h-[360px] overflow-hidden rounded-2xl">
             <Image
-              src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/1756905aa_generated_image.png"
-              alt="Illustrative collaboration-platform concept"
+              src="/images/community/collaboration.jpg"
+              alt="Illustrative image of a team performance-review session around a dashboard wall"
               fill
               className="object-cover"
             />
