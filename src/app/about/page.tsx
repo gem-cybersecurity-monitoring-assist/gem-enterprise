@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import { Shield, Users, Globe, Award, ArrowRight, CheckCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-
+      <section className="container mx-auto max-w-7xl px-6 pt-16"><AutoplayVideo src="/images/platform/about-team.mp4" poster="/images/platform/about-team.jpg" label="GEM team welcoming a client and reviewing their goals together" className="aspect-video w-full rounded-2xl object-cover" /></section>
       {/* MISSION */}
       <section className="py-24 container mx-auto px-6 max-w-7xl">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
