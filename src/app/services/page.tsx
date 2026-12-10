@@ -12,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { foundingBusinessReviewOffer } from "@/lib/market/launchOffer";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata = {
   title: "Services",
@@ -25,8 +26,8 @@ const services = [
     title: "Managed Threat Monitoring",
     slug: "threat-monitoring",
     desc: "Monitoring, triage, and escalation services can be arranged for eligible clients through an approved service scope. Coverage hours, tooling, staffing, response targets, and data sources are defined in the signed agreement.",
-    img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/5c6e6baaf_generated_image.png",
-    imgAlt: "Illustrative managed security monitoring interface",
+    img: "/images/platform/cyber-services.jpg",
+    imgAlt: "Managed security monitoring at GEM Enterprise",
     tags: ["Monitoring", "Triage", "Escalation"],
     tier: "Contracted service",
     color: "cyan",
@@ -36,8 +37,8 @@ const services = [
     title: "Incident Response Coordination",
     slug: "incident-response",
     desc: "Incident triage, containment planning, evidence-preservation guidance, and recovery coordination are available according to contracted coverage. Activation windows are service-specific and are not guaranteed by this public page.",
-    img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/c974a8817_generated_image.png",
-    imgAlt: "Illustrative incident response coordination room",
+    img: "/images/community/knowledge.jpg",
+    imgAlt: "Incident response coordination at GEM Enterprise",
     tags: ["Triage", "Evidence", "Recovery"],
     tier: "Scope required",
     color: "red",
@@ -47,8 +48,8 @@ const services = [
     title: "Exposure & Dark-Web Monitoring",
     slug: "dark-web",
     desc: "Authorized exposure monitoring may include approved breach-data, credential, domain, and public-risk sources. Data coverage, provider limitations, alert timing, and escalation routes are defined before activation.",
-    img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/86e283cd8_generated_image.png",
-    imgAlt: "Illustrative exposure-monitoring interface",
+    img: "/images/community/messaging.jpg",
+    imgAlt: "Exposure monitoring at GEM Enterprise",
     tags: ["Exposure", "Credentials", "Alerts"],
     tier: "Provider dependent",
     color: "purple",
@@ -58,8 +59,8 @@ const services = [
     title: "Security Assessment & Testing",
     slug: "red-team",
     desc: "Authorized security assessments may cover applications, infrastructure, configuration, and selected human-process controls. Testing requires written scope, ownership verification, rules of engagement, and approved timing.",
-    img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/ca12688fe_generated_image.png",
-    imgAlt: "Illustrative authorized security testing workstation",
+    img: "/images/community/opportunity.jpg",
+    imgAlt: "Authorized security testing at GEM Enterprise",
     tags: ["Assessment", "Validation", "Remediation"],
     tier: "Written authorization",
     color: "orange",
@@ -69,8 +70,8 @@ const services = [
     title: "Asset & Property Risk Coordination",
     slug: "asset-recovery",
     desc: "GEM can coordinate risk review, documentation, specialist referrals, and authorized recovery support where appropriate. Legal authority, ownership, jurisdiction, provider capability, and engagement limits are verified before action.",
-    img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/1f7e5fb1b_generated_image.png",
-    imgAlt: "Illustrative property and asset-risk management image",
+    img: "/images/community/collaboration.jpg",
+    imgAlt: "Property and asset-risk management at GEM Enterprise",
     tags: ["Risk Review", "Referrals", "Documentation"],
     tier: "Eligibility review",
     color: "amber",
@@ -80,8 +81,8 @@ const services = [
     title: "Compliance Readiness Support",
     slug: "federal-compliance",
     desc: "Readiness support may include gap assessment, control mapping, policy development, evidence planning, and remediation tracking. Framework alignment is not certification and does not replace legal or accredited audit advice.",
-    img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/2e5c40e81_generated_image.png",
-    imgAlt: "Illustrative compliance readiness dashboard",
+    img: "/images/platform/cyber-services.jpg",
+    imgAlt: "Compliance readiness at GEM Enterprise",
     tags: ["NIST", "SOC 2", "ISO 27001"],
     tier: "Readiness support",
     color: "blue",
@@ -94,8 +95,8 @@ export default function ServicesPage() {
       <section className="relative overflow-hidden pb-24 pt-32">
         <div className="absolute inset-0">
           <Image
-            src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/5c6e6baaf_generated_image.png"
-            alt="Illustrative enterprise security operations interface"
+            src="/images/platform/cyber-services.jpg"
+            alt="Enterprise security operations at GEM Enterprise"
             fill
             className="object-cover opacity-15"
           />
@@ -116,7 +117,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="container mx-auto max-w-7xl px-6 pb-12">
+      <section className="container mx-auto max-w-7xl px-6 pb-12"><AutoplayVideo src="/images/platform/cyber-services.mp4" poster="/images/platform/cyber-services.jpg" label="Cybersecurity analysts responding to alerts and coordinating incident review" className="aspect-video w-full rounded-2xl object-cover" /></section><section className="container mx-auto max-w-7xl px-6 pb-12">
         <div className="grid gap-6 rounded-3xl border border-cyan-400/20 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,0.12),transparent_45%),rgba(255,255,255,0.025)] p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="max-w-3xl">
             <Badge className="border-cyan-400/25 bg-cyan-400/10 text-cyan-300">Founding market offer</Badge>

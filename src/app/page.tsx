@@ -23,6 +23,7 @@ import { ProjectWorkspaceShowcase } from "@/components/home/ProjectWorkspaceShow
 import { PlatformAccessDirectory } from "@/components/home/PlatformAccessDirectory";
 import { foundingBusinessReviewOffer } from "@/lib/market/launchOffer";
 import { buildBusinessReviewCampaignUrl } from "@/lib/market/gtmActivation";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata = {
   title: "GEM Enterprise | Defend. Protect. Prevail.",
@@ -47,7 +48,7 @@ const services = [
     href: "/services",
     color: "cyan",
     image:
-      "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/5c6e6baaf_generated_image.png",
+      "/images/platform/cyber-services.jpg",
   },
   {
     icon: Landmark,
@@ -58,7 +59,7 @@ const services = [
     href: "/products/financial",
     color: "purple",
     image:
-      "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/9b9d1f784_generated_image.png",
+      "/images/community/opportunity.jpg",
   },
   {
     icon: Building2,
@@ -69,7 +70,7 @@ const services = [
     href: "/products/real-estate",
     color: "amber",
     image:
-      "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/1f7e5fb1b_generated_image.png",
+      "/images/community/knowledge.jpg",
   },
 ];
 
@@ -141,13 +142,7 @@ export default function HomePage() {
     <main className="min-h-screen bg-background text-foreground">
       <section className="relative flex min-h-screen items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
-          <Image
-            src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/b42c69a20_generated_image.png"
-            alt="Illustrative global security-network concept"
-            fill
-            className="object-cover opacity-20"
-            priority
-          />
+          <AutoplayVideo src="/images/platform/home-hero.mp4" poster="/images/platform/home-hero.jpg" label="GEM security operations, executive dashboard review and client coordination" className="absolute inset-0 h-full w-full object-cover opacity-40" />
           <InteractiveEarthShowcase />
           <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background/90" />
         </div>
@@ -253,14 +248,12 @@ export default function HomePage() {
                 <div className="relative h-48 overflow-hidden">
                   <Image
                     src={service.image}
-                    alt={`Illustrative concept for ${service.title}`}
+                    alt={`${service.title} at GEM Enterprise`}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
-                  <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-xs text-white/70">
-                    Illustrative image
-                  </span>
+                   
                   <div className="absolute left-4 top-4">
                     <Badge className={`rounded-full border text-xs ${tagColor}`}>
                       <Icon className="mr-1 h-3 w-3" />
