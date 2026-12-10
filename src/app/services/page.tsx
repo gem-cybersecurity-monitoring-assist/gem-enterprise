@@ -164,9 +164,6 @@ export default function ServicesPage() {
                     <div
                       className={`absolute inset-0 ${isEven ? "bg-gradient-to-r" : "bg-gradient-to-l"} from-transparent to-background/60`}
                     />
-                    <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-xs text-white/70 backdrop-blur-sm">
-                      Illustrative image
-                    </span>
                   </div>
                   <div className="flex flex-col justify-center p-8 lg:p-12">
                     <div className="mb-4 flex items-center gap-3">
