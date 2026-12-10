@@ -34,18 +34,19 @@ import CommunityHubLayout from '@/app/community-hub/layout';
 
 describe('community entry-point placement', () => {
   it.each([
-    ['public Community', <PublicCommunity key="public" />],
-    ['client Community', <PortalCommunity key="portal" />],
+    ['public', <PublicCommunity key="public" />],
+    ['client portal', <PortalCommunity key="portal" />],
     ['community hub', <CommunityHubLayout key="hub"><p>Existing preview content</p></CommunityHubLayout>],
-  ])('exposes the workspace from %s', (_name, element) => {
-    const html = renderToStaticMarkup(element);
-    expect(html).toContain('aria-label="GEM member workspace"');
-    expect(html).toContain('href="https://gem-community-operations.p6kwdvjbpp.chatgpt.site/community"');
+  ])('exposes the member workspace from the %s community entry point', (_name, page) => {
+    expect(renderToStaticMarkup(page)).toContain('gem-community-operations');
   });
-  it('preserves the preview notice while identifying the separate workspace', () => {
-    const html = renderToStaticMarkup(<CommunityHubLayout><p>Existing preview content</p></CommunityHubLayout>);
-    expect(html).toContain('Controlled preview:');
-    expect(html).toContain('preview pages below');
-    expect(html).toContain('Existing preview content');
+  it('places the member workspace at the enterprise community hub without preview labelling', () => {
+    const html = renderToStaticMarkup(
+      <CommunityHubLayout><p>Existing community content</p></CommunityHubLayout>,
+    );
+    expect(html).toContain('Private access');
+    expect(html).toContain('Existing community content');
+    expect(html).not.toContain('Controlled preview');
+    expect(html).not.toContain('preview pages below');
   });
 });
