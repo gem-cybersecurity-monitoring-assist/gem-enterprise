@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { foundingBusinessReviewOffer } from "@/lib/market/launchOffer";
 import { buildBusinessReviewCampaignUrl } from "@/lib/market/gtmActivation";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata: Metadata = {
   title: "Business Security & Resilience | Start with GEM",
@@ -167,7 +168,7 @@ export default function MarketEntryPage() {
               confirmed provider availability.
             </p>
           </div>
-          <div aria-label="Illustrative business security review dashboard" className="relative">
+          <div aria-label="Business security review areas" className="relative">
             <div aria-hidden="true" className="absolute -inset-5 rounded-[2.25rem] border border-cyan-300/10" />
             <div className="relative overflow-hidden rounded-[1.8rem] border border-white/15 bg-[#172231] shadow-[0_30px_100px_rgba(0,0,0,0.35)]">
               <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
@@ -180,9 +181,7 @@ export default function MarketEntryPage() {
                     <p className="text-xs text-slate-400">A clearer first assessment</p>
                   </div>
                 </div>
-                <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-[0.65rem] font-bold tracking-wider text-cyan-200">
-                  SAMPLE VIEW
-                </span>
+                
               </div>
               <div className="space-y-5 px-6 py-7">
                 <p className="text-sm font-semibold text-slate-200">Areas to examine</p>
@@ -215,7 +214,7 @@ export default function MarketEntryPage() {
         </div>
       </section>
 
-      <section aria-label="Our approach" className="border-b border-white/10 bg-[#111a26]">
+      <section className="mx-auto max-w-7xl px-6 py-16 sm:py-20"> <AutoplayVideo src="/images/platform/market-entry.mp4" poster="/images/platform/market-entry.jpg" label="Advisor guiding a client through entering a new market" className="aspect-video w-full rounded-2xl object-cover" /> </section> <section aria-label="Our approach" className="border-b border-white/10 bg-[#111a26]">
         <div className="mx-auto grid max-w-7xl divide-y divide-white/10 px-6 py-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {[
             ["Evidence-led", "Claims grounded in verified findings"],

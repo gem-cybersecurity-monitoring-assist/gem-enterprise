@@ -50,8 +50,8 @@ describe("GEM premium market-entry page", () => {
 
   it("is a concise market-entry page without creating a parallel customer database", () => {
     expect(page).toContain('Focused services. No crowded catalog.');
-    expect(page).toContain('aria-label="Illustrative business security review dashboard"');
-    expect(page).toContain("SAMPLE VIEW");
+    expect(page).toContain('aria-label="Business security review areas"');
+    expect(page).not.toContain("SAMPLE VIEW");
     expect(page).not.toContain("fetch(");
     expect(page).not.toContain("DATABASE_URL");
     expect(page).not.toContain("createClient(");
