@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Shield, Building2, Eye, Lock, Globe, BarChart2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata = {
   title: "ATR Property Trust | Real Estate Intelligence & Portfolio Security | GEM Enterprise",
@@ -46,7 +47,17 @@ export default function ATRPropertyTrustPage() {
         </div>
       </section>
 
-      {/* TITLE SECURITY FEATURE */}
+            {/* — CLIENT VIDEO — */}
+      <section className="pt-24 container mx-auto px-6 max-w-7xl">
+        <AutoplayVideo
+          src="/images/platform/product-realestate.mp4"
+          poster="/images/platform/product-realestate.jpg"
+          label="Real-estate advisor guiding clients through property options"
+          className="aspect-video w-full rounded-2xl object-cover"
+        />
+      </section>
+
+{/* TITLE SECURITY FEATURE */}
       <section className="py-24 container mx-auto px-6 max-w-7xl">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           <div className="relative rounded-2xl overflow-hidden h-[420px]">
