@@ -42,7 +42,7 @@ describe("public truth routing", () => {
     );
   });
 
-  it("keeps unverified community claims behind a disclosed, no-index preview", async () => {
+  it("presents the community hub professionally with membership by request and review", async () => {
     const redirects = await nextConfig.redirects();
     expect(redirects).toContainEqual({
       source: "/community",
@@ -50,16 +50,16 @@ describe("public truth routing", () => {
       permanent: false,
     });
 
-    const previewSource = readFileSync(
+    const pageSource = readFileSync(
       join(process.cwd(), "src/app/community-hub/page.tsx"),
       "utf8",
     );
-    expect(previewSource).toContain("Fictional interface preview");
-    expect(previewSource).toContain("No live members, opportunities");
-    expect(previewSource).toContain("index: false");
+    expect(pageSource).toContain("Membership by request and review");
+    expect(pageSource).not.toContain("Fictional interface preview");
+    expect(pageSource).not.toContain("Sample interface");
   });
 
-  it("permanently routes open registration to controlled onboarding", async () => {
+  it("permanently sends registration to the canonical get-started journey", async () => {
     const redirects = await nextConfig.redirects();
 
     expect(redirects).toContainEqual({

@@ -1,8 +1,8 @@
-import { MapPin } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Building2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { VerificationBadge } from "./VerificationBadge";
 import type { DirectoryMember } from "@/lib/hub/mock-data";
 
 interface MemberCardProps {
@@ -11,8 +11,8 @@ interface MemberCardProps {
   compact?: boolean;
 }
 
-export function MemberCard({ member, onIntro, compact = false }: MemberCardProps) {
-  const { id, name, initials, title, company, location, sector, tier, verified, online } = member;
+export function MemberCard({ member, compact = false }: MemberCardProps) {
+  const { sector, tier } = member;
 
   return (
     <article
@@ -22,60 +22,55 @@ export function MemberCard({ member, onIntro, compact = false }: MemberCardProps
         compact && "p-4"
       )}
     >
-      {/* Identity row */}
       <div className="flex items-start gap-3">
         <div className="relative shrink-0">
           <div
             aria-hidden="true"
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-primary/20 bg-primary/10 font-mono text-sm font-semibold text-primary"
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary"
           >
-            {initials}
+            <Users className="h-5 w-5" />
           </div>
-          {online && (
-            <span
-              aria-label="Online"
-              className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-[#0e1420]"
-            />
-          )}
         </div>
-
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-semibold text-foreground">{name}</h3>
-          <p className="truncate text-xs text-white/55">{title}</p>
-          <p className="mt-0.5 truncate text-xs font-medium text-primary/85">{company}</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h3 className="truncate text-sm font-semibold text-foreground">
+              {tier} members
+            </h3>
+            <Badge className="rounded-full border border-primary/25 bg-primary/8 font-mono text-[10px] uppercase tracking-wider text-primary/90">
+              {tier}
+            </Badge>
+          </div>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            Membership by request and review
+          </p>
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-white/45">
+            <span className="inline-flex items-center gap-1">
+              <Building2 className="h-3 w-3" aria-hidden="true" />
+              {sector}
+            </span>
+          </div>
         </div>
-
-        <VerificationBadge status={verified} />
       </div>
 
-      {/* Meta chips */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Badge className="rounded-full border border-white/10 bg-white/[0.03] text-[10px] font-medium uppercase tracking-wider text-white/60">
-          {tier}
-        </Badge>
-        <Badge className="rounded-full border border-white/10 bg-white/[0.03] text-[10px] font-medium uppercase tracking-wider text-white/60">
-          {sector}
-        </Badge>
-        <span className="inline-flex items-center gap-1 text-[11px] text-white/40">
-          <MapPin className="h-3 w-3" aria-hidden="true" />
-          {location}
-        </span>
-      </div>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        Introductions to {tier.toLowerCase()} members in {sector} are
+        coordinated through GEM review for members whose profile and activity
+        fit.
+      </p>
 
-      {/* Action */}
-      {!compact && (
-        <div className="mt-auto flex items-center justify-end border-t border-white/[0.05] pt-3">
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={onIntro ? () => onIntro(id) : undefined}
-            className="h-8 border border-white/10 bg-transparent text-xs text-white/70 hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
-          >
-            Request introduction
-          </Button>
-        </div>
-      )}
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/[0.05] pt-3">
+        <span className="text-xs text-white/45">Access managed separately</span>
+        <Button
+          asChild
+          size="sm"
+          className="h-8 bg-primary/10 text-xs font-semibold text-primary hover:bg-primary/15"
+        >
+          <Link href="/request-access">
+            Request access
+            <ArrowUpRight className="ml-1 h-3 w-3" aria-hidden="true" />
+          </Link>
+        </Button>
+      </div>
     </article>
   );
 }
