@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import  {  AutoplayVideo  }  from  "@/components/hub/AutoplayVideo";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -201,6 +202,7 @@ export default function MarketEntryPage() {
                     </div>
                     <span className="shrink-0 rounded-lg border border-white/10 px-2 py-1 text-xs text-slate-300">
                       {item.value}
+                     
                     </span>
                   </div>
                 ))}
@@ -215,6 +217,11 @@ export default function MarketEntryPage() {
         </div>
       </section>
 
+      <section  className="px-6  pt-12  lg:px-8">
+      <div  className="mx-auto  max-w-7xl">
+      <AutoplayVideo  src="/images/platform/market-entry.mp4"  poster="/images/platform/market-entry.jpg"  label="GEM  team  guiding  a  business  through  market  entry"  className="aspect-video  w-full  rounded-2xl  object-cover"  />
+      </div>
+      </section>
       <section aria-label="Our approach" className="border-b border-white/10 bg-[#111a26]">
         <div className="mx-auto grid max-w-7xl divide-y divide-white/10 px-6 py-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {[
