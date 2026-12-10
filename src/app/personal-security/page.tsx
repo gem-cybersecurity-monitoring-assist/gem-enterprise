@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import Link from "next/link";
 import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import { ArrowRight, CheckCircle2, Fingerprint, House, MailWarning, ShieldCheck } from "lucide-react";
