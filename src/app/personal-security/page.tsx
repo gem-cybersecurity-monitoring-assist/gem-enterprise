@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Fingerprint, House, MailWarning, ShieldCheck } from "lucide-react";
 
@@ -51,6 +52,9 @@ export default function PersonalSecurityPage() {
             </aside>
           </div>
         </div>
+      </section>
+      <section className="mx-auto max-w-7xl px-6 pt-12 lg:px-8">
+      <AutoplayVideo src="/images/platform/personal-security.mp4" poster="/images/platform/personal-security.jpg" label="Advisor helping a family secure accounts and home technology" className="aspect-video w-full rounded-2xl object-cover" />
       </section>
       <section className="mx-auto max-w-7xl px-6 py-20 md:py-24">
         <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">Choose your priority</p><h2 className="mt-4 text-3xl font-bold tracking-tight text-white md:text-4xl">Practical protection, one step at a time.</h2><p className="mt-4 leading-7 text-slate-400">Start with the concern you want to address. The next step is to clarify the need and available support—not to buy a package blindly.</p></div>
