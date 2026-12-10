@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Shield, BarChart2, Lock, Eye, Globe, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata = {
   title: "Financial Shield | Asset Protection & Wealth Security | GEM Enterprise",
@@ -45,7 +46,17 @@ export default function FinancialShieldPage() {
         </div>
       </section>
 
-      {/* WEALTH MEETING FEATURE */}
+            {/* — CLIENT VIDEO — */}
+      <section className="pt-24 container mx-auto px-6 max-w-7xl">
+        <AutoplayVideo
+          src="/images/platform/product-financial.mp4"
+          poster="/images/platform/product-financial.jpg"
+          label="Financial advisor planning with a client"
+          className="aspect-video w-full rounded-2xl object-cover"
+        />
+      </section>
+
+{/* WEALTH MEETING FEATURE */}
       <section className="py-24 container mx-auto px-6 max-w-7xl">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           <div>
