@@ -9,11 +9,13 @@ import {
   BookOpenCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { PlatformAccessDirectory } from "@/components/home/PlatformAccessDirectory";
+import { BRIEF_PATH } from "@/lib/newsletter/businessBrief";
 
 export const metadata = {
-  title: "Threat Intelligence Preview",
+  title: "GEM Intelligence",
   description:
-    "A clearly labelled preview of GEM Enterprise threat-intelligence reporting and advisory presentation.",
+    "Read GEM News and the Business Brief, or use GEM Enterprise’s existing role-specific sign-in routes.",
 };
 
 const categories = [
@@ -72,6 +74,28 @@ const severityColors = {
 export default function IntelPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <section aria-labelledby="gem-intelligence-heading" className="border-b border-white/10 bg-[#071426] px-5 py-10 sm:px-8 sm:py-14">
+        <div className="mx-auto max-w-7xl">
+          <p className="text-xs font-semibold uppercase tracking-[.18em] text-cyan-300">GEM Enterprise</p>
+          <h1 id="gem-intelligence-heading" className="mt-3 text-4xl font-black tracking-tight text-white sm:text-5xl">GEM Intelligence</h1>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">
+            Read public briefings on cybersecurity, finance and business, and property risk. If you already work with GEM, use your existing sign-in to open your workspace.
+          </p>
+          <nav className="mt-6 flex flex-wrap gap-3" aria-label="Intelligence destinations">
+            <Link href={BRIEF_PATH} className="rounded-xl bg-cyan-300 px-4 py-3 text-sm font-bold text-[#071426] hover:bg-cyan-200">
+              Read the Business Brief
+            </Link>
+            <Link href="/intel/news" className="rounded-xl border border-white/25 px-4 py-3 text-sm font-semibold text-white hover:border-cyan-300">
+              Browse GEM News
+            </Link>
+            <Link href="#platform-access" className="rounded-xl border border-white/25 px-4 py-3 text-sm font-semibold text-white hover:border-cyan-300">
+              Find my workspace
+            </Link>
+          </nav>
+          <p className="mt-4 text-sm text-slate-400">Public briefings do not require sign-in.</p>
+        </div>
+      </section>
+      <PlatformAccessDirectory exclude="login" compact />
       <section className="border-b border-amber-400/30 bg-amber-400/10 px-4 py-4 text-amber-100">
         <div className="container mx-auto flex max-w-7xl items-start gap-3 px-2 text-sm leading-6">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
@@ -102,9 +126,9 @@ export default function IntelPage() {
                   Demonstration reporting format
                 </span>
               </div>
-              <h1 className="mb-3 text-5xl font-black text-white md:text-6xl">
+              <h2 className="mb-3 text-5xl font-black text-white md:text-6xl">
                 Threat Intelligence Preview
-              </h1>
+              </h2>
               <p className="max-w-2xl text-lg text-slate-400">
                 A transparent preview of how sourced advisories, exposure findings, and
                 risk briefings may be presented after a verified data pipeline is activated.
