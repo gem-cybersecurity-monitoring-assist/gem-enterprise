@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import  {  AutoplayVideo  }  from  "@/components/hub/AutoplayVideo";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
