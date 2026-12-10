@@ -87,14 +87,6 @@ export default function ATRPropertyTrustPage() {
             <h2 className="text-4xl font-black text-white mb-4">The Real Estate Fraud Threat Is Growing</h2>
             <p className="text-slate-400 max-w-2xl mx-auto leading-relaxed">Property fraud, deed theft, wire fraud at closing, and title manipulation are among the fastest-growing financial crimes targeting high-value real estate.</p>
           </div>
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
-            {[{v:"$446M+",l:"Lost to real estate wire fraud in the US — FBI IC3 2024"},{v:"85%",l:"Of title fraud victims had no active deed monitoring in place"},{v:"48 hrs",l:"Average window for fraudulent deed transfer to be recorded before discovery"}].map((s,i)=>(
-              <div key={i} className="bg-background/60 border border-white/10 rounded-xl p-8 text-center">
-                <div className="text-4xl font-black text-amber-400 mb-3">{s.v}</div>
-                <div className="text-slate-400 text-sm leading-relaxed">{s.l}</div>
-              </div>
-            ))}
-          </div>
           {/* Fraud visual */}
           <div className="relative rounded-2xl overflow-hidden h-72">
             <Image src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/1f7e5fb1b_generated_image.png" alt="ATR Property Trust — protecting high-value real estate portfolios from deed fraud, wire fraud and title theft across US and UK jurisdictions" fill className="object-cover opacity-60" />
