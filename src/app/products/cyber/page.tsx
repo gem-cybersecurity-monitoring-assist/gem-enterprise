@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Shield, Eye, Zap, Globe, Lock, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata = {
   title: "GEM Cyber Fund | Institutional Cybersecurity Operations",
@@ -45,19 +46,16 @@ export default function GEMCyberFundPage() {
         </div>
       </section>
 
-      {/* ── STATS ── */}
-      <section className="py-12 bg-white/[0.02] border-y border-white/10">
-        <div className="container mx-auto px-6 max-w-7xl">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            {[{v:"< 6 min",l:"Mean Time to Acknowledge"},{v:"4 hr",l:"Incident Response SLA"},{v:"24/7",l:"SOC Coverage"},{v:"500+",l:"Enterprise Clients"}].map((s,i)=>(
-              <div key={i} className="bg-background/60 border border-white/10 rounded-xl p-6">
-                <div className="text-3xl font-black text-cyan-400 mb-2">{s.v}</div>
-                <div className="text-slate-400 text-sm">{s.l}</div>
-              </div>
-            ))}
-          </div>
-        </div>
+            {/* — CLIENT VIDEO — */}
+      <section className="pt-24 container mx-auto px-6 max-w-7xl">
+        <AutoplayVideo
+          src="/images/platform/product-cyber.mp4"
+          poster="/images/platform/product-cyber.jpg"
+          label="Cybersecurity advisor reviewing protection with a client"
+          className="aspect-video w-full rounded-2xl object-cover"
+        />
       </section>
+
 
       {/* ── CAPABILITIES — image cards ── */}
       <section className="py-24 container mx-auto px-6 max-w-7xl">
