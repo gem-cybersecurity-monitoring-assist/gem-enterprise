@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import {
   Activity,
   ArrowRight,
@@ -101,6 +102,7 @@ export default function DigitalHubPage() {
               <div className="mt-6 flex items-center gap-2 text-xs text-slate-400">
                 <ShieldCheck className="h-4 w-4 text-amber-300" />
                 Provider-controlled capabilities remain fail-closed.
+               
               </div>
             </div>
           </div>
@@ -108,7 +110,7 @@ export default function DigitalHubPage() {
       </section>
 
       <nav className="sticky top-0 z-30 border-b border-white/10 bg-[#06131f]/90 px-5 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center gap-x-7 gap-y-2 py-3 font-mono text-[11px] font-bold uppercase tracking-[.12em] text-slate-400">
+       <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center gap-x-7 gap-y-2 py-3 font-mono text-[11px] font-bold uppercase tracking-[.12em] text-slate-400">
           <a href="#referral" className="transition hover:text-amber-300">Referral</a>
           <a href="#connections" className="transition hover:text-amber-300">Connections</a>
           <a href="#wallets" className="transition hover:text-amber-300">Wallets</a>
@@ -122,6 +124,9 @@ export default function DigitalHubPage() {
           </a>
         </div>
       </nav>
+      <section className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
+      <AutoplayVideo src="/images/platform/digital-hub.mp4" poster="/images/platform/digital-hub.jpg" label="Client exploring the GEM Digital Hub with an advisor" className="aspect-video w-full rounded-2xl object-cover" />
+      </section>
 
       <section id="referral" className="relative overflow-hidden bg-amber-300 px-5 py-14 text-slate-950">
         <div className="absolute inset-y-0 right-0 w-1/2 opacity-20 [background-image:radial-gradient(#06131f_1.3px,transparent_1.3px)] [background-size:18px_18px]" />
