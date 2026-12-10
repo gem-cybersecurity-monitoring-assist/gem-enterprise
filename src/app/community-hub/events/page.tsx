@@ -7,6 +7,7 @@ import { HubSectionHeader } from "@/components/hub/HubSectionHeader";
 import { AccessRequestCTA } from "@/components/hub/AccessRequestCTA";
 import { EVENTS } from "@/lib/hub/mock-data";
 import { cn } from "@/lib/utils";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata: Metadata = {
   title: "Events & Briefings",
@@ -34,6 +35,20 @@ export default function EventsPage() {
             title={<>Executive sessions, curated attendance</>}
             description="The Hub calendar: private briefings, in-person summits, and closed working sessions. Registration is reviewed by the Chair or host."
           />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-screen-xl px-4 pt-12 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl border border-white/[0.08]">
+          <AutoplayVideo
+            src="/images/community/events.mp4"
+            poster="/images/community/events.jpg"
+            label="Illustrative video of an executive briefing session in progress"
+            className="h-[320px] w-full object-cover"
+          />
+          <span className="absolute bottom-4 left-4 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-xs text-white/70">
+            Illustrative preview imagery
+          </span>
         </div>
       </section>
 
