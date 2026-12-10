@@ -59,13 +59,10 @@ export default function KnowledgePage() {
           <div className="relative mt-8 h-56 overflow-hidden rounded-2xl border border-white/[0.08]">
             <Image
               src="/images/community/knowledge.jpg"
-              alt="Illustrative image of analysts reviewing intelligence briefs and dashboards"
+              alt="Analysts reviewing intelligence briefs and dashboards"
               fill
               className="object-cover"
             />
-            <span className="absolute bottom-4 left-4 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-xs text-white/70">
-              Illustrative preview imagery
-            </span>
           </div>
 
           <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-[#0e1420] p-4">
@@ -128,26 +125,6 @@ export default function KnowledgePage() {
                 in between. Members can subscribe to category-level alerts to
                 be notified the moment new material is released.
               </p>
-              <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.05] pt-4 text-xs">
-                <div>
-                  <dt className="text-white/40">Active topics</dt>
-                  <dd className="mt-0.5 font-medium text-white/80">12</dd>
-                </div>
-                <div>
-                  <dt className="text-white/40">Published items</dt>
-                  <dd className="mt-0.5 font-medium text-white/80">
-                    {RESOURCES.length * 18}+
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-white/40">Analyst contributors</dt>
-                  <dd className="mt-0.5 font-medium text-white/80">19</dd>
-                </div>
-                <div>
-                  <dt className="text-white/40">Update cadence</dt>
-                  <dd className="mt-0.5 font-medium text-white/80">Weekly+</dd>
-                </div>
-              </dl>
             </div>
           </div>
         </section>
