@@ -2,453 +2,300 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
-  ClipboardList,
-  BarChart3,
-  Handshake,
-  CheckCircle,
-  TrendingUp,
-  Target,
-  Users,
-  HeadphonesIcon,
-  ArrowRight,
-  Building2,
-  Calendar,
+  Home,
   DollarSign,
-  Star,
-  Send,
+  Users,
+  Clock,
+  Shield,
+  Globe,
+  Headphones,
+  CheckCircle,
+  ArrowRight,
+  Sparkles,
+  Tag,
+  FileCheck,
+  Calendar,
 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
-const sellSteps = [
+const highlights = [
+  { icon: Tag, title: "Pricing Review", description: "Evidence-led discussion" },
+  { icon: Sparkles, title: "Presentation", description: "Prepare to show well" },
+  { icon: Users, title: "Buyer Enquiries", description: "Managed conversations" },
+  { icon: FileCheck, title: "Offer Review", description: "Compare terms clearly" },
+];
+
+const features = [
   {
-    icon: <BarChart3 className="w-8 h-8 text-amber-600" />,
-    step: "01",
-    title: "Valuation",
-    description:
-      "Our certified appraisers deliver a comprehensive market valuation report using comparable sales, income analysis, and current demand trends.",
+    icon: DollarSign,
+    title: "Pricing Review",
+    description: "Review comparable evidence and market conditions together to set a realistic asking price.",
   },
   {
-    icon: <ClipboardList className="w-8 h-8 text-amber-600" />,
-    step: "02",
-    title: "List",
-    description:
-      "We create a professional property package — including photography, financial models, and targeted outreach to our qualified buyer network.",
+    icon: Globe,
+    title: "Thoughtful Presentation",
+    description: "Prepare listing materials that present your property clearly to interested buyers.",
   },
   {
-    icon: <Handshake className="w-8 h-8 text-amber-600" />,
-    step: "03",
-    title: "Close",
-    description:
-      "ATR manages every aspect of negotiation, due diligence coordination, and closing to maximize your net proceeds and minimize friction.",
+    icon: Users,
+    title: "Buyer Enquiries",
+    description: "Enquiries are reviewed and discussed with you so you can compare interest and terms.",
+  },
+  {
+    icon: Clock,
+    title: "Managed Process",
+    description: "From preparation to closing, each step is planned and explained as it progresses.",
+  },
+  {
+    icon: Shield,
+    title: "Secure Transactions",
+    description: "Offers, contracts and closing steps are handled through established legal processes.",
+  },
+  {
+    icon: Headphones,
+    title: "Dedicated Support",
+    description: "Talk through questions and decisions with an agent throughout the sale.",
   },
 ];
 
-const benefits = [
+const steps = [
   {
-    icon: <Star className="w-6 h-6 text-amber-600" />,
-    title: "Expert Valuation",
-    description: "Our appraisers have 20+ years of commercial and residential market experience to price your property precisely.",
+    title: "Request a review",
+    description: "Share the basics about your property and what you are hoping to achieve.",
   },
   {
-    icon: <Target className="w-6 h-6 text-amber-600" />,
-    title: "Targeted Marketing",
-    description: "We promote your listing to pre-vetted investor networks, institutional buyers, and high-net-worth individuals.",
+    title: "Property assessment",
+    description: "Walk through the property with your agent and review condition, presentation and pricing evidence together.",
   },
   {
-    icon: <Users className="w-6 h-6 text-amber-600" />,
-    title: "Qualified Buyers",
-    description: "Every buyer in our network is KYC-verified and financially pre-qualified — no time wasters, only serious offers.",
+    title: "Prepare and present",
+    description: "Get the property ready to show, with listing materials that present it clearly and honestly.",
   },
   {
-    icon: <HeadphonesIcon className="w-6 h-6 text-amber-600" />,
-    title: "Full Support",
-    description: "From listing to closing, you have a dedicated ATR advisor handling every detail so you can focus on what's next.",
+    title: "Offers and negotiation",
+    description: "Review each offer with your agent, compare terms, and negotiate with a clear picture of your options.",
+  },
+  {
+    title: "Closing",
+    description: "Complete the legal and closing steps with guidance at each stage.",
   },
 ];
 
-interface FormState {
-  address: string;
-  propertyType: string;
-  askingPrice: string;
-  squareFootage: string;
-  description: string;
-  contactName: string;
-  contactEmail: string;
-  contactPhone: string;
-}
+const inputClass =
+  "w-full rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-white placeholder:text-slate-400 focus:border-amber-400 focus:outline-none";
 
-const initialForm: FormState = {
-  address: "",
-  propertyType: "Residential",
-  askingPrice: "",
-  squareFootage: "",
-  description: "",
-  contactName: "",
-  contactEmail: "",
-  contactPhone: "",
-};
-
-export default function SellPage() {
-  const [form, setForm] = useState<FormState>(initialForm);
+export default function ATRSellPage() {
   const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  const handleChange = (field: keyof FormState, value: string) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-    }, 1200);
-  };
 
   return (
-    <div className="min-h-screen bg-white text-[hsl(222,47%,11%)]">
-      {/* Hero */}
-      <section className="relative bg-[hsl(222,47%,11%)] py-24 px-6 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
-          }}
-        />
-        <div className="relative max-w-6xl mx-auto text-center">
-          <p className="text-amber-600 text-xs tracking-widest uppercase mb-4 font-semibold">Sell</p>
-          <h1
-            className="text-5xl md:text-6xl font-bold text-white mb-6"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Sell With Confidence
+    <div className="min-h-screen bg-[#0a1628] text-white">
+      <section className="bg-gradient-to-b from-[#0f2040] to-[#0a1628] py-20">
+        <div className="mx-auto max-w-7xl px-6 text-center">
+          <Badge className="mb-6 border-amber-400/30 bg-amber-400/10 text-amber-300">
+            <Home className="mr-2 h-4 w-4" /> Agent-led selling support
+          </Badge>
+          <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-tight md:text-6xl">
+            Sell Your Property <span className="text-amber-400">with an Agent Beside You</span>
           </h1>
-          <p className="text-slate-300 text-xl max-w-2xl mx-auto">
-            Partner with ATR to achieve the best possible outcome for your commercial or residential property sale.
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-300">
+            Prepare your property for sale, review pricing with an agent, and manage
+            enquiries and offers with support at each step, from the first walk-through
+            to closing.
           </p>
-        </div>
-      </section>
-
-      {/* 3 Steps */}
-      <section className="bg-[#f8fafc] py-20 px-6 border-b border-slate-200">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-amber-600 text-xs tracking-widest uppercase font-semibold mb-3">The Process</p>
-            <h2
-              className="text-4xl font-bold text-[hsl(222,47%,11%)]"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              From Listing to Closing
-            </h2>
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Button asChild size="lg" className="bg-amber-500 text-slate-950 hover:bg-amber-400">
+              <Link href="/atr/contact">
+                Talk to an Agent <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white/20 bg-transparent text-white hover:bg-white/10">
+              <Link href="/atr/schedule">
+                <Calendar className="mr-2 h-4 w-4" /> Schedule a Conversation
+              </Link>
+            </Button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {sellSteps.map((step, idx) => (
-              <Card key={idx} className="border border-slate-200 bg-white p-8 text-center hover:shadow-md transition-shadow">
-                <div className="flex items-center justify-center w-16 h-16 rounded-full bg-amber-50 mx-auto mb-4">
-                  {step.icon}
-                </div>
-                <p className="text-amber-500 text-xs font-bold tracking-widest uppercase mb-2">Step {step.step}</p>
-                <h3
-                  className="text-xl font-bold text-[hsl(222,47%,11%)] mb-3"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  {step.title}
-                </h3>
-                <p className="text-slate-500 text-sm leading-relaxed">{step.description}</p>
-              </Card>
+          <div className="mx-auto mt-14 grid max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {highlights.map((item) => (
+              <div key={item.title} className="rounded-2xl border border-white/10 bg-white/5 p-5">
+                <item.icon className="mx-auto mb-3 h-7 w-7 text-amber-400" />
+                <div className="font-semibold">{item.title}</div>
+                <div className="mt-1 text-sm text-slate-300">{item.description}</div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Market Analysis Stats */}
-      <section className="py-16 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-10">
-            <p className="text-amber-600 text-xs tracking-widest uppercase font-semibold mb-3">Market Data</p>
-            <h2
-              className="text-3xl font-bold text-[hsl(222,47%,11%)]"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              ATR Market Analysis
-            </h2>
-          </div>
-          <Card className="border border-slate-200 bg-[hsl(222,47%,11%)] text-white overflow-hidden">
-            <CardContent className="p-0">
-              <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10">
-                <div className="p-10 text-center">
-                  <div className="flex items-center justify-center gap-2 mb-3">
-                    <Calendar className="w-5 h-5 text-amber-400" />
-                    <p className="text-amber-400 text-xs tracking-widest uppercase font-semibold">Avg Days on Market</p>
-                  </div>
-                  <p
-                    className="text-6xl font-bold text-white mb-2"
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                  >
-                    28
-                  </p>
-                  <p className="text-slate-400 text-sm">Days to close on average</p>
-                </div>
-                <div className="p-10 text-center">
-                  <div className="flex items-center justify-center gap-2 mb-3">
-                    <DollarSign className="w-5 h-5 text-amber-400" />
-                    <p className="text-amber-400 text-xs tracking-widest uppercase font-semibold">Avg Sale Price</p>
-                  </div>
-                  <p
-                    className="text-6xl font-bold text-white mb-2"
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                  >
-                    $1.4M
-                  </p>
-                  <p className="text-slate-400 text-sm">Across all property types</p>
-                </div>
-                <div className="p-10 text-center">
-                  <div className="flex items-center justify-center gap-2 mb-3">
-                    <TrendingUp className="w-5 h-5 text-amber-400" />
-                    <p className="text-amber-400 text-xs tracking-widest uppercase font-semibold">Success Rate</p>
-                  </div>
-                  <p
-                    className="text-6xl font-bold text-white mb-2"
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                  >
-                    94%
-                  </p>
-                  <p className="text-slate-400 text-sm">Properties sold at or above ask</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+      <section className="pb-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <AutoplayVideo
+            src="/images/platform/atr-sell.mp4"
+            poster="/images/platform/atr-sell.jpg"
+            label="Agent preparing a property for sale with the homeowner"
+            className="aspect-video w-full rounded-2xl object-cover"
+          />
         </div>
       </section>
 
-      {/* Listing Submission Form */}
-      <section className="bg-[#f8fafc] py-20 px-6 border-t border-slate-200">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-12">
-            <p className="text-amber-600 text-xs tracking-widest uppercase font-semibold mb-3">Get Started</p>
-            <h2
-              className="text-4xl font-bold text-[hsl(222,47%,11%)]"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              Submit Your Listing
-            </h2>
-            <p className="text-slate-500 mt-4">
-              Complete the form below and an ATR advisor will contact you within one business day.
+      <section className="py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-12 text-center">
+            <h2 className="text-3xl font-bold md:text-4xl">How We Support Your Sale</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-slate-300">
+              Practical help at each stage, explained in plain language.
             </p>
           </div>
-
-          {submitted ? (
-            <Card className="border border-green-200 bg-green-50 p-12 text-center">
-              <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-6" />
-              <h3
-                className="text-3xl font-bold text-[hsl(222,47%,11%)] mb-4"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-              >
-                Listing Submitted!
-              </h3>
-              <p className="text-slate-600 mb-6 text-lg">
-                Thank you, <strong>{form.contactName}</strong>. An ATR advisor will reach out to{" "}
-                <strong>{form.contactEmail}</strong> within one business day to schedule your valuation.
-              </p>
-              <Button
-                onClick={() => { setSubmitted(false); setForm(initialForm); }}
-                className="bg-amber-600 hover:bg-amber-700 text-white px-8"
-              >
-                Submit Another Listing
-              </Button>
-            </Card>
-          ) : (
-            <Card className="border border-slate-200 bg-white shadow-sm">
-              <CardContent className="p-8">
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div>
-                    <label className="text-amber-600 text-xs tracking-widest uppercase font-semibold block mb-2">
-                      Property Address
-                    </label>
-                    <Input
-                      placeholder="123 Main St, City, State ZIP"
-                      value={form.address}
-                      onChange={(e) => handleChange("address", e.target.value)}
-                      required
-                      className="border-slate-200"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="text-amber-600 text-xs tracking-widest uppercase font-semibold block mb-2">
-                        Property Type
-                      </label>
-                      <select
-                        className="w-full h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm text-[hsl(222,47%,11%)] focus:outline-none focus:ring-2 focus:ring-amber-500"
-                        value={form.propertyType}
-                        onChange={(e) => handleChange("propertyType", e.target.value)}
-                      >
-                        <option value="Residential">Residential</option>
-                        <option value="Commercial">Commercial</option>
-                        <option value="Mixed-Use">Mixed-Use</option>
-                        <option value="Industrial">Industrial</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-amber-600 text-xs tracking-widest uppercase font-semibold block mb-2">
-                        Asking Price
-                      </label>
-                      <Input
-                        placeholder="e.g. $1,250,000"
-                        value={form.askingPrice}
-                        onChange={(e) => handleChange("askingPrice", e.target.value)}
-                        required
-                        className="border-slate-200"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-amber-600 text-xs tracking-widest uppercase font-semibold block mb-2">
-                      Square Footage
-                    </label>
-                    <Input
-                      placeholder="e.g. 12,500 sqft or 24 units"
-                      value={form.squareFootage}
-                      onChange={(e) => handleChange("squareFootage", e.target.value)}
-                      className="border-slate-200"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-amber-600 text-xs tracking-widest uppercase font-semibold block mb-2">
-                      Property Description
-                    </label>
-                    <textarea
-                      placeholder="Describe your property, key features, current occupancy, income history, etc."
-                      value={form.description}
-                      onChange={(e) => handleChange("description", e.target.value)}
-                      rows={4}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm text-[hsl(222,47%,11%)] focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
-                    />
-                  </div>
-
-                  <div className="border-t border-slate-100 pt-6">
-                    <p className="text-amber-600 text-xs tracking-widest uppercase font-semibold mb-4">
-                      Contact Information
-                    </p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <label className="text-slate-600 text-xs font-semibold block mb-2">Full Name</label>
-                        <Input
-                          placeholder="Your full name"
-                          value={form.contactName}
-                          onChange={(e) => handleChange("contactName", e.target.value)}
-                          required
-                          className="border-slate-200"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-slate-600 text-xs font-semibold block mb-2">Email Address</label>
-                        <Input
-                          type="email"
-                          placeholder="you@example.com"
-                          value={form.contactEmail}
-                          onChange={(e) => handleChange("contactEmail", e.target.value)}
-                          required
-                          className="border-slate-200"
-                        />
-                      </div>
-                    </div>
-                    <div className="mt-6">
-                      <label className="text-slate-600 text-xs font-semibold block mb-2">Phone Number</label>
-                      <Input
-                        type="tel"
-                        placeholder="+1 (555) 000-0000"
-                        value={form.contactPhone}
-                        onChange={(e) => handleChange("contactPhone", e.target.value)}
-                        className="border-slate-200"
-                      />
-                    </div>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-amber-600 hover:bg-amber-700 text-white h-12 text-base font-semibold"
-                  >
-                    {loading ? (
-                      <span className="flex items-center gap-2">
-                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                        </svg>
-                        Submitting...
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-2">
-                        <Send className="w-4 h-4" />
-                        Submit Listing
-                      </span>
-                    )}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      </section>
-
-      {/* Why Sell With ATR */}
-      <section className="py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-amber-600 text-xs tracking-widest uppercase font-semibold mb-3">Advantages</p>
-            <h2
-              className="text-4xl font-bold text-[hsl(222,47%,11%)]"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              Why Sell With ATR
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {benefits.map((benefit, idx) => (
-              <Card key={idx} className="border border-slate-200 bg-[#f8fafc] p-6 hover:shadow-md transition-shadow text-center">
-                <div className="flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 mx-auto mb-4">
-                  {benefit.icon}
-                </div>
-                <h3
-                  className="text-lg font-bold text-[hsl(222,47%,11%)] mb-3"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  {benefit.title}
-                </h3>
-                <p className="text-slate-500 text-sm leading-relaxed">{benefit.description}</p>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {features.map((feature) => (
+              <Card key={feature.title} className="border-white/10 bg-white/5 text-white">
+                <CardHeader>
+                  <feature.icon className="mb-3 h-8 w-8 text-amber-400" />
+                  <CardTitle className="text-lg">{feature.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-slate-300">{feature.description}</p>
+                </CardContent>
               </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="bg-[hsl(222,47%,11%)] py-16 px-6 text-center">
-        <div className="max-w-2xl mx-auto">
-          <Building2 className="w-12 h-12 text-amber-400 mx-auto mb-6" />
-          <h2
-            className="text-3xl font-bold text-white mb-4"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Browse Active Listings
-          </h2>
-          <p className="text-slate-300 mb-8">
-            See the properties ATR currently has on the market — and discover the caliber of buyers we attract.
-          </p>
-          <Link href="/atr/properties">
-            <Button className="bg-amber-600 hover:bg-amber-700 text-white px-10 h-12 text-base">
-              View All Properties <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
-          </Link>
+      <section className="bg-[#0f2040]/60 py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-12 text-center">
+            <h2 className="text-3xl font-bold md:text-4xl">How Selling Works</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-slate-300">
+              A guided process, from the first review to closing.
+            </p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
+            {steps.map((step, index) => (
+              <Card key={step.title} className="border-white/10 bg-white/5 text-white">
+                <CardHeader>
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-amber-500 font-bold text-slate-950">
+                    {index + 1}
+                  </div>
+                  <CardTitle className="text-lg">{step.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-slate-300">{step.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="grid gap-10 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <h2 className="text-3xl font-bold">Request a Selling Review</h2>
+              <p className="mt-3 text-slate-300">
+                Share a few details about your property and an agent will be in touch to
+                discuss next steps.
+              </p>
+              {submitted ? (
+                <Card className="mt-8 border-amber-400/30 bg-amber-400/10 text-white">
+                  <CardContent className="flex gap-4 p-6">
+                    <CheckCircle className="h-6 w-6 shrink-0 text-amber-300" />
+                    <p className="text-slate-200">
+                      Thank you. Your selling review request has been received, and an
+                      agent will be in touch to discuss next steps.
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <form
+                  className="mt-8 grid gap-5 sm:grid-cols-2"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    setSubmitted(true);
+                  }}
+                >
+                  <div>
+                    <label htmlFor="sell-name" className="mb-2 block text-sm font-medium">Full name</label>
+                    <input id="sell-name" required placeholder="Your full name" className={inputClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="sell-email" className="mb-2 block text-sm font-medium">Email</label>
+                    <input id="sell-email" type="email" required placeholder="you@example.com" className={inputClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="sell-phone" className="mb-2 block text-sm font-medium">Phone</label>
+                    <input id="sell-phone" type="tel" placeholder="Your phone number" className={inputClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="sell-type" className="mb-2 block text-sm font-medium">Property type</label>
+                    <select id="sell-type" className={inputClass} defaultValue="Residential">
+                      <option>Residential</option>
+                      <option>Commercial</option>
+                      <option>Industrial</option>
+                      <option>Mixed-Use</option>
+                      <option>Land</option>
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="sell-address" className="mb-2 block text-sm font-medium">Property address</label>
+                    <input id="sell-address" required placeholder="Property address" className={inputClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="sell-price" className="mb-2 block text-sm font-medium">Asking price in mind</label>
+                    <input id="sell-price" placeholder="Your asking price" className={inputClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="sell-size" className="mb-2 block text-sm font-medium">Property size</label>
+                    <input id="sell-size" placeholder="Property size" className={inputClass} />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="sell-notes" className="mb-2 block text-sm font-medium">Anything we should know?</label>
+                    <textarea id="sell-notes" rows={4} placeholder="Tell us about your property and your timeline" className={inputClass} />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <Button type="submit" size="lg" className="bg-amber-500 text-slate-950 hover:bg-amber-400">
+                      Request a Review <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </div>
+            <div>
+              <Card className="border-white/10 bg-white/5 text-white">
+                <CardHeader>
+                  <CardTitle>What happens next?</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-4 text-sm text-slate-300">
+                    <li className="flex gap-3">
+                      <CheckCircle className="h-5 w-5 shrink-0 text-amber-400" />
+                      An agent reviews the details you shared and gets in touch.
+                    </li>
+                    <li className="flex gap-3">
+                      <CheckCircle className="h-5 w-5 shrink-0 text-amber-400" />
+                      You walk through the property together and discuss presentation and pricing.
+                    </li>
+                    <li className="flex gap-3">
+                      <CheckCircle className="h-5 w-5 shrink-0 text-amber-400" />
+                      You decide on next steps with a clear picture of the process.
+                    </li>
+                  </ul>
+                  <div className="mt-8 space-y-3">
+                    <Button asChild className="w-full bg-amber-500 text-slate-950 hover:bg-amber-400">
+                      <Link href="/atr/contact">Talk to an Agent</Link>
+                    </Button>
+                    <Button asChild variant="outline" className="w-full border-white/20 bg-transparent text-white hover:bg-white/10">
+                      <Link href="/atr/buy">Explore Property Focus Areas</Link>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
         </div>
       </section>
     </div>
