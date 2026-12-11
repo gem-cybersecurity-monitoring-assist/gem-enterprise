@@ -125,7 +125,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <div className="relative min-h-[420px] overflow-hidden rounded-3xl border border-cyan-500/20 bg-white/[0.03] shadow-2xl shadow-cyan-950/30">
           <Image
             src={product.image}
-            alt={`Illustrative catalogue image for ${product.name}`}
+            alt={`Catalogue image for ${product.name}`}
             fill
             priority
             className="object-cover"
