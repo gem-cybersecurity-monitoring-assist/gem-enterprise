@@ -27,7 +27,7 @@ const process = [
 
 export default function AtrAboutPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       <section className="border-b bg-gradient-to-b from-amber-50 to-background dark:from-amber-950/20">
         <div className="container mx-auto max-w-7xl px-6 py-16">
           <Badge variant="outline" className="mb-4 border-amber-300 text-amber-700 dark:text-amber-300">About Alliance Trust Realty</Badge>
