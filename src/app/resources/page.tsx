@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import { ArrowRight, BookOpen, Building2, FileCheck2, Newspaper, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -126,6 +127,7 @@ export default function ResourcesPage() {
         </div>
       </section>
 
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8"><AutoplayVideo src="/images/platform/business-review.mp4" poster="/images/platform/business-review.jpg" label="Advisor presenting review findings and resources to a client" className="aspect-video w-full rounded-2xl object-cover" /></section>
       <section className="py-16 md:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex items-center gap-3">
