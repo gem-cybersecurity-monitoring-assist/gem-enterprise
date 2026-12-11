@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -199,7 +200,8 @@ export default function CompanyPage() {
       </section>
 
       {/* Leadership & Vision */}
-      <section id="leadership" className="py-20 md:py-28">
+            <section className="container mx-auto px-4 sm:px-6 lg:px-8"><AutoplayVideo src="/images/platform/company.mp4" poster="/images/platform/company.jpg" label="GEM team welcoming a client and reviewing goals together" className="aspect-video w-full rounded-2xl object-cover" /></section>
+<section id="leadership" className="py-20 md:py-28">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4 mb-4">
             <div className="p-2.5 rounded-xl bg-primary/10 border border-primary/20">
