@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import Image from "next/image";
 import { ShieldCheck, FileText, Users, Zap, ArrowRight, Globe, AlertTriangle, Terminal, Phone, Mail, MessageSquare, ClipboardList, BookOpen, Archive, FlaskConical } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,9 +52,9 @@ const socCapabilities = [
   },
   {
     icon: Zap,
-    title: "Sub-10 Minute Response",
+    title: "Prompt Incident Response",
     description:
-      "From alert trigger to analyst engagement in under 10 minutes. Our SOC team maintains a documented mean time to acknowledge (MTTA) of 6 minutes across all severity levels.",
+      "From alert trigger to analyst engagement, our SOC team triages, verifies, and escalates alerts promptly.",
   },
   {
     icon: ShieldCheck,
@@ -94,7 +95,7 @@ const supportChannels = [
     title: "Email Support",
     description: "Non-urgent inquiries, documentation requests, and general account management.",
     detail: "support@gemcybersecurityassist.com",
-    badge: "< 4hr Response",
+    badge: "Incident Response",
   },
 ];
 
@@ -133,6 +134,7 @@ export default function HubPage() {
       </section>
 
       {/* Command Center */}
+      <section className="container mx-auto px-6"><AutoplayVideo src="/images/platform/digital-hub.mp4" poster="/images/platform/digital-hub.jpg" label="Client exploring the GEM hub with an advisor" className="aspect-video w-full rounded-2xl object-cover" /></section>
       <section id="command" className="py-24 container mx-auto px-6">
         <div className="text-center mb-12">
           <h2 className="text-2xl md:text-3xl font-bold mb-3">

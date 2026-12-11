@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import { Building2, Home, Landmark, MapPin } from "lucide-react";
 
 const portfolio = [
@@ -17,6 +18,7 @@ export default function PortfolioPage() {
           <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">Use this portfolio gateway to move between property discovery, investor analysis, and managed review without leaving the Alliance Trust Realty experience.</p>
         </div>
       </section>
+      <section className="mx-auto max-w-6xl px-6 pt-16"><AutoplayVideo src="/images/platform/atr-invest.mp4" poster="/images/platform/atr-invest.jpg" label="Advisor reviewing a property portfolio with clients" className="aspect-video w-full rounded-2xl object-cover" /></section>
       <section className="mx-auto grid max-w-6xl gap-6 px-6 py-16 md:grid-cols-3">
         {portfolio.map(({ icon: Icon, title, detail, href }) => (
           <Link key={title} href={href} className="group rounded-2xl border border-slate-200 p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
