@@ -23,14 +23,14 @@ const process = [
 
 export default function AtrEnterprisePage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       <section className="border-b bg-gradient-to-b from-amber-50 to-background dark:from-amber-950/20">
         <div className="container mx-auto max-w-7xl px-6 py-16">
           <Badge variant="outline" className="mb-4 border-amber-300 text-amber-700 dark:text-amber-300">Enterprise</Badge>
           <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">Property partnership for organisations</h1>
           <p className="mt-5 max-w-3xl text-lg text-muted-foreground">Alliance Trust Realty supports organisations with property acquisition, portfolio review, and closing coordination, structured around documented process, clear contacts, and regular reviews.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild className="bg-amber-600 hover:bg-amber-700"><Link href="/enterprise/contact">Start an enterprise conversation <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+            <Button asChild className="bg-amber-600 hover:bg-amber-700"><Link href="/contact">Start an enterprise conversation <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
             <Button asChild variant="outline"><Link href="/contact">Contact us</Link></Button>
           </div>
         </div>
@@ -59,7 +59,7 @@ export default function AtrEnterprisePage() {
             <h2 className="text-2xl font-bold">Discuss your organisation's property objectives</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">Tell us what your organisation is trying to achieve, and we will explain how we would structure the work and what the first steps would be.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button asChild className="bg-amber-600 hover:bg-amber-700"><Link href="/enterprise/contact">Enterprise contact</Link></Button>
+              <Button asChild className="bg-amber-600 hover:bg-amber-700"><Link href="/contact">Enterprise contact</Link></Button>
               <Button asChild variant="outline"><Link href="/atr/properties">Property focus areas</Link></Button>
             </div>
           </div>
