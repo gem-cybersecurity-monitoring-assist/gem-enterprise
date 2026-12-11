@@ -135,7 +135,7 @@ export function StorefrontProductGrid({ products, storefront, categories }: Stor
                   {product.image ? (
                     <Image
                       src={product.image}
-                      alt={`Illustrative catalogue image for ${product.name}`}
+                      alt={`Catalogue image for ${product.name}`}
                       fill
                       sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
                       className="object-cover"
@@ -145,9 +145,6 @@ export function StorefrontProductGrid({ products, storefront, categories }: Stor
                   <div className="absolute left-4 top-4 flex flex-wrap gap-2">
                     <Badge className="rounded-full border border-amber-400/30 bg-black/60 text-amber-200 backdrop-blur-sm">
                       {publicAvailabilityLabel(product)}
-                    </Badge>
-                    <Badge className="rounded-full border border-white/15 bg-black/60 text-white/70 backdrop-blur-sm">
-                      Illustrative
                     </Badge>
                   </div>
                   {!product.image && (
