@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import {
   ArrowRight,
   BookOpenCheck,
@@ -81,7 +82,13 @@ export default function ControlledHubPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-16">
-        <div className="grid gap-6 md:grid-cols-2">
+        <AutoplayVideo
+          src="/images/platform/digital-hub.mp4"
+          poster="/images/platform/digital-hub.jpg"
+          label="Client exploring the GEM hub with an advisor"
+          className="aspect-video w-full rounded-2xl object-cover"
+        />
+        <div className="mt-16 grid gap-6 md:grid-cols-2">
           {capabilities.map(({ icon: Icon, title, status, description }) => (
             <article key={title} className="rounded-2xl border border-border/70 bg-card/70 p-6">
               <div className="flex items-start justify-between gap-4">
