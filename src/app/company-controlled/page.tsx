@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import {
   ArrowRight,
   Building2,
@@ -86,7 +87,13 @@ export default function ControlledCompanyPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-16">
-        <div className="grid gap-6 md:grid-cols-2">
+        <AutoplayVideo
+          src="/images/platform/company.mp4"
+          poster="/images/platform/company.jpg"
+          label="GEM team welcoming a client and reviewing goals together"
+          className="aspect-video w-full rounded-2xl object-cover"
+        />
+        <div className="mt-16 grid gap-6 md:grid-cols-2">
           {functions.map(({ icon: Icon, title, description }) => (
             <article key={title} className="rounded-2xl border border-border/70 bg-card/70 p-6">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
