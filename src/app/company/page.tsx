@@ -1,3 +1,4 @@
+//company-video-band-redeploy
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
