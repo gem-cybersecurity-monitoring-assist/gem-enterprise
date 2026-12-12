@@ -364,7 +364,7 @@ export default function HomePage() {
             <AutoplayVideo
               src="/images/platform/cyber-services.mp4"
               poster="/images/platform/cyber-services.jpg"
-              title="Cyber services"
+              label="Cyber services"
               className="aspect-video w-full rounded-2xl object-cover"
             />
             <h3 className="mb-4 mt-8 text-lg font-semibold text-white">How briefings are validated</h3>
