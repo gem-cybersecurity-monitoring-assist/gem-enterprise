@@ -86,7 +86,7 @@ export default function NewsletterSignupForm() {
       <h2 className="text-2xl font-bold text-white">Join the mailing list</h2>
       <p className="mt-2 text-sm leading-6 text-white/60">
         Receive opt-in cybersecurity awareness, threat-intelligence summaries,
-        service updates, and operational-risk guidance from GEM.
+        service updates, and occasional offers from GEM.
       </p>
 
       <form className="mt-7 space-y-5" onSubmit={submit} noValidate>
@@ -130,7 +130,7 @@ export default function NewsletterSignupForm() {
             className="mt-1 h-4 w-4 rounded border-white/30 bg-transparent accent-cyan-300"
           />
           <span className="text-sm leading-6 text-white/70">
-            I agree to receive GEM Security Intelligence Updates by email. I
+            I agree to receive GEM Security Intelligence Updates and occasional GEM offers by email. I
             understand that I must confirm my address and can unsubscribe at any
             time.
           </span>

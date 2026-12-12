@@ -613,6 +613,7 @@ model EmailCampaign {
   scheduledAt    DateTime?
   sentAt         DateTime?
   recipientCount Int            @default(0)
+  audience       String         @default("VERIFIED_USERS")
   createdBy      String
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
