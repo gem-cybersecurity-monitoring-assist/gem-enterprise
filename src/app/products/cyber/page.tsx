@@ -7,16 +7,16 @@ import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata = {
   title: "GEM Cyber Fund | Institutional Cybersecurity Operations",
-  description: "Threat intelligence, dark web monitoring, 24/7 SOC coverage, and rapid incident response engineered for enterprise clients.",
+  description: "Threat intelligence, monitoring, and incident-response arrangements confirmed during qualification and documented in the agreed scope.",
 };
 
 const capabilities = [
-  { icon: Shield, title: "24/7 Security Operations Center", desc: "Certified analysts on a follow-the-sun model across North America, EMEA, and Asia-Pacific. Sub-6-minute MTTA. Zero coverage gaps.", tags: ["SIEM Management", "Log Correlation", "Real-Time Alerts"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/5c6e6baaf_generated_image.png", imgAlt: "GEM Enterprise Security Operations Center — certified analysts at curved 6-monitor workstations monitoring live SIEM dashboards, global attack maps and threat feeds around the clock" },
-  { icon: Eye, title: "Proactive Threat Hunting", desc: "Intelligence-led hunting informed by current adversary TTPs. Hypothesis-driven workflows that find attackers before they cause damage.", tags: ["Behavioral Analytics", "Dark Web", "TTP Detection"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/86e283cd8_generated_image.png", imgAlt: "GEM dark web threat hunting analyst in a dim room illuminated by monitor glow, reviewing credential leak databases and dark web forum activity on behalf of enterprise clients" },
-  { icon: Zap, title: "Incident Response", desc: "Guaranteed 4-hour activation SLA. Rapid containment, eradication, and recovery with full digital forensics and post-incident reporting.", tags: ["4hr SLA", "Digital Forensics", "Evidence Preservation"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/c974a8817_generated_image.png", imgAlt: "GEM incident response war room — 8 cybersecurity analysts at circular workstation formation with large wall screens showing live attack timeline, affected systems heatmap and network anomaly graphs during a cyber crisis" },
-  { icon: Globe, title: "Dark Web Monitoring", desc: "Continuous surveillance of dark web forums, paste sites, credential markets, and breach databases for your exposed data.", tags: ["Credential Leaks", "IP Monitoring", "Breach Alerts"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/86e283cd8_generated_image.png", imgAlt: "GEM Enterprise dark web surveillance station — real-time monitoring of credential markets, paste sites and breach databases with global threat mapping" },
-  { icon: Lock, title: "Red Team Operations", desc: "Full-scope adversarial simulations — network penetration, web application testing, social engineering, and physical security.", tags: ["Pentest", "Social Engineering", "Kill Chain Simulation"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/ca12688fe_generated_image.png", imgAlt: "GEM red team penetration tester at dual-monitor workstation running vulnerability scanner showing color-coded risk ratings and terminal exploit commands — professional offensive security setup" },
-  { icon: Users, title: "Compliance & Regulatory", desc: "Expert guidance across SOC 2, ISO 27001, NIST CSF, GDPR, HIPAA, CMMC, and sector-specific mandates.", tags: ["SOC 2", "ISO 27001", "NIST CSF"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/2e5c40e81_generated_image.png", imgAlt: "GEM Enterprise compliance officer at executive desk reviewing multi-screen SOC 2 Type II, ISO 27001, NIST CSF and HIPAA compliance dashboard with green and amber status indicators" },
+  { icon: Shield, title: "Security Operations", desc: "Monitoring arrangements, coverage hours, and escalation routes are confirmed during qualification and recorded in the agreed scope.", tags: ["Monitoring", "Escalation", "Qualification"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/5c6e6baaf_generated_image.png", imgAlt: "GEM Enterprise security operations" },
+  { icon: Eye, title: "Threat Hunting", desc: "Hunting activity is scoped to the client environment and the evidence available for review.", tags: ["Threat Hunting", "Evidence", "Review"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/86e283cd8_generated_image.png", imgAlt: "Threat hunting review" },
+  { icon: Zap, title: "Incident Response", desc: "Response responsibilities and activation arrangements are documented in engagement terms before an incident occurs.", tags: ["Incident Response", "Documented Terms", "Recovery"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/c974a8817_generated_image.png", imgAlt: "Incident response review" },
+  { icon: Globe, title: "Dark Web Monitoring", desc: "Monitoring sources and reporting arrangements are agreed during qualification, with findings presented by source and timestamp.", tags: ["Credential Leaks", "Source", "Timestamp"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/86e283cd8_generated_image.png", imgAlt: "Dark web monitoring review" },
+  { icon: Lock, title: "Red Team Operations", desc: "Adversarial testing is undertaken only under written authorization with scope, rules of engagement, and reporting agreed in advance.", tags: ["Authorized Testing", "Scope", "Reporting"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/ca12688fe_generated_image.png", imgAlt: "Authorized security testing review" },
+  { icon: Users, title: "Compliance & Regulatory", desc: "Framework references are discussed during qualification. No certification is claimed without supporting evidence.", tags: ["Frameworks", "Evidence", "Qualification"], img: "https://media.base44.com/images/public/69d42975b7b1794c3dc01661/2e5c40e81_generated_image.png", imgAlt: "Compliance review" },
 ];
 
 export default function GEMCyberFundPage() {
@@ -26,7 +26,7 @@ export default function GEMCyberFundPage() {
       {/* ── HERO ── */}
       <section className="relative min-h-[600px] flex items-end overflow-hidden">
         <div className="absolute inset-0">
-          <Image src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/5c6e6baaf_generated_image.png" alt="GEM Enterprise Security Operations Center — the 24/7 global threat monitoring nerve center powering the GEM Cyber Fund institutional cybersecurity service" fill className="object-cover" priority />
+          <Image src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/5c6e6baaf_generated_image.png" alt="GEM Enterprise security operations" fill className="object-cover" priority />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/20" />
         </div>
         <div className="relative z-10 container mx-auto px-6 max-w-7xl pb-20">
@@ -34,7 +34,7 @@ export default function GEMCyberFundPage() {
           <h1 className="text-5xl md:text-7xl font-black text-white mb-6 max-w-4xl leading-tight">
             Institutional-Grade<br /><span className="text-cyan-400">Cybersecurity Operations</span>
           </h1>
-          <p className="text-slate-300 text-xl max-w-2xl leading-relaxed mb-8">Threat intelligence, dark web monitoring, 24/7 SOC, and rapid incident response — engineered for organizations that cannot afford to be wrong.</p>
+          <p className="text-slate-300 text-xl max-w-2xl leading-relaxed mb-8">Threat intelligence, monitoring, and incident-response arrangements confirmed during qualification and documented in the agreed scope.</p>
           <div className="flex flex-wrap gap-4">
             <Button asChild size="lg" className="bg-cyan-400 text-black hover:bg-cyan-500 font-semibold rounded-full px-8">
               <Link href="/request-access">Request Access</Link>
@@ -61,7 +61,7 @@ export default function GEMCyberFundPage() {
       <section className="py-24 container mx-auto px-6 max-w-7xl">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-black text-white mb-4">Six Core Capabilities</h2>
-          <p className="text-slate-400 text-lg max-w-2xl mx-auto">Each capability is staffed, tooled, and audited to enterprise standards. Together they form a complete institutional security wrapper.</p>
+          <p className="text-slate-400 text-lg max-w-2xl mx-auto">Each capability is scoped during qualification, with coverage, responsibilities, and evidence requirements documented before activation.</p>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {capabilities.map((cap, i) => {
