@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import {
+  createIntakeGatewayCapability,
+  verifyIntakeGatewayCapability,
+} from "../lib/intake/gateway-capability";
 
 function source(path: string): string {
   return readFileSync(join(process.cwd(), path), "utf8");
@@ -21,12 +25,18 @@ describe("intake gateway recovery", () => {
     expect(repository).toContain("updateIntakeSubmissionViaGateway(input)");
   });
 
-  it("keeps anonymous access create-only and capability-gates privileged actions", () => {
+  it("keeps the web form public while requiring server authority for gateway writes", () => {
     const edge = source("supabase/functions/gem-intake-gateway/index.ts");
     const capability = source("src/lib/intake/gateway-capability.ts");
     const verifier = source("src/app/api/internal/intake-gateway/verify/route.ts");
 
     expect(edge).toContain('body.action === "create"');
+    expect(edge).toContain('authorize("create", null, body.capability)');
+    expect(edge).toContain('createPublicIntake({ ...body.input, userId: authority.actorId })');
+    expect(source("src/lib/intake/gateway.ts")).toContain(
+      '{ action: "create", actorId: input.userId ?? null }',
+    );
+    expect(capability).toContain('"create", "list"');
     expect(edge).toContain("VALIDATION_FAILED");
     expect(edge).toContain("gem_create_public_intake");
     expect(edge).toContain('authorize("list"');
@@ -40,6 +50,25 @@ describe("intake gateway recovery", () => {
     expect(verifier).toContain("verifyIntakeGatewayCapability");
     expect(verifier).toContain("claims.action !== parsed.data.action");
     expect(verifier).toContain("claims.intakeId !== requestedIntakeId");
+  });
+
+  it("round-trips signed server create authority without requiring a visitor account", async () => {
+    vi.stubEnv("GEM_AGENT_API_KEY", "local-test-only-intake-signing-material");
+    try {
+      const token = await createIntakeGatewayCapability({ action: "create" });
+      expect(await verifyIntakeGatewayCapability(token)).toEqual({
+        action: "create",
+        intakeId: null,
+        actorId: null,
+      });
+      const signedIn = await createIntakeGatewayCapability({
+        action: "create",
+        actorId: "test-account",
+      });
+      expect((await verifyIntakeGatewayCapability(signedIn))?.actorId).toBe("test-account");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("commits submission and every privileged transition atomically behind service-role execution", () => {
