@@ -7,6 +7,11 @@ export const metadata: Metadata = {
 
 const categories = [
   {
+    name: "Ad measurement",
+    purpose: "When enabled, Nextdoor can measure a public homepage visit for ad attribution. No advanced matching is configured by GEM.",
+    consent: "Off by default. Visitors must opt in for each visit.",
+  },
+  {
     name: "Essential",
     purpose: "Authentication, session security, load balancing, and form integrity.",
     consent: "Required to operate the platform.",

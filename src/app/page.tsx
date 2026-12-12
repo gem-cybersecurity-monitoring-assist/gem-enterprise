@@ -1,3 +1,4 @@
+import { NextdoorMeasurementConsent } from "@/components/home/NextdoorMeasurementConsent";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -443,6 +444,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      <NextdoorMeasurementConsent
+        enabled={process.env.NEXTDOOR_HOMEPAGE_MEASUREMENT === "true"}
+        id={process.env.NEXTDOOR_PIXEL_ID ?? ""}
+      />
     </main>
   );
 }
