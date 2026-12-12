@@ -18,7 +18,6 @@ import {
   GraduationCap,
   HomeIcon,
   CheckCircle2,
-  Star,
   ShieldCheck,
   FileText,
   Users,
@@ -84,10 +83,22 @@ const SERVICES = [
   { icon: GraduationCap, title: "Investor Education", desc: "Educational support to help clients understand property evaluation, financing, and disciplined decision-making.", points: ["Real-estate literacy", "Risk awareness", "Investor orientation guidance"], color: "text-cyan-500", bg: "bg-cyan-500/10" },
 ];
 
-const TESTIMONIALS = [
-  { text: "The structure and clarity helped us understand the opportunity without feeling pushed.", label: "Investor-focused experience" },
-  { text: "The platform feels more secure, more professional, and easier to trust than a generic investment site.", label: "Client trust statement" },
-  { text: "The consultation-first approach made the process clearer before any major decision was made.", label: "Process confidence" },
+const CLIENT_PROCESS = [
+  {
+    icon: ClipboardCheck,
+    title: "Consultation and scope",
+    body: "Engagements begin with a consultation to record objectives, constraints, and the property or portfolio in scope before recommendations are made.",
+  },
+  {
+    icon: FileText,
+    title: "Documented terms",
+    body: "Fees, responsibilities, timelines, and limitations are recorded in writing so both sides work from the same agreed basis.",
+  },
+  {
+    icon: Users,
+    title: "Review checkpoints",
+    body: "Progress, risks, and next steps are reviewed with the client at agreed checkpoints, and decisions are documented before they are acted on.",
+  },
 ];
 
 const FAQ_DATA = [
@@ -240,7 +251,7 @@ export default function ATRPage() {
                 <p className="text-cyan-600 text-xs font-semibold tracking-widest uppercase mb-1">Division 01</p>
                 <h3 className="text-slate-900 text-xl font-semibold mb-1" style={{ fontFamily: "var(--font-serif, 'Playfair Display', serif)" }}>GEM Cybersecurity & Monitoring</h3>
                 <p className="text-slate-500 text-sm mb-3">Advanced threat detection & protection</p>
-                <p className="text-slate-600 text-sm leading-relaxed">Enterprise-grade cybersecurity solutions protecting critical infrastructure with real-time monitoring and rapid incident response.</p>
+                <p className="text-slate-600 text-sm leading-relaxed">Cybersecurity services scoped to the client environment, with monitoring arrangements and incident-response responsibilities documented before activation.</p>
               </div>
               <div className="mt-auto">
                 <Link href="/gem" className="inline-flex items-center gap-2 text-cyan-600 text-sm font-medium hover:gap-3 transition-all duration-200">
@@ -272,7 +283,7 @@ export default function ATRPage() {
                 <p className="text-amber-600 text-xs font-semibold tracking-widest uppercase mb-1">Division 03</p>
                 <h3 className="text-slate-900 text-xl font-semibold mb-1" style={{ fontFamily: "var(--font-serif, 'Playfair Display', serif)" }}>Alliance Trust Realty</h3>
                 <p className="text-slate-500 text-sm mb-3">Strategic real estate investment</p>
-                <p className="text-slate-600 text-sm leading-relaxed">Premium real estate investment strategies delivering consistent returns through data-driven acquisitions and portfolio management.</p>
+                <p className="text-slate-600 text-sm leading-relaxed">Real-estate advisory covering acquisitions, portfolio review, and management decisions documented against agreed objectives.</p>
               </div>
               <div className="mt-auto">
                 <Link href="/atr" className="inline-flex items-center gap-2 text-amber-600 text-sm font-medium hover:gap-3 transition-all duration-200">
@@ -418,7 +429,7 @@ export default function ATRPage() {
               Investment ROI Calculator
             </h2>
             <p className="text-blue-100 text-lg mt-4 max-w-2xl mx-auto">
-              Calculate potential returns on your real estate investment with our comprehensive analysis tool.
+              Review investment scenarios using inputs you provide. Results depend on those inputs and are not a promise of future performance.
             </p>
           </div>
           <div className="max-w-4xl mx-auto">
@@ -438,7 +449,7 @@ export default function ATRPage() {
               </h2>
             </div>
             <p className="text-gray-500 max-w-md text-right mt-4 md:mt-0">
-              Real-time economic indicators and asset performance data to inform your investment decisions.
+              Economic indicators and asset information, reviewed to inform investment decisions.
             </p>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 h-[600px]">
@@ -500,24 +511,27 @@ export default function ATRPage() {
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ───────────────────────────────────────────────────── */}
+      {/* ── CLIENT RELATIONSHIP ───────────────────────────────────────────── */}
       <section className="py-24 bg-gray-50">
         <div className="container mx-auto px-4">
           <div className="mb-12">
-            <span className="text-emerald-600 font-bold tracking-[0.2em] uppercase text-xs block mb-3">Client Confidence</span>
+            <span className="text-emerald-600 font-bold tracking-[0.2em] uppercase text-xs block mb-3">
+              Client Relationship
+            </span>
             <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight" style={{ fontFamily: "var(--font-serif, 'Playfair Display', serif)" }}>
-              Built for Trust and Conversion
+              A documented process, agreed in advance
             </h2>
+            <p className="mt-4 max-w-3xl leading-relaxed text-slate-600">
+              Alliance Trust Realty works to a written scope. Clients know what has been agreed, what remains subject to review, and when progress will next be discussed.
+            </p>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
-            {TESTIMONIALS.map((t, i) => (
-              <div key={i} className="bg-white rounded-3xl p-8 border border-gray-200 shadow-sm hover:shadow-lg transition-all">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, j) => <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />)}
-                </div>
-                <p className="text-lg font-semibold text-slate-800 leading-relaxed mb-6">&ldquo;{t.text}&rdquo;</p>
-                <p className="text-sm text-gray-500 font-medium">{t.label}</p>
-              </div>
+            {CLIENT_PROCESS.map((item) => (
+              <article key={item.title} className="bg-white rounded-3xl p-8 border border-gray-200 shadow-sm hover:shadow-lg transition-shadow">
+                <item.icon className="mb-4 h-8 w-8 text-emerald-600" />
+                <h3 className="mb-3 text-xl font-semibold text-slate-900">{item.title}</h3>
+                <p className="leading-relaxed text-slate-600">{item.body}</p>
+              </article>
             ))}
           </div>
         </div>

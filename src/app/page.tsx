@@ -107,24 +107,40 @@ const features = [
   },
 ];
 
-const previewItems = [
+const intelligenceFocus = [
   {
-    category: "Cyber",
-    title: "Advisory presentation preview",
-    summary:
-      "Shows how a sourced security advisory may be organized after source, timestamp, confidence, and affected-product validation.",
+    icon: Shield,
+    title: "Cyber advisories",
+    body: "Vulnerabilities, threat activity, and defensive actions relevant to monitored environments.",
   },
   {
-    category: "Financial",
-    title: "Fraud-pattern briefing preview",
-    summary:
-      "Shows a planned format for documenting account-takeover or payment-diversion indicators without claiming a live event.",
+    icon: Landmark,
+    title: "Financial fraud patterns",
+    body: "Fraud typologies, payment-risk signals, and control considerations for financial operations.",
   },
   {
-    category: "Property",
-    title: "Property-risk briefing preview",
-    summary:
-      "Shows a planned format for title, ownership, and payment-risk review after authoritative records are verified.",
+    icon: Building2,
+    title: "Property risk",
+    body: "Occupancy, asset-protection, and location-based risk factors for property portfolios.",
+  },
+];
+
+const briefingValidation = [
+  {
+    label: "Source",
+    body: "Each briefing records where the information came from so it can be traced and reviewed.",
+  },
+  {
+    label: "Timestamp",
+    body: "Briefings carry the time the source material was published or last reviewed.",
+  },
+  {
+    label: "Confidence",
+    body: "Assessments state how strongly the available evidence supports the conclusion.",
+  },
+  {
+    label: "Affected product",
+    body: "Briefings identify the service or product affected, or state that none has been identified.",
   },
 ];
 
@@ -294,8 +310,7 @@ export default function HomePage() {
             <h2 className="mb-4 text-4xl font-black text-white">Built to fail closed</h2>
             <p className="mx-auto max-w-3xl text-lg leading-relaxed text-slate-400">
               Features that depend on unverified storage, providers, staffing, or external
-              integrations remain restricted instead of pretending to be operational. For
-              example, identity-document upload is disabled until private storage and malware
+              integrations remain restricted instead of pretending to be operational. In particular, identity-document upload is disabled until private storage and malware
               scanning are verified end to end.
             </p>
           </div>
@@ -323,38 +338,49 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="container mx-auto max-w-7xl px-6 py-24">
+      <section id="intelligence" className="container mx-auto max-w-7xl px-6 py-24">
         <div className="grid items-center gap-16 lg:grid-cols-2">
-          <div className="relative h-[380px] overflow-hidden rounded-2xl">
-            <Image
-              src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/fe8b6bcec_generated_image.png"
-              alt="Illustrative intelligence-reporting interface"
-              fill
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
-            <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-xs text-white/70">
-              Demonstration image
-            </span>
-          </div>
           <div>
             <Badge className="mb-4 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-xs uppercase tracking-widest text-amber-200">
-              Intelligence preview
+              Intelligence
             </Badge>
-            <h2 className="mb-6 text-4xl font-black text-white">Example reporting—not a live feed</h2>
+            <h2 className="mb-4 text-4xl font-black text-white">Briefings grounded in traceable evidence</h2>
+            <p className="mb-8 leading-relaxed text-slate-400">
+              GEM Enterprise intelligence work focuses on three areas. Each briefing is prepared so that its basis, timing, and relevance can be reviewed before it informs a decision.
+            </p>
             <div className="space-y-4">
-              {previewItems.map((item) => (
-                <article key={item.title} className="rounded-xl border border-white/10 bg-background/60 p-5">
-                  <Badge className="mb-2 rounded-full border border-cyan-500/20 bg-cyan-500/10 text-xs text-cyan-400">
-                    {item.category}
-                  </Badge>
-                  <h3 className="mb-1 font-semibold text-white">{item.title}</h3>
-                  <p className="text-sm leading-relaxed text-slate-400">{item.summary}</p>
+              {intelligenceFocus.map((item) => (
+                <article key={item.title} className="flex gap-4 rounded-xl border border-white/10 bg-background/60 p-5">
+                  <item.icon className="mt-1 h-6 w-6 shrink-0 text-amber-300" />
+                  <div>
+                    <h3 className="mb-1 font-semibold text-white">{item.title}</h3>
+                    <p className="text-sm leading-relaxed text-slate-400">{item.body}</p>
+                  </div>
                 </article>
               ))}
             </div>
-            <Link href="/intel" className="mt-6 inline-flex items-center gap-2 font-semibold text-cyan-400 transition-all hover:gap-3">
-              Review intelligence disclosure <ArrowRight className="h-4 w-4" />
+          </div>
+          <div>
+            <AutoplayVideo
+              src="/images/platform/cyber-services.mp4"
+              poster="/images/platform/cyber-services.jpg"
+              label="Cyber services"
+              className="aspect-video w-full rounded-2xl object-cover"
+            />
+            <h3 className="mb-4 mt-8 text-lg font-semibold text-white">How briefings are validated</h3>
+            <dl className="grid gap-4 sm:grid-cols-2">
+              {briefingValidation.map((item) => (
+                <div key={item.label} className="rounded-xl border border-white/10 bg-background/60 p-4">
+                  <dt className="flex items-center gap-2 font-semibold text-white">
+                    <ShieldCheck className="h-4 w-4 text-amber-300" />
+                    {item.label}
+                  </dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-slate-400">{item.body}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link href="/intel" className="mt-6 inline-flex items-center gap-2 font-semibold text-cyan-400 transition-all hover:gap-3 hover:text-cyan-300">
+              Visit the intelligence hub <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>

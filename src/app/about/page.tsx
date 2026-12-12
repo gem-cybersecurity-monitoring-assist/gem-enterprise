@@ -7,25 +7,23 @@ import { Button } from "@/components/ui/button";
 
 export const metadata = {
   title: "About GEM Enterprise | Defend. Protect. Prevail.",
-  description: "GEM Enterprise is an institutional cybersecurity, financial security, and real estate protection firm serving qualified clients globally.",
+  description: "GEM Enterprise is an institutional cybersecurity, financial security, and real estate protection firm serving qualified clients subject to qualification and agreed scope.",
 };
 
 const values = [
   { title: "Institutional Integrity", desc: "Every client relationship is governed by strict access controls, compliance review, and documented entitlement — no exceptions." },
-  { title: "Operational Excellence", desc: "We hold ourselves to the same standards we enforce for our clients. Sub-6-minute MTTA, 4-hour IR SLA, zero-surprise operations." },
-  { title: "Proactive Intelligence", desc: "We hunt threats, monitor dark web exposure, and generate actionable intelligence before incidents occur — not after." },
+  { title: "Operational Excellence", desc: "Capabilities, coverage, and response arrangements are confirmed during qualification and recorded in the agreed scope before activation." },
+  { title: "Proactive Intelligence", desc: "Intelligence work is presented with its source, timestamp, confidence, and affected product so clients can review the basis for each briefing." },
   { title: "Client Confidentiality", desc: "All engagements operate under NDA, strict data compartmentalization, and role-based access. Client information is never shared." },
 ];
 
 const credentials = [
-  "SOC 2 Type II compliant operations",
-  "ISO 27001 certified analysts",
-  "NIST CSF framework alignment",
-  "CMMC 2.0 Level 2 advisory capability",
+  "Capabilities confirmed during qualification",
+  "Scope, coverage, and response arrangements documented in engagement terms",
+  "No certification claimed without supporting evidence",
+  "Framework references discussed and evidenced during qualification",
   "US-registered entity (EIN: 39-3307036)",
   "UK Companies House registered (SC001731)",
-  "24/7 follow-the-sun SOC coverage",
-  "4-hour incident response SLA",
 ];
 
 export default function AboutPage() {
@@ -35,7 +33,7 @@ export default function AboutPage() {
       {/* HERO */}
       <section className="relative pt-32 pb-0 overflow-hidden">
         <div className="relative h-[500px] w-full">
-          <Image src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/1756905aa_generated_image.png" alt="GEM Enterprise leadership team — four senior cybersecurity and financial security professionals gathered around a large interactive screen in a modern glass-walled conference room reviewing a live threat intelligence briefing. The team represents decades of experience across enterprise security, regulatory compliance, and high-value asset protection." fill className="object-cover object-top" priority />
+          <Image src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/1756905aa_generated_image.png" alt="GEM Enterprise team" fill className="object-cover object-top" priority />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-background/20" />
           <div className="absolute inset-0 flex items-end pb-16">
             <div className="container mx-auto px-6 max-w-7xl">
@@ -56,15 +54,15 @@ export default function AboutPage() {
             <p className="text-slate-400 leading-relaxed">Every GEM engagement is invitation and application-based. Access is gated by KYC verification, entity review, and entitlement approval — because the quality of our work depends on the quality of our client relationships.</p>
           </div>
           <div className="relative rounded-2xl overflow-hidden h-[380px]">
-            <Image src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/5c6e6baaf_generated_image.png" alt="GEM Enterprise Security Operations Center showing real-time threat monitoring infrastructure — the operational backbone of GEM's 24/7 security intelligence platform" fill className="object-cover" />
+            <Image src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/5c6e6baaf_generated_image.png" alt="GEM Enterprise security operations" fill className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
             <div className="absolute bottom-6 left-6 right-6">
               <div className="bg-background/80 backdrop-blur-sm border border-white/10 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                  <span className="text-xs text-green-400 font-semibold uppercase tracking-wider">Live Operations</span>
+                  <span className="text-xs text-green-400 font-semibold uppercase tracking-wider">Security operations</span>
                 </div>
-                <p className="text-white text-sm font-semibold">SOC Monitoring Active — All Systems Nominal</p>
+                <p className="text-white text-sm font-semibold">Monitoring arrangements confirmed during qualification</p>
               </div>
             </div>
           </div>
@@ -90,12 +88,12 @@ export default function AboutPage() {
       {/* COMPLIANCE IMAGE SECTION */}
       <section className="relative overflow-hidden">
         <div className="relative h-[400px]">
-          <Image src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/2e5c40e81_generated_image.png" alt="GEM Enterprise compliance operations — a senior compliance officer reviews a multi-monitor SOC 2, ISO 27001, NIST CSF, and HIPAA compliance dashboard with green and amber indicators. Framed compliance certificates visible on the office wall behind them." fill className="object-cover" />
+          <Image src="https://media.base44.com/images/public/69d42975b7b1794c3dc01661/2e5c40e81_generated_image.png" alt="GEM Enterprise compliance operations" fill className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/60 to-background/10" />
           <div className="absolute inset-0 flex items-center">
             <div className="container mx-auto px-6 max-w-7xl">
               <div className="max-w-xl">
-                <h2 className="text-4xl font-black text-white mb-6">Credentials & Compliance</h2>
+                <h2 className="text-4xl font-black text-white mb-6">Evidence and registration</h2>
                 <div className="grid grid-cols-1 gap-3">
                   {credentials.slice(0,6).map((c, i) => (
                     <div key={i} className="flex items-center gap-3">
