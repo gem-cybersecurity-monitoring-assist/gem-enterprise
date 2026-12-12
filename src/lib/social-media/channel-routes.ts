@@ -6,8 +6,9 @@ export const socialChannels = [
   { id: "FACEBOOK_PAGE", label: "Facebook" },
   { id: "X", label: "X (Twitter)" },
   { id: "INSTAGRAM_PROFESSIONAL", label: "Instagram" },
-  { id: "YOUTUBE", label: "YouTube" },
 ] as const satisfies readonly { id: SocialMediaProviderId; label: string }[];
+
+export const alignableDestination = { label: "Alignable", href: "https://www.alignable.com" } as const;
 
 export const oauthByDestination: Partial<Record<SocialMediaProviderId, SocialOAuthProvider>> = {
   TIKTOK: "TIKTOK",
