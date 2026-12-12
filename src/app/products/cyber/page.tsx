@@ -100,10 +100,10 @@ export default function GEMCyberFundPage() {
           <div className="bg-white/[0.02] border-l border-white/10 p-12 lg:p-16 flex flex-col justify-center">
             <Badge className="mb-4 self-start rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-400 text-xs tracking-widest uppercase px-4 py-1.5">Dark Web Intelligence</Badge>
             <h2 className="text-4xl font-black text-white mb-6">Your Exposure Found Before Attackers Act</h2>
-            <p className="text-slate-400 leading-relaxed mb-5">GEM continuously monitors dark web forums, paste sites, credential markets, and breach databases — scanning specifically for your organization&apos;s domain, email patterns, credential pairs, and sensitive data signatures.</p>
+            <p className="text-slate-400 leading-relaxed mb-5">Monitoring sources and reporting arrangements are agreed during qualification. Findings are presented with source, timestamp, confidence, and affected product.</p>
             <p className="text-slate-400 leading-relaxed mb-6">When a match is found, you receive an immediate alert with context: what was exposed, where it appeared, and what action to take — before attackers can weaponize it.</p>
             <div className="grid grid-cols-2 gap-4">
-              {["24/7 Forum Scanning","Credential Market Watch","Breach DB Correlation","Instant Alert Delivery"].map(item => (
+              {["Forum monitoring","Credential Market Watch","Breach DB Correlation","Instant Alert Delivery"].map(item => (
                 <div key={item} className="flex items-center gap-2 text-slate-300 text-sm">
                   <div className="w-1.5 h-1.5 rounded-full bg-purple-400" />{item}
                 </div>
@@ -118,7 +118,7 @@ export default function GEMCyberFundPage() {
         <div className="grid lg:grid-cols-2">
           <div className="bg-white/[0.02] p-12 lg:p-16 flex flex-col justify-center">
             <Badge className="mb-4 self-start rounded-full border border-red-500/30 bg-red-500/10 text-red-400 text-xs tracking-widest uppercase px-4 py-1.5">Incident Response</Badge>
-            <h2 className="text-4xl font-black text-white mb-6">4-Hour Activation. Immediate Containment.</h2>
+            <h2 className="text-4xl font-black text-white mb-6">Documented activation. Containment planning.</h2>
             <p className="text-slate-400 leading-relaxed mb-5">When an incident occurs, minutes matter. GEM&apos;s incident response team activates within 4 hours of notification — deploying trained responders with full forensic capabilities to your environment.</p>
             <p className="text-slate-400 leading-relaxed mb-6">Every response follows a documented kill-chain containment methodology — isolating threats, preserving evidence for legal proceedings, and restoring operations with minimal downtime.</p>
             <Link href="/request-access" className="self-start inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white font-semibold px-6 py-3 rounded-full transition-all text-sm">
