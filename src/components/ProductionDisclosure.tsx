@@ -13,8 +13,7 @@ export function ProductionDisclosure() {
           <strong className="text-cyan-100">Controlled production launch:</strong>{" "}
           public capability descriptions are informational. Availability, staffing,
           coverage, response targets, providers, and regulated or sensitive workflows
-          require verification and a signed scope. Sample data and illustrative images do
-          not represent live operations.{" "}
+          require verification and a signed scope.{" "}
           <Link href="/trust-center" className="font-semibold text-cyan-300 underline underline-offset-2 hover:text-cyan-200">
             Trust Center
           </Link>
