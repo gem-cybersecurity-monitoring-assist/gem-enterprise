@@ -19,6 +19,7 @@ import {
   type TikTokPublishStatus,
   type TikTokVideoSource,
 } from "@/lib/tokmetric/publishing/types";
+import { isVerifiedManagedVideoUrl, preferredApprovedVideoSource } from "@/lib/tokmetric/publishing/managed-video-source";
 import { GemVideoPlayer } from "@/components/video/GemVideoPlayer";
 import { explainTokMetricPublishingContextError } from "@/lib/tokmetric/publishing/readiness";
 
@@ -96,23 +97,6 @@ function approvedCaption(content: WorkspaceContext["contents"][number] | undefin
     .filter(Boolean)
     .join("\n\n")
     .slice(0, 2200);
-}
-
-function isManagedAssetOnVerifiedHost(
-  asset: TikTokApprovedVideoAsset | null,
-  verifiedHosts: string[],
-) {
-  if (!asset) return false;
-  try {
-    const hostname = new URL(asset.storageRef).hostname.toLowerCase();
-    return verifiedHosts.some((entry) => {
-      const approved = entry.trim().toLowerCase();
-      return Boolean(approved) &&
-        (hostname === approved || hostname.endsWith(`.${approved}`));
-    });
-  } catch {
-    return false;
-  }
 }
 
 async function sha256File(file: File) {
@@ -262,6 +246,7 @@ export function TokMetricVideoPublisherV3() {
       const data = await api<PublishingContext>("/api/tokmetric/publishing/context");
       setContext(data);
       const initial = data.workspaces[0];
+      setSource(preferredApprovedVideoSource(initial?.contents[0]?.mediaAssets[0], data.verifiedMediaHosts));
       if (initial) {
         setWorkspaceId(initial.id);
         setConnectorId(initial.connectors[0]?.id ?? "");
@@ -316,8 +301,8 @@ export function TokMetricVideoPublisherV3() {
     videoWidth && videoHeight &&
     (videoWidth < 360 || videoHeight < 360 || videoWidth > 4096 || videoHeight > 4096),
   );
-  const managedUrlEligible = isManagedAssetOnVerifiedHost(
-    mediaAsset,
+  const managedUrlEligible = isVerifiedManagedVideoUrl(
+    mediaAsset?.storageRef ?? "",
     context?.verifiedMediaHosts ?? [],
   );
   const sourceReady = source === "FILE_UPLOAD"
@@ -381,6 +366,7 @@ export function TokMetricVideoPublisherV3() {
     const nextContent = next?.contents[0];
     setContentId(nextContent?.id ?? "");
     setMediaAssetId(nextContent?.mediaAssets[0]?.id ?? "");
+    setSource(preferredApprovedVideoSource(nextContent?.mediaAssets[0], context?.verifiedMediaHosts ?? []));
     setTitle(approvedCaption(nextContent));
     resetSelectedFile();
     setCreator(null);
@@ -391,6 +377,7 @@ export function TokMetricVideoPublisherV3() {
     const nextContent = workspace?.contents.find((item) => item.id === nextContentId);
     setContentId(nextContentId);
     setMediaAssetId(nextContent?.mediaAssets[0]?.id ?? "");
+    setSource(preferredApprovedVideoSource(nextContent?.mediaAssets[0], context?.verifiedMediaHosts ?? []));
     setTitle(approvedCaption(nextContent));
     resetSelectedFile();
     resetPostControls();
@@ -398,6 +385,7 @@ export function TokMetricVideoPublisherV3() {
 
   function changeMediaAsset(nextMediaAssetId: string) {
     setMediaAssetId(nextMediaAssetId);
+    setSource(preferredApprovedVideoSource(content?.mediaAssets.find((item) => item.id === nextMediaAssetId), context?.verifiedMediaHosts ?? []));
     resetSelectedFile();
     resetPostControls();
   }
@@ -716,9 +704,9 @@ export function TokMetricVideoPublisherV3() {
             </label>
           ) : (
             <div className="rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-white/65">
-              <p className="font-medium text-white">Managed exact-version video</p>
+              <p className="font-medium text-white">Use the approved video from GEM</p>
               <p className="mt-2 break-all text-xs leading-5 text-white/45">{mediaAsset?.storageRef ?? "Select an approved video asset."}</p>
-              <p className="mt-2 text-xs text-white/45">TikTok-verified properties: {context.verifiedMediaHosts.join(", ") || "not configured"}</p>
+              <p className="mt-2 text-xs text-white/45">TikTok-verified media hosts: {context.verifiedMediaHosts.join(", ") || "not configured"}</p>
               {!managedUrlEligible ? <p className="mt-2 text-xs text-amber-200">Managed URL publishing remains blocked until this exact asset host is configured and verified with TikTok.</p> : null}
             </div>
           )}
