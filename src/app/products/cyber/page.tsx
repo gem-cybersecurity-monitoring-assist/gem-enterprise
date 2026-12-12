@@ -120,7 +120,7 @@ export default function GEMCyberFundPage() {
             <Badge className="mb-4 self-start rounded-full border border-red-500/30 bg-red-500/10 text-red-400 text-xs tracking-widest uppercase px-4 py-1.5">Incident Response</Badge>
             <h2 className="text-4xl font-black text-white mb-6">Documented activation. Containment planning.</h2>
             <p className="text-slate-400 leading-relaxed mb-5">Incident-response responsibilities, activation arrangements, and reporting lines are documented in engagement terms before an incident occurs.</p>
-            <p className="text-slate-400 leading-relaxed mb-6">Every response follows a documented kill-chain containment methodology — isolating threats, preserving evidence for legal proceedings, and restoring operations with minimal downtime.</p>
+            <p className="text-slate-400 leading-relaxed mb-6">Every response follows a documented kill-chain containment methodology — isolating threats, preserving evidence for legal proceedings, and restoring operations against documented recovery objectives.</p>
             <Link href="/request-access" className="self-start inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white font-semibold px-6 py-3 rounded-full transition-all text-sm">
               Activate IR Coverage
             </Link>
@@ -142,7 +142,7 @@ export default function GEMCyberFundPage() {
           <div className="bg-white/[0.02] border-l border-white/10 p-12 lg:p-16 flex flex-col justify-center">
             <Badge className="mb-4 self-start rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-400 text-xs tracking-widest uppercase px-4 py-1.5">Red Team Operations</Badge>
             <h2 className="text-4xl font-black text-white mb-6">Think Like Your Adversary</h2>
-            <p className="text-slate-400 leading-relaxed mb-5">GEM&apos;s red team conducts full-scope adversarial simulations using the same tools, techniques, and procedures used by nation-state actors and advanced criminal organizations.</p>
+            <p className="text-slate-400 leading-relaxed mb-5">Adversarial testing is undertaken only under written authorization, with scope, rules of engagement, and reporting agreed in advance.</p>
             <p className="text-slate-400 leading-relaxed mb-5">Every engagement delivers a board-level executive brief, a technical remediation roadmap, and validated re-test credits to confirm that identified vulnerabilities have been resolved.</p>
             <Link href="/request-access" className="self-start inline-flex items-center gap-2 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 border border-orange-500/30 font-semibold px-6 py-3 rounded-full transition-all text-sm">
               Request Red Team Engagement
