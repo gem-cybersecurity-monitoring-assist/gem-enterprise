@@ -43,8 +43,8 @@ export default function BitcoinReboundBrief() {
   return (
     <div className="bg-[#020817] text-slate-100">
       <article className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
-        <Link href="/intel/news" className="inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-cyan-200 underline decoration-cyan-300/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-200">
-          <span aria-hidden="true">←</span> GEM News
+        <Link href="/intel/news/navigator" className="inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-cyan-200 underline decoration-cyan-300/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-200">
+          <span aria-hidden="true">←</span> GEM Navigator
         </Link>
         <header className="relative mt-3 overflow-hidden rounded-3xl border border-cyan-100/20 bg-[#0a192a] px-5 py-7 sm:px-10 sm:py-11 lg:px-12">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,#1b5360,transparent_62%)] opacity-60" />

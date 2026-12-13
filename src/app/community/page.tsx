@@ -637,14 +637,14 @@ export default function CommunityPage() {
                 </p>
               </div>
             </div>
-            <Button
-              className="bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan font-semibold gap-2 shrink-0"
-              asChild
-            >
-              <Link href="/intel/news">
-                Open Live Feed <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan font-semibold gap-2" asChild>
+                <Link href="/intel/news/navigator">
+                  Follow GEM Navigator <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button variant="outline" asChild><Link href="/intel/news">All GEM News</Link></Button>
+            </div>
           </CardContent>
         </Card>
 
