@@ -89,6 +89,15 @@ export default function CommunityHubPage() {
       </section>
 
       <section className="container mx-auto max-w-7xl px-6 py-24">
+        <aside aria-label="GEM Navigator" className="mb-8 flex flex-col gap-4 rounded-2xl border border-cyan-300/25 bg-cyan-300/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-foreground">GEM Navigator</h2>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">Follow public updates on digital assets, markets and cybersecurity. No membership required.</p>
+          </div>
+          <Link href="/intel/news/navigator" className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg bg-cyan-200 px-4 py-2 text-sm font-bold text-[#071324] hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200 sm:self-auto">
+            Open the daily tracker <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        </aside>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {sections.map((section) => {
             const Icon = section.icon;
