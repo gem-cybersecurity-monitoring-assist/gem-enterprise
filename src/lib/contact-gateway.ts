@@ -73,7 +73,14 @@ export async function submitContactGateway(
       );
     }
 
-    if (!body || !("ok" in body) || body.ok !== true) {
+    // An HTTP success is not evidence that a genuine enquiry was stored.
+    // The route already handles honeypots without invoking the gateway.
+    if (
+      !body || typeof body !== "object" || !("ok" in body) ||
+      body.ok !== true || body.accepted !== true || body.suppressed === true ||
+      typeof body.submissionId !== "string" || !body.submissionId.trim() ||
+      body.persistence !== "supabase_gateway"
+    ) {
       throw new GatewayRequestError(
         503,
         "CONTACT_GATEWAY_INVALID_RESPONSE",
