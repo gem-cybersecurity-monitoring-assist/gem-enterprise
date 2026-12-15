@@ -154,6 +154,9 @@ export function SocialMediaSuiteNav() {
             {label}
           </Link>
         ))}
+        <Link href={`${socialAccountsHref(undefined, workspaceId)}#alignable`} className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm text-cyan-200 hover:bg-white/10">
+          Alignable
+        </Link>
       </div>
     </nav>
   );
