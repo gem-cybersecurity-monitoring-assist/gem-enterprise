@@ -133,7 +133,10 @@ async function gatewayRequest(
 export async function createIntakeSubmissionViaGateway(
   input: CreateIntakeSubmissionInput,
 ): Promise<IntakeSubmissionRecord> {
-  const body = await gatewayRequest({ action: "create", input });
+  const body = await gatewayRequest(
+    { action: "create", input },
+    { action: "create", actorId: input.userId ?? null },
+  );
   if (!body.submission) {
     throw new IntakeGatewayRequestError(
       502,

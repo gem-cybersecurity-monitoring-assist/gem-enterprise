@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 
-export const intakeGatewayActions = ["list", "get", "update", "convert"] as const;
+export const intakeGatewayActions = ["create", "list", "get", "update", "convert"] as const;
 export type IntakeGatewayAction = (typeof intakeGatewayActions)[number];
 
 const ISSUER = "gem-enterprise";
