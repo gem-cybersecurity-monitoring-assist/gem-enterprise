@@ -1,0 +1,12 @@
+{
+  "workspace": "gem",
+  "series": "the-spare-key",
+  "episode": 1,
+  "premise": "Mira inherits a closed hotel; a visitor arrives with a key identical to hers.",
+  "continuity": "",
+  "shots": 6,
+  "cast": [
+    {"id":"Mira","description":"Fictional adult woman, short dark hair, olive jacket, silver ring.","voice":"Low, measured, warm voice","reference":"mira.png"},
+    {"id":"Eli","description":"Fictional adult man, curly brown hair, charcoal coat, red scarf.","voice":"Soft tenor, restrained delivery","reference":"eli.png"}
+  ]
+}
