@@ -105,3 +105,40 @@ References:
 - https://apps.apple.com/us/app/yomo-docker-portainer/id6479982236
 - https://apps.apple.com/ca/app/pling-ssh-client-sftp/id6761271025
 - https://tailscale.com/docs/features/tailscale-ssh
+
+## Local editing and assembly pilot (no GPU required)
+
+After an authorized render process has supplied two to twelve **actual** five-second
+portrait MP4 shots, place them in a private directory. Audio is required on each
+shot (silence is acceptable); unverified media is not a trusted worker receipt.
+Create a render manifest in the same directory:
+
+```json
+{"schemaVersion":1,"preparedSha256":"<sha256 of the exact prepared shots.json bytes>","shots":[
+  {"number":1,"idempotencyKey":"<shot 1 key from prepared shots.json>","file":"shot-1.mp4","sha256":"<sha256 of this rendered file>"},
+  {"number":2,"idempotencyKey":"<shot 2 key from prepared shots.json>","file":"shot-2.mp4","sha256":"<sha256 of this rendered file>"}
+]}
+```
+
+List every shot exactly once, in plan order. Run only on an approved machine with
+FFmpeg and FFprobe (Node 24, no paid API calls):
+
+```bash
+GEM_STUDIO_PREP_ENABLED=true node ops/video-render-worker/studio/assemble.mjs shots.json render-manifest.json episode.mp4
+```
+
+The assembler checks the exact prepared document checksum, shot keys, shot file
+hashes, size bounds, portrait dimensions and both audio/video track durations.
+It re-encodes to portrait 720x1280 H.264/AAC at 30 fps and writes a private MP4 plus
+an exact-hash JSON receipt, without overwriting an existing output. If a crash
+leaves an MP4 without a receipt, treat it as incomplete and use a new private
+destination. The manifest is operator-supplied, not signed renderer evidence;
+the receipt does not authorize publication or bypass the canonical worker.
+These files are local and must not be committed or uploaded. Production ingest,
+caption timing, film quality, persistent orchestration and TokMetric delivery
+still require their own verified integration.
+
+Run `node --test ops/video-render-worker/studio/studio.test.mjs ops/video-render-worker/studio/assemble.test.mjs`.
+The real encoding test uses synthetic colors and sine tones, not actor/model
+outputs. The test is skipped if FFmpeg/FFprobe are unavailable; a skip is not a
+media pass. This is a technical assembly proof only.
