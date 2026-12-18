@@ -142,3 +142,80 @@ Run `node --test ops/video-render-worker/studio/studio.test.mjs ops/video-render
 The real encoding test uses synthetic colors and sine tones, not actor/model
 outputs. The test is skipped if FFmpeg/FFprobe are unavailable; a skip is not a
 media pass. This is a technical assembly proof only.
+
+## Headless Linux engine — desktop not required
+
+This is an additive Docker Engine + Compose v2 deployment profile for an
+**existing approved Linux machine**, not a new cloud subscription. Docker
+Desktop, remote desktop, and Codespaces are not needed. An authorized host must
+remain powered on with adequate storage/RAM; GPU/model inference still needs
+hardware verified for the actual model. A short CI run is not a permanent host.
+
+From the repository root, on that host (Compose v2.24+):
+
+```bash
+docker compose -f ops/video-render-worker/studio/compose.yaml config --quiet
+docker compose -f ops/video-render-worker/studio/compose.yaml up -d --build monitor
+docker compose -f ops/video-render-worker/studio/compose.yaml exec monitor node monitor.mjs status
+```
+
+The default service runs only local read-only readiness probes every 60 seconds.
+It uses a persistent heartbeat volume and restarts with the Docker daemon unless
+manually stopped. A healthy heartbeat means the monitor is active, not that AI
+inference, tenant isolation, production approval or publishing is ready. Yomo
+and Pling/ShellFish can inspect container status over existing authorized host
+access; no public service ports or Docker socket are exposed. Host networking
+is deliberate on Linux so numeric loopback endpoints reach locally hosted
+Ollama/ComfyUI. Bind those services to loopback and disable Ollama cloud mode;
+don't expose them over the public network. Do not use the Linux host-network
+assumptions on native macOS; a Linux VM or remote Linux host is required here.
+
+### Private studio commands
+
+Create a private directory **outside** the Git checkout with owner-only
+permissions and an absolute path. Set GEM_STUDIO_PRIVATE_DIR to that path and
+GEM_STUDIO_UID/GID to the directory owner's numeric IDs. Use the existing
+`cli` profile for check, plan, prepare and assemble. For example:
+
+```bash
+docker compose -f ops/video-render-worker/studio/compose.yaml run --rm cli node studio.mjs check
+```
+
+All generation commands still require GEM_STUDIO_PREP_ENABLED=true.
+No models are downloaded or installed automatically. Add separately verified
+Ollama/ComfyUI with matching graph and original assets before inference.
+Containers don't create compute capacity.
+
+### Existing trusted worker as an optional service
+
+The `trusted-worker` profile builds the canonical worker source and pinned
+repository dependency lock. It does not add a new queue, storage authority or
+publisher. It defaults off. Never operate both the existing systemd worker and
+this container against the same journal/worker identity concurrently; migrate
+a verified journal deliberately or retain the existing service. Before
+activation, point GEM_STUDIO_WORKER_ENV_FILE to the existing owner-managed
+private configuration **outside the repo**, with mode 0600. Never copy keys
+into Compose, the Docker build context or Git. The build context has a strict
+allowlist and runtime is unprivileged.
+
+On an approved host, after confirming that the local engine, callback/storage
+credentials and private bucket are authorized, run the canonical readiness check
+only (no queue processing):
+```bash
+docker compose -f ops/video-render-worker/studio/compose.yaml run --rm --build trusted-worker --check
+```
+Starting the continuous worker requires explicit owner activation, setting
+GEM_STUDIO_TRUSTED_WORKER_ENABLED=true and GEM_STUDIO_WORKER_RESTART_POLICY=unless-stopped,
+and running the trusted-worker profile. Until then, leave it off. It uses an
+independent persistent journal volume; do not delete that volume to reset failed
+jobs. Container images need pinned, reviewed base image digests before production.
+
+### Verification boundary
+
+Local focused tests cover the monitor lifecycle, privacy, exact hash validation
+and real FFmpeg synthetic assembly. Compose YAML policy and disabled entrypoint
+were checked locally; this development sandbox has no Docker daemon. The separate
+bounded GitHub-hosted Container Check workflow uses standard runners, no secrets,
+no live provider credentials, no persistent runner and no real customer material.
+Image build and container runtime verification are only established after their
+exact-head workflow succeeds. No paid resources or live publication are activated.

@@ -1,0 +1,92 @@
+# Linux Docker Engine + Compose v2. Host networking is intentional: existing
+# Ollama/ComfyUI must be explicitly bound to numeric loopback on that host.
+# No socket, GPU devices, host credentials, public ports, or paid API services
+# are mounted or provisioned by default.
+name: gem-studio
+x-editor: &editor
+  image: gem-studio-editor:local
+  build:
+    context: ../../..
+    dockerfile: ops/video-render-worker/studio/Dockerfile
+    target: editor
+  network_mode: host
+  read_only: true
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp:rw,nosuid,nodev,size=128m]
+  logging:
+    driver: json-file
+    options: {max-size: 5m, max-file: '2'}
+  environment:
+    GEM_STUDIO_OLLAMA_URL: http://127.0.0.1:11434
+    GEM_STUDIO_COMFY_URL: http://127.0.0.1:8188
+    GEM_STUDIO_QWEN_MODEL: "${GEM_STUDIO_QWEN_MODEL:-qwen3:8b}"
+services:
+  monitor:
+    <<: *editor
+    restart: unless-stopped
+    command: [node, monitor.mjs, run]
+    mem_limit: 256m
+    cpus: '0.5'
+    stop_grace_period: 60s
+    environment:
+      GEM_STUDIO_OLLAMA_URL: http://127.0.0.1:11434
+      GEM_STUDIO_COMFY_URL: http://127.0.0.1:8188
+      GEM_STUDIO_QWEN_MODEL: "${GEM_STUDIO_QWEN_MODEL:-qwen3:8b}"
+      GEM_STUDIO_MONITOR_SECONDS: "${GEM_STUDIO_MONITOR_SECONDS:-60}"
+      GEM_STUDIO_HEARTBEAT_PATH: /state/heartbeat.json
+    volumes: [studio-heartbeat:/state]
+    healthcheck:
+      test: [CMD, node, monitor.mjs, health]
+      interval: 60s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+  cli:
+    <<: *editor
+    profiles: [tools]
+    command: [node, studio.mjs, check]
+    user: "${GEM_STUDIO_UID:-1000}:${GEM_STUDIO_GID:-1000}"
+    environment:
+      GEM_STUDIO_OLLAMA_URL: http://127.0.0.1:11434
+      GEM_STUDIO_COMFY_URL: http://127.0.0.1:8188
+      GEM_STUDIO_QWEN_MODEL: "${GEM_STUDIO_QWEN_MODEL:-qwen3:8b}"
+      GEM_STUDIO_PREP_ENABLED: "${GEM_STUDIO_PREP_ENABLED:-false}"
+    volumes:
+      - type: bind
+        source: "${GEM_STUDIO_PRIVATE_DIR:-./private}"
+        target: /private
+        bind:
+          create_host_path: false
+  trusted-worker:
+    profiles: [trusted-worker]
+    image: gem-studio-trusted-worker:local
+    build:
+      context: ../../..
+      dockerfile: ops/video-render-worker/studio/Dockerfile
+      target: trusted-worker
+    network_mode: host
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # Explicit owner activation only; default must never create a restart loop.
+    restart: "${GEM_STUDIO_WORKER_RESTART_POLICY:-no}"
+    stop_grace_period: 60s
+    tmpfs: [/tmp:rw,nosuid,nodev,size=1024m]
+    env_file:
+      - path: "${GEM_STUDIO_WORKER_ENV_FILE:-./worker.private.env}"
+        required: false
+    environment:
+      GEM_STUDIO_TRUSTED_WORKER_ENABLED: "${GEM_STUDIO_TRUSTED_WORKER_ENABLED:-false}"
+      COMFYUI_BASE_URL: http://127.0.0.1:8188
+      VIDEO_RENDER_WORKER_STATE_DIR: /var/lib/gem-video-render-worker
+      VIDEO_RENDER_DISPATCH_MODE: worker
+    volumes: [worker-journal:/var/lib/gem-video-render-worker]
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+volumes:
+  studio-heartbeat:
+  worker-journal:
