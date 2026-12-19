@@ -219,3 +219,60 @@ bounded GitHub-hosted Container Check workflow uses standard runners, no secrets
 no live provider credentials, no persistent runner and no real customer material.
 Image build and container runtime verification are only established after their
 exact-head workflow succeeds. No paid resources or live publication are activated.
+
+## Qualification of the defined GEM agent standard
+
+The private qualification runner connects the existing prepared shot graph to
+an **already installed, owner-approved, isolated** ComfyUI instance. It
+does not provision compute, install nodes, download models, use a hosted
+inference API, write to TokMetric, or bypass the canonical trusted worker.
+The prepared plan and all graph nodes, assets, model licenses, and installed
+custom node code must be reviewed before execution. Network isolation is
+an external host requirement: the attestation flag is not a firewall.
+Do not use this runner on an instance processing production or other tenants'
+jobs. Keep private plan and journal files outside the repository.
+
+On that qualified Linux host, with the existing CLI image rebuilt, invoke:
+
+```bash
+# Use the exact reviewed plan hash, not an automatically generated approval.
+docker compose -f ops/video-render-worker/studio/compose.yaml run --rm \
+  -e GEM_STUDIO_QUALIFICATION_ENABLED=true \
+  -e GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+  cli node qualify.mjs /private/prepared.json /private REVIEWED_SHA256
+```
+
+The same command resumes the same plan-specific journal. Each invocation
+submits at most one new prompt per shot (up to 12 overall); it stops with
+WAITING_FOR_LOCAL_RENDER when a render has no terminal result yet.
+Use a bounded owner-authorized polling interval on the host; nothing is
+scheduled automatically. Accepted prompt IDs survive process restart. A
+submission intent without an acceptance, or an incomplete assembly, stops
+for reconciliation instead of reposting blindly. Do not delete journal
+files or create replacement workspaces to clear an uncertain submission.
+Inspection of the local engine by client ID is required before a new pilot.
+Network responses are bounded and redirects refused; only one MP4 in the
+prompt's output history is accepted. Each clip is hash-bound, probed and
+decoded. The final 1080x1920 H.264/AAC sample is private; scaling lower
+resolution footage does not improve its native detail. A technical receipt
+is not a creative approval, a trusted-worker receipt, or publication proof.
+
+### Agent acceptance matrix — all rows required before production claims
+
+| Capability | Required evidence | Present boundary |
+| --- | --- | --- |
+| Story intelligence | Local Qwen3 creates a coherent 30–60 s episode, retains series canon, cast, previous episode and hook across at least three consecutive episodes | Structured planning implemented; live local inference not established |
+| Character design | Original, licensed, consistent FLUX/Qwen-Image character references; exact cast identity across scenes and episodes | Reference inputs supported; real reference generation and visual consistency not established |
+| Human acting | Kandinsky 6 Lite or approved equivalent runs an actual original dialogue graph with believable facial expressions, movement, coherent framing and lip sync; Wan action and later LTX variant tested independently | Graph qualification runner present; real actor model inference and quality unverified |
+| Voice and captions | Fixed Kokoro voice per character; accurate dialogue and Whisper word timestamps; understandable mix and readable timed captions | Real voice, transcription, dialogue alignment and subtitle integration remain required |
+| Final media | 6–12 planned five-second clips; genuine detail, 1080x1920 delivery, 30 fps, 30–60 s, H.264/AAC, complete decode and matching hashes | 1080p assembly, technical verification and synthetic tests only; no real episode or caption quality proof |
+| Autonomous recovery | Durable episode and shot state, detected failures, safe resumes, no duplicate jobs, controlled resource limits, repeated successful runs on approved host | Private shot checkpoints tested; production orchestration, host watchdog, and multi-episode endurance still need verification |
+| Multi-account operations | Account/tenant-isolated assets, identity, consent, schedules and credentials; canonical TokMetric approval, AI label, upload/receipt and duplicate protection for each authorized account | No production mutation or publication in this feature; verify with authorized test accounts |
+| Cost and independence | Actual installed local weights and verified throughput on approved existing hardware, no paid SaaS/API dependency or automatic spending; measured compute/storage usage | Local-only interface, no compute supplied by code; no guaranteed unlimited or zero-electricity operation |
+
+Do not mark a model, tool, or row as completed from documentation, a
+mock response, an upscale, a synthetic clip, a heartbeat or a merged PR.
+Private test evidence must distinguish model-rendered scenes from synthetic
+fixtures. Quality judging uses the actual episode with the owner-approved
+rubric, and production activation requires the existing trusted worker,
+account-specific permissions and explicit release gates.

@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certi
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /studio /state /private && chown node:node /studio /state /private
 WORKDIR /studio
-COPY --chown=node:node ops/video-render-worker/studio/studio.mjs ops/video-render-worker/studio/assemble.mjs ops/video-render-worker/studio/monitor.mjs ./
+COPY --chown=node:node ops/video-render-worker/studio/studio.mjs ops/video-render-worker/studio/assemble.mjs ops/video-render-worker/studio/monitor.mjs ops/video-render-worker/studio/qualify.mjs ./
 USER node
 CMD ["node","monitor.mjs","run"]
 
