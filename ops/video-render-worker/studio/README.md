@@ -1,0 +1,221 @@
+# GEM studio toolchain preparation (isolated, disabled by default)
+
+This extends the existing trusted video worker; it does not replace it, duplicate the
+database or add a publishing queue. It is local operator/agent tooling on Node 24.
+No server changes, model downloads, purchases, GPU allocations or uploads are
+triggered by this package. Keep it outside client-facing surfaces.
+
+## First operational stage
+
+- Run `node ops/video-render-worker/studio/studio.mjs check [profile.json]` on the
+  owner-approved studio host. This probes local Ollama model inventory,
+  ComfyUI system statistics and configured node/input bindings, Docker, NVIDIA,
+  FFmpeg and ffprobe. Available is **dependency signal**, never rendering success.
+- Use a locally hosted Ollama qwen3:8b model (no cloud routing; owner confirms
+  server configuration and GPU/host spending). Change GEM_STUDIO_QWEN_MODEL to a
+  supported locally installed Qwen3 tag if needed. Local model inventory must
+  include the tag, a digest, a positive size and no explicit remote marker.
+  The tool uses numeric loopback HTTP endpoints only and rejects redirects.
+  A loopback proxy could still forward elsewhere; configure Ollama to disable cloud.
+- Set GEM_STUDIO_PREP_ENABLED=true **only on the authorized host** to allow
+  planning and preparation. Copy brief.example.json outside the repo to a
+  private directory, replace the fictional cast descriptions and reference
+  filenames with original approved references, and retain the previous episode
+  carryOut in the next brief. Each brief specifies a tenant and series; this
+  utility is not an authentication or tenant-isolation boundary.
+- `node ops/video-render-worker/studio/studio.mjs plan brief.json draft.json`
+  calls Ollama using structured JSON output, validates the model response,
+  keeps every shot bounded to five seconds, requires two members of the fixed
+  cast, and returns a draft requiring review. It reuses a matching existing
+  output, never overwrites a different draft; run one planner per episode.
+- Install the official Kandinsky 6 ComfyUI extension and required weights on
+  the approved machine. Use the official image-to-video+audio template, select
+  Lite Distill instead of default Pro, set the beautifier off to preserve exact
+  dialogue, choose portrait dimensions and provide approved reference images
+  in ComfyUI's input directory. The complete workflow and checkpoint inventory
+  must be checked on real hardware before generation. Do not assume auto-download
+  selects Lite or that 16/24 GB guarantees speed or output quality.
+- Export a trusted API-format workflow. Wrap that JSON in a local profile:
+  engine="kandinsky6-lite", workflow=<exported graph>, video/audio/image/seed
+  each {nodeId:"<actual exported node id>",input:"<actual literal input name>"}.
+  No hardcoded or guessed workflow IDs are supplied. The profile binding checks
+  require the node class and input to be reported by ComfyUI /object_info.
+  Inspect each loader and verify exact checkpoint and reference files separately.
+- `node ops/video-render-worker/studio/studio.mjs prepare brief.json draft.json profile.json shots.json`
+  compiles deterministic per-shot private ComfyUI graphs with a cast reference,
+  fixed voice direction, original spoken-line markup, and stable seeds and
+  preparation keys. The original graph remains unchanged. Where the native
+  profile exposes text and seed fields, it also emits the existing worker
+  dispatchPayload shape. Otherwise it marks the binding incompatible and
+  emits no worker payload; extend the existing worker binding contract before
+  queueing. No prompt is submitted to ComfyUI; no database entries are written.
+
+Optional env names: GEM_STUDIO_OLLAMA_URL (default http://127.0.0.1:11434),
+GEM_STUDIO_COMFY_URL (default http://127.0.0.1:8188),
+GEM_STUDIO_QWEN_MODEL (default qwen3:8b), GEM_STUDIO_PREP_ENABLED (default off).
+
+## Owner's iPhone operations layer
+
+- Yomo: manage containers, compose stacks and logs through the existing
+  Docker/Portainer server. Use only the features included in the current plan.
+- Pling: SSH and SFTP for diagnostics and recovery, not the permanent scheduler.
+  Its screenshot and store listing show premium scheduling/agent functions;
+  do not activate Pro. The existing server-side worker remains the scheduler.
+- Tailscale: reconnect to the owner-approved studio host over a private network.
+  Confirm the account plan permits the intended usage and apply restrictive
+  access rules. Never expose Docker sockets, ComfyUI or Ollama publicly.
+  Use ordinary authenticated SSH through the tailnet; prefer least privilege.
+- Portainer Business: one optional view of the same Docker host; do not add
+  a separate host or duplicate Yomo just for monitoring. Docker Engine on
+  Linux is an alternative to Desktop for a dedicated host.
+
+## Integration boundary and next production verification
+
+The canonical trusted worker still owns durable leasing, journal recovery,
+private storage, checksum verification, content-version finalization and approval.
+No prepared shot may be published directly. A real integration must coordinate
+per-shot render records, assembly and exact-version approval with that authority,
+not create ungoverned social jobs. Existing Kokoro narration work PR #458 and
+Buffer posting work PR #527 are separate; preserve their file ownership.
+Use Qwen-Image for cast assets; Wan 2.2 for silent/product scenes; LTX-2.5 as a
+later hardware-verified option; Kokoro for reusable reference voices or narration,
+Whisper for caption timings, FFmpeg for final assembly. CapCut is optional
+manual finishing rather than mandatory. Realistic voice identity and lip-sync
+are not established by the textual voice direction in this pilot.
+
+Before accepting production, benchmark two real connected episodes on the
+authorized host with no unauthorized charges, validate identity/voice and
+audio, caption accuracy, orientation and MP4, verify restart/idempotency,
+observe actual GPU cost and confirm TikTok/TokMetric permitted delivery.
+No actual GPU, Docker, Ollama or ComfyUI was reachable from the development
+sandbox; FFmpeg and ffprobe were present. No actual inference was run.
+
+## Tests
+
+`node --test ops/video-render-worker/studio/studio.test.mjs` — 11 local
+Node tests passed (mock service responses); CLI check truthfully reported
+missing local engines; disabled-by-default CLI check also passed.
+Repository checkout was unavailable due to certificate failure, so full
+pnpm verification and exact-head CI are not claimed.
+
+References:
+- https://github.com/kandinskylab/kandinsky-6/tree/main/comfyui
+- https://docs.comfy.org/development/comfyui-server/comms_routes
+- https://ollama.com/blog/structured-outputs
+- https://apps.apple.com/us/app/yomo-docker-portainer/id6479982236
+- https://apps.apple.com/ca/app/pling-ssh-client-sftp/id6761271025
+- https://tailscale.com/docs/features/tailscale-ssh
+
+## Local editing and assembly pilot (no GPU required)
+
+After an authorized render process has supplied two to twelve **actual** five-second
+portrait MP4 shots, place them in a private directory. Audio is required on each
+shot (silence is acceptable); unverified media is not a trusted worker receipt.
+Create a render manifest in the same directory:
+
+```json
+{"schemaVersion":1,"preparedSha256":"<sha256 of the exact prepared shots.json bytes>","shots":[
+  {"number":1,"idempotencyKey":"<shot 1 key from prepared shots.json>","file":"shot-1.mp4","sha256":"<sha256 of this rendered file>"},
+  {"number":2,"idempotencyKey":"<shot 2 key from prepared shots.json>","file":"shot-2.mp4","sha256":"<sha256 of this rendered file>"}
+]}
+```
+
+List every shot exactly once, in plan order. Run only on an approved machine with
+FFmpeg and FFprobe (Node 24, no paid API calls):
+
+```bash
+GEM_STUDIO_PREP_ENABLED=true node ops/video-render-worker/studio/assemble.mjs shots.json render-manifest.json episode.mp4
+```
+
+The assembler checks the exact prepared document checksum, shot keys, shot file
+hashes, size bounds, portrait dimensions and both audio/video track durations.
+It re-encodes to portrait 720x1280 H.264/AAC at 30 fps and writes a private MP4 plus
+an exact-hash JSON receipt, without overwriting an existing output. If a crash
+leaves an MP4 without a receipt, treat it as incomplete and use a new private
+destination. The manifest is operator-supplied, not signed renderer evidence;
+the receipt does not authorize publication or bypass the canonical worker.
+These files are local and must not be committed or uploaded. Production ingest,
+caption timing, film quality, persistent orchestration and TokMetric delivery
+still require their own verified integration.
+
+Run `node --test ops/video-render-worker/studio/studio.test.mjs ops/video-render-worker/studio/assemble.test.mjs`.
+The real encoding test uses synthetic colors and sine tones, not actor/model
+outputs. The test is skipped if FFmpeg/FFprobe are unavailable; a skip is not a
+media pass. This is a technical assembly proof only.
+
+## Headless Linux engine — desktop not required
+
+This is an additive Docker Engine + Compose v2 deployment profile for an
+**existing approved Linux machine**, not a new cloud subscription. Docker
+Desktop, remote desktop, and Codespaces are not needed. An authorized host must
+remain powered on with adequate storage/RAM; GPU/model inference still needs
+hardware verified for the actual model. A short CI run is not a permanent host.
+
+From the repository root, on that host (Compose v2.24+):
+
+```bash
+docker compose -f ops/video-render-worker/studio/compose.yaml config --quiet
+docker compose -f ops/video-render-worker/studio/compose.yaml up -d --build monitor
+docker compose -f ops/video-render-worker/studio/compose.yaml exec monitor node monitor.mjs status
+```
+
+The default service runs only local read-only readiness probes every 60 seconds.
+It uses a persistent heartbeat volume and restarts with the Docker daemon unless
+manually stopped. A healthy heartbeat means the monitor is active, not that AI
+inference, tenant isolation, production approval or publishing is ready. Yomo
+and Pling/ShellFish can inspect container status over existing authorized host
+access; no public service ports or Docker socket are exposed. Host networking
+is deliberate on Linux so numeric loopback endpoints reach locally hosted
+Ollama/ComfyUI. Bind those services to loopback and disable Ollama cloud mode;
+don't expose them over the public network. Do not use the Linux host-network
+assumptions on native macOS; a Linux VM or remote Linux host is required here.
+
+### Private studio commands
+
+Create a private directory **outside** the Git checkout with owner-only
+permissions and an absolute path. Set GEM_STUDIO_PRIVATE_DIR to that path and
+GEM_STUDIO_UID/GID to the directory owner's numeric IDs. Use the existing
+`cli` profile for check, plan, prepare and assemble. For example:
+
+```bash
+docker compose -f ops/video-render-worker/studio/compose.yaml run --rm cli node studio.mjs check
+```
+
+All generation commands still require GEM_STUDIO_PREP_ENABLED=true.
+No models are downloaded or installed automatically. Add separately verified
+Ollama/ComfyUI with matching graph and original assets before inference.
+Containers don't create compute capacity.
+
+### Existing trusted worker as an optional service
+
+The `trusted-worker` profile builds the canonical worker source and pinned
+repository dependency lock. It does not add a new queue, storage authority or
+publisher. It defaults off. Never operate both the existing systemd worker and
+this container against the same journal/worker identity concurrently; migrate
+a verified journal deliberately or retain the existing service. Before
+activation, point GEM_STUDIO_WORKER_ENV_FILE to the existing owner-managed
+private configuration **outside the repo**, with mode 0600. Never copy keys
+into Compose, the Docker build context or Git. The build context has a strict
+allowlist and runtime is unprivileged.
+
+On an approved host, after confirming that the local engine, callback/storage
+credentials and private bucket are authorized, run the canonical readiness check
+only (no queue processing):
+```bash
+docker compose -f ops/video-render-worker/studio/compose.yaml run --rm --build trusted-worker --check
+```
+Starting the continuous worker requires explicit owner activation, setting
+GEM_STUDIO_TRUSTED_WORKER_ENABLED=true and GEM_STUDIO_WORKER_RESTART_POLICY=unless-stopped,
+and running the trusted-worker profile. Until then, leave it off. It uses an
+independent persistent journal volume; do not delete that volume to reset failed
+jobs. Container images need pinned, reviewed base image digests before production.
+
+### Verification boundary
+
+Local focused tests cover the monitor lifecycle, privacy, exact hash validation
+and real FFmpeg synthetic assembly. Compose YAML policy and disabled entrypoint
+were checked locally; this development sandbox has no Docker daemon. The separate
+bounded GitHub-hosted Container Check workflow uses standard runners, no secrets,
+no live provider credentials, no persistent runner and no real customer material.
+Image build and container runtime verification are only established after their
+exact-head workflow succeeds. No paid resources or live publication are activated.
