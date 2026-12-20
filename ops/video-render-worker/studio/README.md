@@ -263,8 +263,8 @@ is not a creative approval, a trusted-worker receipt, or publication proof.
 | --- | --- | --- |
 | Story intelligence | Local Qwen3 creates a coherent 30–60 s episode, retains series canon, cast, previous episode and hook across at least three consecutive episodes | Structured planning and durable three-episode draft continuity with fixture inference tested; live local inference not established |
 | Character design | Original, licensed, consistent FLUX/Qwen-Image character references; exact cast identity across scenes and episodes | Reference inputs supported; real reference generation and visual consistency not established |
-| Human acting | Kandinsky 6 Lite or approved equivalent runs an actual original dialogue graph with believable facial expressions, movement, coherent framing and lip sync; Wan action and later LTX variant tested independently | Graph qualification runner present; real actor model inference and quality unverified |
-| Voice and captions | Fixed Kokoro voice per character; accurate dialogue and Whisper word timestamps; understandable mix and readable timed captions | Private fixed-voice WAV preparation and word-timed caption/FFmpeg burn-in implemented; model calls tested with fixtures, real Kokoro/Whisper inference and dialogue-to-actor alignment still required |
+| Human acting | Kandinsky 6 Lite or approved equivalent runs an actual original dialogue graph with believable facial expressions, movement, coherent framing and lip sync; Wan action and later LTX variant tested independently | Graph qualification runner and private Wan/InfiniteTalk reference + audio conditioning path implemented; actual model inference, visual continuity, full license review and lip sync unverified |
+| Voice and captions | Fixed Kokoro voice per character; accurate dialogue and Whisper word timestamps; understandable mix and readable timed captions | Private fixed-voice WAV preparation and word-timed caption/FFmpeg burn-in implemented; model calls tested with fixtures; private acting input preparation binds the exact padded voice file to the actor graph; real Kokoro/Whisper inference and dialogue-to-actor alignment still required |
 | Final media | 6–12 planned five-second clips; genuine detail, 1080x1920 delivery, 30 fps, 30–60 s, H.264/AAC, complete decode and matching hashes | 1080p assembly and visible caption overlay with unchanged audio verified on synthetic media; no real episode or creative caption quality proof |
 | Autonomous recovery | Durable episode and shot state, detected failures, safe resumes, no duplicate jobs, controlled resource limits, repeated successful runs on approved host | Private shot checkpoints and series process-crash recovery tested; production orchestration, host watchdog, and real-render endurance still need verification |
 | Multi-account operations | Account/tenant-isolated assets, identity, consent, schedules and credentials; canonical TokMetric approval, AI label, upload/receipt and duplicate protection for each authorized account | No production mutation or publication in this feature; verify with authorized test accounts |
@@ -412,3 +412,103 @@ binding, asset tampering, conflict detection and exact replay. They are not
 evidence of real Kokoro speech or Whisper recognition quality. Voice and
 caption receipts are private technical evidence, not TokMetric approval or
 production publication authority.
+
+
+## Private reference-and-voice-conditioned acting qualification
+
+The existing Kandinsky profile remains available for private experiments.
+Do not assume the native Kandinsky 6 audio-to-video mode can simultaneously
+use a character reference image: the upstream generation-mode documentation
+explicitly excludes combining audio and image. Also review each component's
+license before monetizing output: the T8 Kandinsky wrapper notes a
+noncommercial license on one shared audio decoder. The MIT license on the
+DiT or code alone does not establish rights to a full commercial pipeline.
+
+- [Kandinsky native generation modes](https://github.com/kandinskylab/kandinsky-6/blob/main/docs/generation_modes.md)
+- [Kandinsky T8 component licensing](https://github.com/T8mars/Comfyui-Kandinsky-T8#credits-and-licenses)
+- [InfiniteTalk weights card](https://huggingface.co/MeiGen-AI/InfiniteTalk)
+- [WanVideoWrapper example workflow](https://github.com/kijai/ComfyUI-WanVideoWrapper/blob/main/example_workflows/wanvideo_2_1_14B_I2V_InfiniteTalk_example_03.json)
+- [WanVideoWrapper audio conditioning nodes](https://github.com/kijai/ComfyUI-WanVideoWrapper/blob/main/multitalk/nodes.py)
+
+For the fixed-voice and fixed-reference dialogue experiment, the opt-in
+`acting.mjs` compiler integrates an already installed, reviewed local
+WanVideoWrapper/InfiniteTalk graph, not an external API or another queue.
+InfiniteTalk's published model card describes image-plus-audio driving of
+head, face, and body motion; that capability must be demonstrated on GEM's
+original approved assets. The Apache-2.0 card for that model is not a
+blanket license for the WAN base model, encoders, add-on nodes, voice
+packs, reference assets or all quantized distributions. Review each local
+component and record the evidence before approving its exact digest.
+
+The reviewed profile is an owner-private JSON file, with these exact
+top-level fields:
+
+- `schemaVersion: 1`, `workspace`, `series`, `engine: "wan-infinitetalk"`.
+- `voiceProfileSha256`: the exact previously bound Kokoro profile digest.
+- `licenseEvidenceSha256`: hash of the owner-reviewed local component
+  inventory and license/provenance evidence document. The compiler checks
+  the digest, not legal clearance; fixture docs do not authorize use.
+- `references`: one object per original cast member, each containing the
+  exact brief `actor`, `filename` and approved reference image `sha256`.
+- `spoken`: a real installed API-format workflow with `workflow`,
+  `image`, `audio`, `video`, `seed`, `outputNodeId`,
+  `voiceConditionerId`, `imageConditionerId`. Each input binding has
+  `nodeId` and `input`. Use local LoadImage/image, LoadAudio/audio,
+  the actual text and numeric seed inputs, MultiTalkWav2VecEmbeds and
+  WanVideoImageToVideoMultiTalk; their outputs must reach the video
+  path, with InfiniteTalk weights selected. VHS_VideoCombine must mux
+  the supplied audio. The initial profile uses 25 fps, 125 frames,
+  explicit portrait geometry and one visible actor/voice per shot.
+- `silent`: a reviewed silent Wan action graph with the same four input
+  bindings and output node, but no voice conditioning; only its audio
+  mux receives the staged digital silence. Use null only when there
+  are no silent shots in the episode.
+
+Use actual API-format graph export and installed `/object_info` (UI
+canvas JSON is not an API graph). No invented complete workflow or
+unreviewed custom-node installation is shipped. Approve the exact profile
+only after reviewing graph paths, checkpoint selection, licensed assets
+and device capacity.
+
+On the isolated native Linux host, the ComfyUI input directory must be
+owner-private (0700), on the same host, accessible to the actual
+ComfyUI process, and not shared with other tenants. Run:
+
+```bash
+GEM_STUDIO_PREP_ENABLED=true GEM_STUDIO_ACTING_PREP_ENABLED=true \
+GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+node ops/video-render-worker/studio/acting.mjs \
+  /private/gem/original/episode-00001/brief.json \
+  /private/gem/original/episode-00001/draft.json \
+  /private/gem/original/episode-00001/voice-lines/voice-receipt.json \
+  /private/acting-profile.json /private/component-license-review.json \
+  /private/gem/original/references /opt/ComfyUI/input \
+  /private /private/prepared-acting.json REVIEWED_ACTING_PROFILE_SHA256
+```
+
+The compiler verifies original reference hashes, exact brief/draft and
+voice receipts, checks actual local node schemas and graph ancestry,
+pads voiced PCM to five seconds **without modifying the spoken samples**,
+stages immutable tenant-scoped inputs and prepares the existing private
+qualification contract. Silent action uses a separate reviewed graph and
+five seconds of silence, not an unrelated fake dialogue. Each shot binds
+asset digests into its idempotency key. No prompt is submitted by this
+step. This profile deliberately does **not** claim compatibility with
+the canonical trusted production worker.
+
+For actual inference, review the produced plan and use the existing
+qualification runner with its exact approved SHA. On the native host:
+
+```bash
+GEM_STUDIO_COMFY_INPUT_DIR=/opt/ComfyUI/input \
+GEM_STUDIO_QUALIFICATION_ENABLED=true GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+node ops/video-render-worker/studio/qualify.mjs \
+  /private/prepared-acting.json /private REVIEWED_PREPARED_SHA256
+```
+
+The runner rechecks staged owner-private bytes before submission and
+completion. Any changed or missing asset holds the private render.
+Technical tests use real synthetic image/PCM files and fixture node
+schemas, not a real GPU/ComfyUI installation. Do not treat a compiled
+payload, an accepted prompt, or a synthetic test as realistic human
+acting or publication approval.

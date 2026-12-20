@@ -7,6 +7,7 @@ import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { localOrigin } from './studio.mjs';
+import { verifyActingInputs } from './acting.mjs';
 import { assemble, probeMedia, validateAssembly } from './assemble.mjs';
 
 const DOC=8*1024*1024, VIDEO=64*1024*1024;
@@ -83,7 +84,7 @@ function decode(path){
   const r=spawnSync('ffmpeg',['-nostdin','-v','error','-xerror','-protocol_whitelist','file,pipe','-threads','2','-i',path,'-map','0:v:0','-map','0:a:0','-f','null','-'],{timeout:120000,stdio:'ignore'});
   check(r.status===0,'MEDIA_FULL_DECODE_FAILED');
 }
-export async function qualify({preparedPath,privateRoot,approvedSha,origin,enabled=false,offlineHostAttested=false,fetcher=fetch}){
+export async function qualify({preparedPath,privateRoot,approvedSha,origin,comfyInputDir,enabled=false,offlineHostAttested=false,fetcher=fetch}){
   check(enabled===true&&offlineHostAttested===true,'QUALIFICATION_DISABLED');
   origin=localOrigin(origin);
   const raw=await bytes(preparedPath), prepared=JSON.parse(raw), hash=sha(raw);
@@ -95,6 +96,7 @@ export async function qualify({preparedPath,privateRoot,approvedSha,origin,enabl
     check(obj(shot.comfyPrompt)&&Object.keys(shot.comfyPrompt).length>0&&Object.keys(shot.comfyPrompt).length<=256&&
       Object.values(shot.comfyPrompt).every(n=>obj(n)&&typeof n.class_type==='string'&&obj(n.inputs)),'INVALID_WORKFLOW_GRAPH');
   }
+  await verifyActingInputs(prepared,comfyInputDir);
   const root=resolve(privateRoot);await privateDir(root);
   const dir=join(root,'qualification-'+hash);await mkdir(dir,{mode:0o700}).catch(e=>{if(e.code!=='EEXIST')throw e;});await privateDir(dir);
   await saveSame(join(dir,'prepared.json'),raw);
@@ -118,6 +120,7 @@ export async function qualify({preparedPath,privateRoot,approvedSha,origin,enabl
     }
     let ack=await maybe(accepted);
     if(!ack){
+      await verifyActingInputs(prepared,comfyInputDir);
       const client_id=randomUUID();
       // Any uncertainty after this exclusive durable intent is a hold. A
       // restart must never issue a second POST for the same shot.
@@ -140,6 +143,7 @@ export async function qualify({preparedPath,privateRoot,approvedSha,origin,enabl
     const r={idempotencyKey:shot.idempotencyKey,sha256:sha(data),sourceMedia:media};
     await saveSame(ready,encode(r));manifest.shots[i].sha256=r.sha256;
   }
+  await verifyActingInputs(prepared,comfyInputDir);
   await saveSame(join(dir,'manifest.json'),encode(manifest));
   // Separate exclusive assembly lease; an interrupted assembly is reviewed,
   // not silently overwritten. Keep the private sample separate from TokMetric.
@@ -151,6 +155,6 @@ export async function qualify({preparedPath,privateRoot,approvedSha,origin,enabl
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
   const [preparedPath,privateRoot,approvedSha]=process.argv.slice(2);
-  Promise.resolve().then(()=>{check(process.argv.length===5,'USAGE_QUALIFY_PLAN_PRIVATE_ROOT_SHA256');return qualify({preparedPath,privateRoot,approvedSha,origin:process.env.GEM_STUDIO_COMFY_URL||'http://127.0.0.1:8188',enabled:process.env.GEM_STUDIO_QUALIFICATION_ENABLED==='true',offlineHostAttested:process.env.GEM_STUDIO_OFFLINE_HOST_ATTESTED==='true'});})
+  Promise.resolve().then(()=>{check(process.argv.length===5,'USAGE_QUALIFY_PLAN_PRIVATE_ROOT_SHA256');return qualify({preparedPath,privateRoot,approvedSha,comfyInputDir:process.env.GEM_STUDIO_COMFY_INPUT_DIR,origin:process.env.GEM_STUDIO_COMFY_URL||'http://127.0.0.1:8188',enabled:process.env.GEM_STUDIO_QUALIFICATION_ENABLED==='true',offlineHostAttested:process.env.GEM_STUDIO_OFFLINE_HOST_ATTESTED==='true'});})
     .then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(/^[A-Z0-9_]+$/.test(e.message)?e.message:'QUALIFICATION_FAILED');process.exitCode=1;});
 }
