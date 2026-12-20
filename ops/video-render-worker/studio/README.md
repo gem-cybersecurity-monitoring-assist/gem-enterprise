@@ -356,9 +356,35 @@ and digests are real local values, not aliases or automatic downloads:
 }
 ```
 
+Optional ONNX backend (same Kokoro model family): use `schemaVersion: 2`,
+`engine: "kokoro-82m-onnx-v1"`, a local `.onnx` model asset, and a
+`voiceBundle` asset (`.bin`) instead of `config`. Each voice object retains
+`actor`, `voiceLabel`, and `langCode`, and uses a distinct `voiceId`
+(e.g. `af_heart`/US or `bm_george`/UK) instead of `pack`.
+Both assets require exact reviewed SHA-256 hashes. Install reviewed
+`kokoro-onnx`, NumPy and its ONNX Runtime/phonemizer dependencies in the
+isolated local environment before use. The subprocess uses the local model
+and voice bundle, and the per-voice receipt identifies the bundle and voice
+ID together. Previously bound series cannot silently switch backend.
+The optional backend does not change the voice preparation CLI or acting
+receipt shape. Upstream: https://github.com/thewh1teagle/kokoro-onnx .
+A bounded interactive qualification on 2026-12-20 successfully executed
+Kokoro ONNX 0.6.1 with the public model-files-v1.1 assets and a 2.548-second
+fictional line, plus Transformers Whisper tiny.en with nine word timestamps.
+The exact Python adapter source (SHA-256
+`3f649bd298c0faf73ddeb20dbc15c91ec4367df9b2b90ad49ff4b4627fd0ef16`)
+was then executed under the offline-mode environment with two distinct
+voices (`af_heart` 2.548 s and `bm_george` 3.03 s), both 24 kHz mono
+PCM16 mode 0600; their output hashes differed for the same dialogue.
+This verifies the Python adapter itself, not the entire native host,
+production queue or acting graph. The notebook used a temporary free T4;
+it is not persistent compute, a verified acting render, or permission
+to publish. The native PyTorch installation failed in that notebook.
+
 Voice labels and cast IDs must match the actual brief exactly. The initial
 series binding is immutable; each character has a distinct approved local
-voice pack, and every episode reuses the same pack bytes and model. Only
+voice pack or a distinct ID in the pinned voice bundle, and every episode
+reuses the same approved voice identity and model. Only
 US and UK English language codes are enabled initially. With Node 24 and
 the trusted local environment, execute on the host:
 

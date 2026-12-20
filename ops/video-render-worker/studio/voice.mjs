@@ -45,20 +45,26 @@ function asset(a,suffix){
   check(exact(a,['path','sha256'])&&typeof a.path==='string'&&isAbsolute(a.path)&&a.path.endsWith(suffix)&&hex(a.sha256),'INVALID_VOICE_ASSET');
 }
 export function validateVoiceProfile(brief,p){
-  check(exact(p,['schemaVersion','workspace','series','engine','model','config','voices'])&&p.schemaVersion===1&&
-    p.workspace===brief.workspace&&p.series===brief.series&&p.engine==='kokoro-82m-v1'&&Array.isArray(p.voices)&&p.voices.length===brief.cast.length,'INVALID_VOICE_PROFILE');
-  asset(p.model,'.pth');asset(p.config,'.json');
+  const onnx=p?.schemaVersion===2&&p.engine==='kokoro-82m-onnx-v1';
+  const native=p?.schemaVersion===1&&p.engine==='kokoro-82m-v1';
+  check((onnx||native)&&exact(p,['schemaVersion','workspace','series','engine','model',onnx?'voiceBundle':'config','voices'])&&
+    p.workspace===brief.workspace&&p.series===brief.series&&Array.isArray(p.voices)&&p.voices.length===brief.cast.length,'INVALID_VOICE_PROFILE');
+  asset(p.model,onnx?'.onnx':'.pth');asset(onnx?p.voiceBundle:p.config,onnx?'.bin':'.json');
   const ids=new Set(),digests=new Set();
   for(const v of p.voices){
-    check(exact(v,['actor','voiceLabel','langCode','pack'])&&!ids.has(v.actor)&&['a','b'].includes(v.langCode)&&
+    check(exact(v,['actor','voiceLabel','langCode',onnx?'voiceId':'pack'])&&!ids.has(v.actor)&&['a','b'].includes(v.langCode)&&
       brief.cast.some(c=>c.id===v.actor&&c.voice===v.voiceLabel),'INVALID_CHARACTER_VOICE');
-    asset(v.pack,'.pt');check(!digests.has(v.pack.sha256),'DUPLICATE_CHARACTER_VOICE');
-    ids.add(v.actor);digests.add(v.pack.sha256);
+    if(onnx)check(typeof v.voiceId==='string'&&/^[ab][fm]_[a-z0-9]{1,32}$/.test(v.voiceId)&&v.voiceId[0]===v.langCode,'INVALID_ONNX_VOICE_ID');
+    else asset(v.pack,'.pt');
+    const identity=onnx?v.voiceId:v.pack.sha256;
+    check(!digests.has(identity),'DUPLICATE_CHARACTER_VOICE');
+    ids.add(v.actor);digests.add(identity);
   }
   return p;
 }
 async function checkAssets(profile){
-  const assets=[[profile.config,DOC],[profile.model,MAX_MODEL],...profile.voices.map(v=>[v.pack,32*1024*1024])];
+  const assets=profile.schemaVersion===2?[[profile.model,MAX_MODEL],[profile.voiceBundle,64*1024*1024]]:
+    [[profile.config,DOC],[profile.model,MAX_MODEL],...profile.voices.map(v=>[v.pack,32*1024*1024])];
   for(const [a,limit] of assets)check(await realpath(a.path)===a.path&&await file(a.path,limit,true)===a.sha256,'VOICE_ASSET_CHECKSUM_MISMATCH');
 }
 export function inspectWav(b){
@@ -108,7 +114,9 @@ export async function prepareVoices({briefPath,draftPath,profilePath,approvedPro
   await privateDir(dir);
   const lines=episode.shots.map((s,i)=>{
     const v=profile.voices.find(x=>x.actor===s.actor);
-    return {number:i+1,actor:s.actor,dialogue:s.dialogue,langCode:v.langCode,packPath:v.pack.path,packSha256:v.pack.sha256};
+    return {number:i+1,actor:s.actor,dialogue:s.dialogue,langCode:v.langCode,...(profile.schemaVersion===2?
+      {voiceId:v.voiceId,packSha256:digest({bundleSha256:profile.voiceBundle.sha256,voiceId:v.voiceId})}:
+      {packPath:v.pack.path,packSha256:v.pack.sha256})};
   });
   if(!acquired){
     let old;try{old=JSON.parse(await file(receiptPath,DOC));}catch(e){if(e.code==='ENOENT')throw Error('VOICE_INCOMPLETE_HOLD');throw e;}
@@ -127,7 +135,12 @@ export async function prepareVoices({briefPath,draftPath,profilePath,approvedPro
   const work=await mkdtemp(join(dir,'.work-'));
   try{
     await write(join(dir,'voice-intent.json'),encode(identity));
-    await synthesize({pythonPath,work,job:{model:profile.model.path,config:profile.config.path,shots:lines.filter(s=>s.dialogue.trim()).map(({number,dialogue,langCode,packPath})=>({number,dialogue,langCode,packPath}))}});
+    const job=profile.schemaVersion===2?
+      {engine:profile.engine,model:profile.model.path,voiceBundle:profile.voiceBundle.path,
+        shots:lines.filter(s=>s.dialogue.trim()).map(({number,dialogue,langCode,voiceId})=>({number,dialogue,langCode,voiceId}))}:
+      {model:profile.model.path,config:profile.config.path,
+        shots:lines.filter(s=>s.dialogue.trim()).map(({number,dialogue,langCode,packPath})=>({number,dialogue,langCode,packPath}))};
+    await synthesize({pythonPath,work,job});
     await checkAssets(profile);
     const results=[];
     for(const s of lines){

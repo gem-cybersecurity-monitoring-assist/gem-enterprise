@@ -90,3 +90,30 @@ test('an interrupted synthesis leaves a safe incomplete hold',async t=>{
   await assert.rejects(prepareVoices({...args,synthesize:async()=>{calls++;}}),/VOICE_INCOMPLETE_HOLD/);
   assert.equal(calls,1);
 });
+
+test('ONNX profile retains distinct fixed voice IDs and immutable bundle binding',async t=>{
+  const {profile,write,args}=await fixture(t),f=fake();
+  const onnx={schemaVersion:2,workspace:profile.workspace,series:profile.series,engine:'kokoro-82m-onnx-v1',
+    model:await write('model.onnx','ONNX fixture only'),voiceBundle:await write('voices.bin','bundle fixture only'),
+    voices:[{actor:'Mira',voiceLabel:profile.voices[0].voiceLabel,langCode:'a',voiceId:'af_heart'},
+      {actor:'Eli',voiceLabel:profile.voices[1].voiceLabel,langCode:'b',voiceId:'bm_george'}]};
+  assert.deepEqual(validateVoiceProfile(initial,onnx),onnx);
+  for(const alter of [p=>p.voices[0].voiceId='../secret',p=>p.voices[0].voiceId='bm_george',
+    p=>{p.voices[1].voiceId=p.voices[0].voiceId;p.voices[1].langCode='a';},
+    p=>p.voiceBundle.path='/wrong.pt',p=>p.engine='different']){
+    const bad=structuredClone(onnx);alter(bad);assert.throws(()=>validateVoiceProfile(initial,bad));
+  }
+  const saved=await write('onnx-profile.json',onnx),request={...args,profilePath:saved.path,approvedProfileSha:saved.sha256,synthesize:f.synthesize};
+  const report=await prepareVoices(request);
+  assert.equal(f.calls[0].engine,onnx.engine);assert.equal(f.calls[0].voiceBundle,onnx.voiceBundle.path);
+  assert.deepEqual(f.calls[0].shots.map(s=>s.voiceId),['af_heart','bm_george']);
+  assert.notEqual(report.lines[0].packSha256,report.lines[1].packSha256);
+  assert.equal(report.lines[0].packSha256,digest({bundleSha256:onnx.voiceBundle.sha256,voiceId:'af_heart'}));
+  assert.equal(report.lines[2].kind,'SILENT_SHOT');
+  assert.deepEqual(await prepareVoices(request),report);assert.equal(f.calls.length,1);
+  const next={...initial,episode:2,continuity:'A noise.'};
+  const b=await write('onnx-brief2.json',next),d=await write('onnx-draft2.json',draft(next));
+  await writeFile(onnx.voiceBundle.path,'altered bundle',{mode:0o600});
+  await assert.rejects(prepareVoices({...request,briefPath:b.path,draftPath:d.path}),/VOICE_ASSET_CHECKSUM_MISMATCH/);
+  assert.equal(f.calls.length,1);
+});
