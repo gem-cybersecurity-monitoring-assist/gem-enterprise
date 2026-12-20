@@ -28,3 +28,4 @@ ops/video-render-worker/studio/**
 !ops/video-render-worker/studio/monitor.mjs
 !ops/video-render-worker/studio/worker-entrypoint.sh
 !ops/video-render-worker/studio/qualify.mjs
+!ops/video-render-worker/studio/series.mjs

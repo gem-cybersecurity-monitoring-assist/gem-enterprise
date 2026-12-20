@@ -261,12 +261,12 @@ is not a creative approval, a trusted-worker receipt, or publication proof.
 
 | Capability | Required evidence | Present boundary |
 | --- | --- | --- |
-| Story intelligence | Local Qwen3 creates a coherent 30–60 s episode, retains series canon, cast, previous episode and hook across at least three consecutive episodes | Structured planning implemented; live local inference not established |
+| Story intelligence | Local Qwen3 creates a coherent 30–60 s episode, retains series canon, cast, previous episode and hook across at least three consecutive episodes | Structured planning and durable three-episode draft continuity with fixture inference tested; live local inference not established |
 | Character design | Original, licensed, consistent FLUX/Qwen-Image character references; exact cast identity across scenes and episodes | Reference inputs supported; real reference generation and visual consistency not established |
 | Human acting | Kandinsky 6 Lite or approved equivalent runs an actual original dialogue graph with believable facial expressions, movement, coherent framing and lip sync; Wan action and later LTX variant tested independently | Graph qualification runner present; real actor model inference and quality unverified |
 | Voice and captions | Fixed Kokoro voice per character; accurate dialogue and Whisper word timestamps; understandable mix and readable timed captions | Real voice, transcription, dialogue alignment and subtitle integration remain required |
 | Final media | 6–12 planned five-second clips; genuine detail, 1080x1920 delivery, 30 fps, 30–60 s, H.264/AAC, complete decode and matching hashes | 1080p assembly, technical verification and synthetic tests only; no real episode or caption quality proof |
-| Autonomous recovery | Durable episode and shot state, detected failures, safe resumes, no duplicate jobs, controlled resource limits, repeated successful runs on approved host | Private shot checkpoints tested; production orchestration, host watchdog, and multi-episode endurance still need verification |
+| Autonomous recovery | Durable episode and shot state, detected failures, safe resumes, no duplicate jobs, controlled resource limits, repeated successful runs on approved host | Private shot checkpoints and series process-crash recovery tested; production orchestration, host watchdog, and real-render endurance still need verification |
 | Multi-account operations | Account/tenant-isolated assets, identity, consent, schedules and credentials; canonical TokMetric approval, AI label, upload/receipt and duplicate protection for each authorized account | No production mutation or publication in this feature; verify with authorized test accounts |
 | Cost and independence | Actual installed local weights and verified throughput on approved existing hardware, no paid SaaS/API dependency or automatic spending; measured compute/storage usage | Local-only interface, no compute supplied by code; no guaranteed unlimited or zero-electricity operation |
 
@@ -276,3 +276,45 @@ Private test evidence must distinguish model-rendered scenes from synthetic
 fixtures. Quality judging uses the actual episode with the owner-approved
 rubric, and production activation requires the existing trusted worker,
 account-specific permissions and explicit release gates.
+
+
+## Private series continuity and restart recovery
+
+The series planner wraps the existing local Ollama planner. It retains the
+original workspace, premise, cast and model in a private, hash-linked SQLite
+journal; the previous episode's draft carry-out becomes the next episode's
+continuity. This is **draft memory**, not approved canon or an autonomous
+publishing queue. It never substitutes a cloud API or publishes anything.
+
+On the approved isolated host, run with Node 24+, a verified local Ollama
+model, and an existing owner-only private directory (0700). The initial
+brief is an owner-private 0600 file, episode 1, with 6–12 five-second shots.
+Set GEM_STUDIO_PRIVATE_DIR to that existing absolute host directory and the
+CLI UID/GID to its owner. With the rebuilt editor image:
+
+```bash
+docker compose -f ops/video-render-worker/studio/compose.yaml run --rm --build \
+  -e GEM_STUDIO_PREP_ENABLED=true -e GEM_STUDIO_SERIES_ENABLED=true \
+  -e GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+  cli node series.mjs /private/initial-brief.json /private 3
+```
+
+The target is an explicit cumulative episode count (1–10,000). A call adds
+at most three drafts; retry the same target to continue safely, or increase
+it to extend the series. A repeated completed target incurs no inference.
+The SQLite transaction excludes competing planners and rolls back interrupted
+inference, while committed drafts survive process termination. A failed or
+interrupted pure model request may be retried; this is not a guarantee of
+exactly-once inference. Each successful episode exports immutable
+`brief.json`, `draft.json` and `series-receipt.json` under
+`<private>/<workspace>/<series>/episode-00001/` etc., compatible with the
+existing shot preparation interface. Missing exports recover from the
+journal; conflicting files, altered cast/premise or corrupted memory fail
+closed. Never share the private directory or reset it to resolve a conflict.
+
+This builds no new scheduler, render authority or publisher. A later
+approved host orchestrator may issue bounded invocations; the canonical
+trusted worker and TokMetric review/publish controls remain authoritative.
+Tests use fixture model responses (including an actual killed planner
+process) and do not establish real Qwen3, character identity, acting or
+publishing quality.
