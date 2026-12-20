@@ -264,8 +264,8 @@ is not a creative approval, a trusted-worker receipt, or publication proof.
 | Story intelligence | Local Qwen3 creates a coherent 30–60 s episode, retains series canon, cast, previous episode and hook across at least three consecutive episodes | Structured planning and durable three-episode draft continuity with fixture inference tested; live local inference not established |
 | Character design | Original, licensed, consistent FLUX/Qwen-Image character references; exact cast identity across scenes and episodes | Reference inputs supported; real reference generation and visual consistency not established |
 | Human acting | Kandinsky 6 Lite or approved equivalent runs an actual original dialogue graph with believable facial expressions, movement, coherent framing and lip sync; Wan action and later LTX variant tested independently | Graph qualification runner present; real actor model inference and quality unverified |
-| Voice and captions | Fixed Kokoro voice per character; accurate dialogue and Whisper word timestamps; understandable mix and readable timed captions | Real voice, transcription, dialogue alignment and subtitle integration remain required |
-| Final media | 6–12 planned five-second clips; genuine detail, 1080x1920 delivery, 30 fps, 30–60 s, H.264/AAC, complete decode and matching hashes | 1080p assembly, technical verification and synthetic tests only; no real episode or caption quality proof |
+| Voice and captions | Fixed Kokoro voice per character; accurate dialogue and Whisper word timestamps; understandable mix and readable timed captions | Private fixed-voice WAV preparation and word-timed caption/FFmpeg burn-in implemented; model calls tested with fixtures, real Kokoro/Whisper inference and dialogue-to-actor alignment still required |
+| Final media | 6–12 planned five-second clips; genuine detail, 1080x1920 delivery, 30 fps, 30–60 s, H.264/AAC, complete decode and matching hashes | 1080p assembly and visible caption overlay with unchanged audio verified on synthetic media; no real episode or creative caption quality proof |
 | Autonomous recovery | Durable episode and shot state, detected failures, safe resumes, no duplicate jobs, controlled resource limits, repeated successful runs on approved host | Private shot checkpoints and series process-crash recovery tested; production orchestration, host watchdog, and real-render endurance still need verification |
 | Multi-account operations | Account/tenant-isolated assets, identity, consent, schedules and credentials; canonical TokMetric approval, AI label, upload/receipt and duplicate protection for each authorized account | No production mutation or publication in this feature; verify with authorized test accounts |
 | Cost and independence | Actual installed local weights and verified throughput on approved existing hardware, no paid SaaS/API dependency or automatic spending; measured compute/storage usage | Local-only interface, no compute supplied by code; no guaranteed unlimited or zero-electricity operation |
@@ -318,3 +318,97 @@ trusted worker and TokMetric review/publish controls remain authoritative.
 Tests use fixture model responses (including an actual killed planner
 process) and do not establish real Qwen3, character identity, acting or
 publishing quality.
+
+
+## Offline character dialogue and word-timed captions
+
+These two private tools reuse the existing Studio brief, draft and qualified
+assembly receipts. They do not start a render, replace an actor's recorded
+audio, publish content, or invoke a hosted speech service. The editor image
+includes their sources and FFmpeg's DejaVu caption font. The actual Python
+model environments remain **on the isolated Linux host**; the editor image
+does not install PyTorch, Kokoro or Whisper or fetch model weights.
+
+### 1. Prepare fixed Kokoro voices
+
+The host must already have an approved Python virtual environment containing
+Kokoro, its English grapheme-to-phoneme dependencies, NumPy and CPU PyTorch,
+as well as reviewed local model, configuration and voice packs. Verify
+licenses and provenance before approving their SHA-256 digests. Use locally
+created fictional character voice assignments, not unauthorized voice clones.
+The reviewed owner-private profile (mode 0600) has this structure; all paths
+and digests are real local values, not aliases or automatic downloads:
+
+```json
+{
+  "schemaVersion": 1,
+  "workspace": "gem",
+  "series": "original",
+  "engine": "kokoro-82m-v1",
+  "model": {"path": "/approved/kokoro-v1_0.pth", "sha256": "REVIEWED_MODEL_SHA256"},
+  "config": {"path": "/approved/config.json", "sha256": "REVIEWED_CONFIG_SHA256"},
+  "voices": [
+    {"actor": "Mira", "voiceLabel": "Fixed voice one", "langCode": "a",
+     "pack": {"path": "/approved/mira.pt", "sha256": "REVIEWED_VOICE_SHA256"}},
+    {"actor": "Eli", "voiceLabel": "Fixed voice two", "langCode": "b",
+     "pack": {"path": "/approved/eli.pt", "sha256": "REVIEWED_VOICE_SHA256"}}
+  ]
+}
+```
+
+Voice labels and cast IDs must match the actual brief exactly. The initial
+series binding is immutable; each character has a distinct approved local
+voice pack, and every episode reuses the same pack bytes and model. Only
+US and UK English language codes are enabled initially. With Node 24 and
+the trusted local environment, execute on the host:
+
+```bash
+GEM_STUDIO_PREP_ENABLED=true GEM_STUDIO_VOICE_ENABLED=true \
+GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+node ops/video-render-worker/studio/voice.mjs \
+  /private/gem/original/episode-00001/brief.json \
+  /private/gem/original/episode-00001/draft.json \
+  /private/voice-profile.json REVIEWED_PROFILE_SHA256 /private /opt/gem-voice/bin/python
+```
+
+Each non-silent shot gets a hash-bound 24 kHz mono PCM WAV at most five
+seconds long, with no text truncation or artificial acceleration. The
+`voice-lines/voice-receipt.json` binds the exact brief, draft, fixed series
+profile and each line to its audio. The actual graph must subsequently
+accept those WAV inputs and prove lip-sync on the approved render host;
+do not attach them as an unrelated post-hoc dub or claim acting is complete.
+
+### 2. Transcribe and burn captions into the verified private assembly
+
+Use an installed OpenAI Whisper Python environment and a reviewed local
+`.pt` file (absolute non-symlink path and exact SHA-256), not a model alias.
+Whisper runs CPU inference on the extracted original mono audio, requesting
+word-level timestamps in JSON. Set the language to that of the actual audio
+(e.g. `en`). No scripted timestamps are invented; missing, overlapping,
+zero-length, unsafe or out-of-range word timings fail closed rather than
+generating false captions. FFmpeg renders large timed words within a fixed
+vertical-video safe area and copies the source AAC track without changing it.
+
+```bash
+GEM_STUDIO_PREP_ENABLED=true GEM_STUDIO_CAPTION_ENABLED=true \
+GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+node ops/video-render-worker/studio/caption.mjs \
+  /private/qualification-PLAN_HASH/episode.mp4 /private \
+  /opt/gem-whisper/bin/python /approved/whisper-model.pt REVIEWED_MODEL_SHA256 en
+```
+
+The adjacent existing assembly receipt must match the exact source video.
+The private output includes `captioned.mp4`, `words.json` and a hash-bound
+`caption-receipt.json`. Completed runs are idempotent; conflicts or
+interrupted output reservations hold rather than overwriting private assets.
+A real model transcription is still subject to creative review for
+accuracy, spelling, readability and timing. Offline flags prevent
+supported model-library downloads but are **not a firewall**: host network
+isolation and reviewed local dependencies remain mandatory.
+
+Focused tests use explicitly synthetic WAV/Whisper fixtures, verify actual
+FFmpeg caption pixels and unchanged AAC packet hashes, and test fixed voice
+binding, asset tampering, conflict detection and exact replay. They are not
+evidence of real Kokoro speech or Whisper recognition quality. Voice and
+caption receipts are private technical evidence, not TokMetric approval or
+production publication authority.

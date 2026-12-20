@@ -29,3 +29,6 @@ ops/video-render-worker/studio/**
 !ops/video-render-worker/studio/worker-entrypoint.sh
 !ops/video-render-worker/studio/qualify.mjs
 !ops/video-render-worker/studio/series.mjs
+!ops/video-render-worker/studio/caption.mjs
+!ops/video-render-worker/studio/voice.mjs
+!ops/video-render-worker/studio/kokoro-local.py
