@@ -10,6 +10,8 @@ import { validateBrief,validateEpisode,modelName,localOrigin } from './studio.mj
 import { inspectWav } from './voice.mjs';
 
 const DOC=8*1024*1024,IMAGE=16*1024*1024,WAV=250000;
+export const SOULX_ENGINE='soulx-flashhead-lite-q8';
+const SOULX_MODEL_SHA='29f186f666a4b1ee8af257a2163d521545d94c600c46d97998c57d6fefc95751';
 const sha=b=>createHash('sha256').update(b).digest('hex'),digest=x=>sha(JSON.stringify(x));
 const check=(ok,code)=>{if(!ok)throw Error(code);};
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -110,14 +112,24 @@ export function validateActingGraph(p,info,spoken){
   }else check(!imagePath.has(p.audio.nodeId),'SILENT_GRAPH_AUDIO_MUST_NOT_CONDITION_ACTOR');
   return p;
 }
+function soulxRuntime(r){
+  check(exact(r,['binary','model'])&&[r.binary,r.model].every(a=>exact(a,['path','sha256'])&&typeof a.path==='string'&&isAbsolute(a.path)&&hex(a.sha256))&&
+    r.model.path.endsWith('.gguf')&&r.model.sha256===SOULX_MODEL_SHA,'INVALID_SOULX_RUNTIME');
+  return r;
+}
 function profileFor(brief,p,info,needsSilent){
-  check(exact(p,['schemaVersion','workspace','series','engine','voiceProfileSha256','licenseEvidenceSha256','references','spoken','silent'])&&
-    p.schemaVersion===1&&p.workspace===brief.workspace&&p.series===brief.series&&p.engine==='wan-infinitetalk'&&
+  const soulx=p.engine===SOULX_ENGINE;
+  check(exact(p,['schemaVersion','workspace','series','engine','voiceProfileSha256','licenseEvidenceSha256','references',...(soulx?['runtime']:['spoken','silent'])])&&
+    p.schemaVersion===1&&p.workspace===brief.workspace&&p.series===brief.series&&(soulx||p.engine==='wan-infinitetalk')&&
     hex(p.voiceProfileSha256)&&hex(p.licenseEvidenceSha256)&&Array.isArray(p.references)&&p.references.length===brief.cast.length,'INVALID_ACTING_PROFILE');
   const seen=new Set();
   for(const r of p.references){
     check(exact(r,['actor','filename','sha256'])&&!seen.has(r.actor)&&hex(r.sha256)&&
       brief.cast.some(c=>c.id===r.actor&&c.reference===r.filename),'INVALID_REFERENCE_BINDING');seen.add(r.actor);
+  }
+  if(soulx){
+    check(!needsSilent,'SOULX_SILENT_ACTION_UNSUPPORTED');
+    soulxRuntime(p.runtime);return p;
   }
   validateActingGraph(p.spoken,info,true);
   if(needsSilent||p.silent!==null)validateActingGraph(p.silent,info,false);
@@ -165,7 +177,7 @@ export async function prepareActing({briefPath,draftPath,voiceReceiptPath,profil
   check(relative(root,output)&&!relative(root,output).startsWith('..')&&!isAbsolute(relative(root,output)),'PRIVATE_OUTPUT_REQUIRED');
   const [br,dr,vr,pr,lr]=await Promise.all([briefPath,draftPath,voiceReceiptPath,profilePath,licenseEvidencePath].map(p=>input(root,p,DOC)));
   check(sha(pr)===approvedProfileSha,'UNAPPROVED_ACTING_PROFILE');
-  const brief=validateBrief(JSON.parse(br)),draft=JSON.parse(dr),receipt=JSON.parse(vr),p=JSON.parse(pr);
+  const brief=validateBrief(JSON.parse(br)),draft=JSON.parse(dr),receipt=JSON.parse(vr),p=JSON.parse(pr),soulx=p.engine===SOULX_ENGINE;
   check(draft.schemaVersion===1&&draft.briefHash===digest(brief)&&draft.status==='DRAFT_REVIEW_REQUIRED'&&draft.externalPublicationTaken===false,'DRAFT_BRIEF_MISMATCH');
   modelName(draft.model);const episode=validateEpisode(brief,draft.episode);
   check(sha(lr)===p.licenseEvidenceSha256,'LICENSE_EVIDENCE_DIGEST_MISMATCH');
@@ -186,18 +198,23 @@ export async function prepareActing({briefPath,draftPath,voiceReceiptPath,profil
     if(s.dialogue.trim()){
       check(r.kind==='VOICE_WAV'&&r.file==='shot-'+(i+1)+'.wav','VOICE_FILE_REQUIRED');
       const b=await input(root,join(dirname(resolve(voiceReceiptPath)),r.file),WAV);
-      check(JSON.stringify(inspectWav(b))===JSON.stringify(r.wav),'VOICE_CHECKSUM_MISMATCH');speech.push(paddedVoice(b));
+      check(JSON.stringify(inspectWav(b))===JSON.stringify(r.wav),'VOICE_CHECKSUM_MISMATCH');speech.push(soulx?b:paddedVoice(b));
     }else{check(r.kind==='SILENT_SHOT','SILENT_SHOT_REQUIRED');speech.push(silence());}
   }
-  const info=await objectInfo(origin,fetcher);profileFor(brief,p,info,episode.shots.some(s=>!s.dialogue.trim()));
+  const info=soulx?null:await objectInfo(origin,fetcher);profileFor(brief,p,info,episode.shots.some(s=>!s.dialogue.trim()));
   const plan={schemaVersion:1,workspace:brief.workspace,series:brief.series,episode:brief.episode,briefHash:digest(brief),draftHash:digest(draft),
     workflowHash:sha(pr),status:'PREPARED_NOT_QUEUED',externalPublicationTaken:false,
-    actingBinding:{schemaVersion:1,engine:p.engine,voiceReceiptSha256:sha(vr),licenseEvidenceSha256:sha(lr),creativeQualification:'NOT_VERIFIED'},shots:[]};
+    actingBinding:{schemaVersion:1,engine:p.engine,voiceReceiptSha256:sha(vr),licenseEvidenceSha256:sha(lr),creativeQualification:'NOT_VERIFIED',...(soulx?{runtime:p.runtime}:{})},shots:[]};
   for(const [i,s] of episode.shots.entries()){
     const cast=brief.cast.find(c=>c.id===s.actor),spoken=!!s.dialogue.trim(),profile=spoken?p.spoken:p.silent;
     const scope=[brief.workspace,brief.series,brief.episode,i+1],ref=refs.get(s.actor);
     check(ref,'REFERENCE_MISSING');
     const assets=[await stage(inputDir,scope,'reference',ref.data,ref.suffix),await stage(inputDir,scope,spoken?'dialogue':'silence',speech[i],'wav')];
+    if(soulx){
+      plan.shots.push({number:i+1,durationSeconds:5,actor:s.actor,idempotencyKey:digest([scope,plan.draftHash,plan.workflowHash,assets]),
+        actingInputs:assets,actingMode:'VOICE_CONDITIONED',workerBindingCompatible:false,dispatchPayload:null});
+      continue;
+    }
     const g=structuredClone(profile.workflow);
     g[profile.image.nodeId].inputs[profile.image.input]=assets[0].filename;g[profile.audio.nodeId].inputs[profile.audio.input]=assets[1].filename;
     const seed=parseInt(digest(scope).slice(0,12),16);
@@ -216,9 +233,11 @@ export async function verifyActingInputs(plan,comfyInputDir){
   if(!Object.hasOwn(plan,'actingBinding')){
     check(!plan.shots?.some(s=>Object.hasOwn(s,'actingInputs')),'ACTING_BINDING_REQUIRED');return;
   }
-  check(exact(plan.actingBinding,['schemaVersion','engine','voiceReceiptSha256','licenseEvidenceSha256','creativeQualification'])&&
-    plan.actingBinding.schemaVersion===1&&plan.actingBinding.engine==='wan-infinitetalk'&&hex(plan.actingBinding.voiceReceiptSha256)&&
+  const soulx=plan.actingBinding.engine===SOULX_ENGINE;
+  check(exact(plan.actingBinding,['schemaVersion','engine','voiceReceiptSha256','licenseEvidenceSha256','creativeQualification',...(soulx?['runtime']:[])])&&
+    plan.actingBinding.schemaVersion===1&&(soulx||plan.actingBinding.engine==='wan-infinitetalk')&&hex(plan.actingBinding.voiceReceiptSha256)&&
     hex(plan.actingBinding.licenseEvidenceSha256)&&plan.actingBinding.creativeQualification==='NOT_VERIFIED'&&typeof comfyInputDir==='string','ACTING_INPUT_DIRECTORY_REQUIRED');
+  if(soulx)soulxRuntime(plan.actingBinding.runtime);
   const dir=resolve(comfyInputDir);await privateDir(dir);
   for(const s of plan.shots){
     check(Array.isArray(s.actingInputs)&&s.actingInputs.length===2&&['VOICE_CONDITIONED','SILENT_ACTION'].includes(s.actingMode)&&
@@ -229,6 +248,12 @@ export async function verifyActingInputs(plan,comfyInputDir){
       check(exact(a,['role','filename','sha256','bytes'])&&assetName(a.filename)&&hex(a.sha256)&&Number.isSafeInteger(a.bytes)&&a.bytes>0&&a.bytes<=limit,'INVALID_ACTING_ASSET');
       const b=await bytes(join(dir,a.filename),limit);
       check(b.length===a.bytes&&sha(b)===a.sha256,'ACTING_ASSET_CHANGED');
+      if(soulx){
+        check(s.actingMode==='VOICE_CONDITIONED'&&!Object.hasOwn(s,'comfyPrompt'),'INVALID_SOULX_SHOT');
+        if(kind==='LoadAudio'){check(a.filename.endsWith('.wav'),'INVALID_SOULX_AUDIO');inspectWav(b);}
+        else imageSuffix(a.filename,b);
+        continue;
+      }
       if(kind==='LoadAudio')check(b.length===240044&&b.subarray(0,44).equals(silence().subarray(0,44)),'ACTING_WAV_DURATION_MISMATCH');
       const field=kind==='LoadImage'?'image':'audio';
       const found=Object.values(s.comfyPrompt).filter(n=>n.class_type===kind&&n.inputs?.[field]===a.filename);

@@ -3,11 +3,11 @@
 import { open, mkdir, lstat, link, unlink, realpath } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
-import { resolve, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { resolve, join, isAbsolute } from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { localOrigin } from './studio.mjs';
-import { verifyActingInputs } from './acting.mjs';
+import { verifyActingInputs, SOULX_ENGINE } from './acting.mjs';
 import { assemble, probeMedia, validateAssembly } from './assemble.mjs';
 
 const DOC=8*1024*1024, VIDEO=64*1024*1024;
@@ -84,7 +84,21 @@ function decode(path){
   const r=spawnSync('ffmpeg',['-nostdin','-v','error','-xerror','-protocol_whitelist','file,pipe','-threads','2','-i',path,'-map','0:v:0','-map','0:a:0','-f','null','-'],{timeout:120000,stdio:'ignore'});
   check(r.status===0,'MEDIA_FULL_DECODE_FAILED');
 }
-export async function qualify({preparedPath,privateRoot,approvedSha,origin,comfyInputDir,enabled=false,offlineHostAttested=false,fetcher=fetch}){
+async function runSoulx({prepared,shot,dir,comfyInputDir,pythonPath}){
+  check(typeof pythonPath==='string'&&isAbsolute(pythonPath),'ABSOLUTE_SOULX_PYTHON_REQUIRED');
+  const work=join(dir,'actor-'+shot.number);await mkdir(work,{mode:0o700});await privateDir(work);
+  const [reference,audio]=shot.actingInputs.map(a=>({path:resolve(comfyInputDir,a.filename),sha256:a.sha256}));
+  const job={runtime:prepared.actingBinding.runtime,reference,audio,seed:parseInt(shot.idempotencyKey.slice(0,7),16)};
+  const jobPath=join(work,'job.json');await save(jobPath,encode(job));
+  const r=spawnSync(pythonPath,['-I',fileURLToPath(new URL('./soulx-local.py',import.meta.url)),jobPath],{
+    cwd:work,env:{PATH:process.env.PATH??'/usr/bin:/bin',HOME:work,LANG:'C.UTF-8',HF_HUB_OFFLINE:'1',
+      PYTHONNOUSERSITE:'1',OMP_NUM_THREADS:'2'},stdio:['ignore','pipe','pipe'],encoding:'utf8',timeout:12*60*1000,maxBuffer:1024*1024});
+  check(r.status===0,'SOULX_LOCAL_INFERENCE_FAILED');
+  const proof=JSON.parse(r.stdout);
+  check(Number.isInteger(proof.frames)&&proof.frames>=125&&proof.frames<=168&&proof.nativeWidth===512&&proof.nativeHeight===512&&proof.fps===25,'INVALID_ACTOR_PROOF');
+  return {data:await bytes(join(work,'actor.mp4'),VIDEO),proof};
+}
+export async function qualify({preparedPath,privateRoot,approvedSha,origin,comfyInputDir,enabled=false,offlineHostAttested=false,fetcher=fetch,pythonPath,soulxRenderer=runSoulx}){
   check(enabled===true&&offlineHostAttested===true,'QUALIFICATION_DISABLED');
   origin=localOrigin(origin);
   const raw=await bytes(preparedPath), prepared=JSON.parse(raw), hash=sha(raw);
@@ -92,7 +106,10 @@ export async function qualify({preparedPath,privateRoot,approvedSha,origin,comfy
   check(Array.isArray(prepared?.shots),'INVALID_PREPARED_PLAN');
   const manifest={schemaVersion:1,preparedSha256:hash,shots:prepared.shots.map(s=>({number:s.number,idempotencyKey:s.idempotencyKey,file:'shot-'+s.number+'.mp4',sha256:sha('placeholder')}))};
   validateAssembly(prepared,manifest,hash);
+  const soulx=prepared.actingBinding?.engine===SOULX_ENGINE;
+  if(soulx&&soulxRenderer===runSoulx)check(typeof pythonPath==='string'&&isAbsolute(pythonPath),'ABSOLUTE_SOULX_PYTHON_REQUIRED');
   for(const shot of prepared.shots){
+    if(soulx)continue;
     check(obj(shot.comfyPrompt)&&Object.keys(shot.comfyPrompt).length>0&&Object.keys(shot.comfyPrompt).length<=256&&
       Object.values(shot.comfyPrompt).every(n=>obj(n)&&typeof n.class_type==='string'&&obj(n.inputs)),'INVALID_WORKFLOW_GRAPH');
   }
@@ -117,6 +134,20 @@ export async function qualify({preparedPath,privateRoot,approvedSha,origin,comfy
       const r=JSON.parse(done);
       check(r.idempotencyKey===shot.idempotencyKey&&r.sha256===sha(await bytes(clip,VIDEO)),'SHOT_RECEIPT_CONFLICT');
       manifest.shots[i].sha256=r.sha256;continue;
+    }
+    if(soulx){
+      // The local renderer has no resumable provider job ID. A crash after
+      // exclusive intent is an ambiguous hold, never an automatic rerender.
+      await verifyActingInputs(prepared,comfyInputDir);
+      try{await save(intent,encode({preparedSha256:hash,idempotencyKey:shot.idempotencyKey,engine:SOULX_ENGINE}));}
+      catch(e){if(e.code==='EEXIST')throw Error('SUBMISSION_AMBIGUOUS_HOLD');throw e;}
+      const {data,proof}=await soulxRenderer({prepared,shot,dir,comfyInputDir,pythonPath});
+      check(Buffer.isBuffer(data)&&data.length>0&&data.length<=VIDEO&&Number.isInteger(proof?.frames)&&proof.frames>=125&&proof.frames<=168&&proof.nativeWidth===512&&proof.nativeHeight===512&&proof.fps===25,'INVALID_ACTOR_PROOF');
+      await verifyActingInputs(prepared,comfyInputDir);
+      await saveSame(clip,data,VIDEO);
+      const media=probeMedia(clip,5);decode(clip);
+      const r={idempotencyKey:shot.idempotencyKey,sha256:sha(data),sourceMedia:media,engine:SOULX_ENGINE,technicalFrameProof:proof};
+      await saveSame(ready,encode(r));manifest.shots[i].sha256=r.sha256;continue;
     }
     let ack=await maybe(accepted);
     if(!ack){
@@ -155,6 +186,6 @@ export async function qualify({preparedPath,privateRoot,approvedSha,origin,comfy
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
   const [preparedPath,privateRoot,approvedSha]=process.argv.slice(2);
-  Promise.resolve().then(()=>{check(process.argv.length===5,'USAGE_QUALIFY_PLAN_PRIVATE_ROOT_SHA256');return qualify({preparedPath,privateRoot,approvedSha,comfyInputDir:process.env.GEM_STUDIO_COMFY_INPUT_DIR,origin:process.env.GEM_STUDIO_COMFY_URL||'http://127.0.0.1:8188',enabled:process.env.GEM_STUDIO_QUALIFICATION_ENABLED==='true',offlineHostAttested:process.env.GEM_STUDIO_OFFLINE_HOST_ATTESTED==='true'});})
+  Promise.resolve().then(()=>{check(process.argv.length===5,'USAGE_QUALIFY_PLAN_PRIVATE_ROOT_SHA256');return qualify({preparedPath,privateRoot,approvedSha,comfyInputDir:process.env.GEM_STUDIO_COMFY_INPUT_DIR,origin:process.env.GEM_STUDIO_COMFY_URL||'http://127.0.0.1:8188',pythonPath:process.env.GEM_STUDIO_SOULX_PYTHON,enabled:process.env.GEM_STUDIO_QUALIFICATION_ENABLED==='true',offlineHostAttested:process.env.GEM_STUDIO_OFFLINE_HOST_ATTESTED==='true'});})
     .then(x=>console.log(JSON.stringify(x,null,2))).catch(e=>{console.error(/^[A-Z0-9_]+$/.test(e.message)?e.message:'QUALIFICATION_FAILED');process.exitCode=1;});
 }

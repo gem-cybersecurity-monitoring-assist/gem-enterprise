@@ -538,3 +538,79 @@ Technical tests use real synthetic image/PCM files and fixture node
 schemas, not a real GPU/ComfyUI installation. Do not treat a compiled
 payload, an accepted prompt, or a synthetic test as realistic human
 acting or publication approval.
+
+## SoulX spoken-shot qualification backend (optional, private)
+
+A second **spoken portrait** backend is available for the existing acting
+preparer and qualification journal. This is not a full-body cinematic model
+or a substitute for the existing silent-action ComfyUI path. A mixed or silent
+episode fails closed for this backend; no still image is passed off as action.
+The runtime is local, disabled by default, and never calls TokMetric.
+
+On a qualified GEM-owned Linux CUDA machine, install a reviewed official
+audio.cpp release and its required CUDA libraries in the standard loader
+paths. Keep the executable and exact SoulX-FlashHead-Lite-Q8_0.gguf file at
+canonical absolute, non-symlink paths. The pinned GGUF SHA-256 is
+`29f186f666a4b1ee8af257a2163d521545d94c600c46d97998c57d6fefc95751`.
+Record the installed executable SHA-256 separately from its release archive.
+Review the upstream code, model, VAE/component licenses and intended commercial
+use before approving the profile. Evidence digests do not constitute legal
+clearance. Do not use a notebook as a permanent remote worker.
+
+Use the existing acting.mjs arguments and approved voice receipt. For this
+profile use the existing workspace, series, voiceProfileSha256,
+licenseEvidenceSha256 and complete pinned references, then set:
+
+```json
+{
+  "schemaVersion": 1,
+  "engine": "soulx-flashhead-lite-q8",
+  "runtime": {
+    "binary": {"path": "/opt/gem/audiocpp_server", "sha256": "REVIEWED_BINARY_SHA256"},
+    "model": {"path": "/opt/gem/SoulX-FlashHead-Lite-Q8_0.gguf", "sha256": "29f186f666a4b1ee8af257a2163d521545d94c600c46d97998c57d6fefc95751"}
+  }
+}
+```
+
+Merge those fields into the complete reviewed profile, removing the ComfyUI
+spoken/silent graph fields. The existing input-directory argument becomes a
+private asset staging directory. Prepare and approve its exact plan digest.
+Use the existing `qualify.mjs` CLI on the host (not a default container without
+CUDA access) with `GEM_STUDIO_SOULX_PYTHON=/usr/bin/python3`,
+`GEM_STUDIO_COMFY_INPUT_DIR` pointing to that staged directory, and both
+qualification/offline-host flags explicitly enabled. Asset and model hashes,
+bounded 512x512 RGB24 SSE chunks, frame count and motion, full MP4 decode,
+five-second shot duration, durable intent/receipt and canonical assembly
+are checked. Speech is preserved and the five-second slot uses zero padding;
+the visible crop is scaled, not native 720p or 1080p actor inference.
+Model/runtime installation and network isolation remain host requirements.
+Do not enable the trusted worker or publishing from this sample receipt.
+
+Notebook qualification separately proved real 512x512 speech-conditioned
+portrait output on a free T4, including two fixed voices and a returning
+character. The repository adapter's exact five-second padded inference
+path has not yet been exercised on its target GEM-owned host. Mock renderer
+and protocol tests are software checks, not additional GPU proof.
+
+### Real connected dialogue evidence (2026-12-20)
+
+- Original fictional two-person story, "The Letter": opening female line,
+  male response, return to the exact first reference with a different line.
+- Real SoulX Lite Q8: three 72-frame 512x512 RGB renders at 25 fps.
+  The returning character reference SHA-256 was
+  `07bf1e14b36651a6e33368c029da5b7e8388e2863f8233062f769815923707d6`;
+  the second character was
+  `5fbcf9d9049b665c7cd10285ccecf7dc40451bfbd94328c3123d8ef74cd57925`.
+- Kokoro fixed female/male voice IDs af_heart/bm_george, exact generated
+  WAVs fed to the real actor. The second/third renders took 40.45/37.28
+  seconds on the temporary T4; no paid resources were added.
+- Whisper word timing, with one explicitly corrected ASR plural error in
+  the male line (dads -> scripted Dad), then FFmpeg 720x1280 H.264/AAC
+  7.552-second review scene, 187 final video frames, 2,067,380 bytes,
+  SHA-256 `7e0c3e313c80d26a3948b900cbf1734c86d68a8749b23c7474618dcccf4765f5`.
+  Full video/audio decode passed. The visual contact sheet confirms
+  repeat appearance; the male performance is restrained and his eyes are
+  often closed. Portrait-based shot/reverse-shot only, not a full movie.
+- No permanent GPU, commercial clearance, production worker receipt, silent
+  action, two full episodes, TikTok account upload or public posting was
+  established by this test.

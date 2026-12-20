@@ -51,12 +51,14 @@ function wav(amplitude){
   b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(b.length-44,40);
   for(let i=44;i<b.length;i+=2)b.writeInt16LE(Math.round(amplitude*Math.sin(i/20)),i);return b;
 }
-async function fixture(t){
+async function fixture(t,{soulx=false,allowSilent=false}={}){
+  const episodeDraft=structuredClone(draft);
+  if(soulx&&!allowSilent)episodeDraft.episode.shots[2].dialogue='Wait. Look at me.';
   const root=await mkdtemp(join(tmpdir(),'gem-acting-'));t.after(()=>rm(root,{recursive:true,force:true}));
   const refs=join(root,'references'),voice=join(root,'voices'),inputDir=join(root,'comfy-input');
   for(const d of [refs,voice,inputDir])await mkdir(d,{mode:0o700});
   const write=async(path,data)=>{const b=Buffer.isBuffer(data)?data:Buffer.from(typeof data==='string'?data:JSON.stringify(data));await writeFile(path,b,{mode:0o600});return sha(b);};
-  const bp=join(root,'brief.json'),dp=join(root,'draft.json'),bpSha=await write(bp,brief),dpSha=await write(dp,draft),
+  const bp=join(root,'brief.json'),dp=join(root,'draft.json'),bpSha=await write(bp,brief),dpSha=await write(dp,episodeDraft),
     license=join(root,'license-review.fixture'),ls=await write(license,'synthetic test only; no license approval claim');
   const refItems=[];
   for(const [i,c] of brief.cast.entries()){
@@ -66,7 +68,7 @@ async function fixture(t){
     refItems.push({actor:c.id,filename:c.reference,sha256:sha(b)});
   }
   const lines=[];
-  for(const [i,s] of draft.episode.shots.entries()){
+  for(const [i,s] of episodeDraft.episode.shots.entries()){
     const base={number:i+1,actor:s.actor,dialogueSha256:sha(s.dialogue),packSha256:sha(s.actor)};
     if(!s.dialogue){lines.push({...base,kind:'SILENT_SHOT'});continue;}
     const data=wav(4000+i*1000),file='shot-'+(i+1)+'.wav';
@@ -77,6 +79,12 @@ async function fixture(t){
   const vr=join(voice,'voice-receipt.json');await write(vr,receipt);
   const g=graphs(),profile={schemaVersion:1,workspace:brief.workspace,series:brief.series,engine:'wan-infinitetalk',voiceProfileSha256:vProfile,
     licenseEvidenceSha256:ls,references:refItems,spoken:g.spoken,silent:g.silent};
+  if(soulx){
+    profile.engine='soulx-flashhead-lite-q8';
+    delete profile.spoken;delete profile.silent;
+    profile.runtime={binary:{path:join(root,'test-binary'),sha256:sha('fixture')},
+      model:{path:join(root,'test.gguf'),sha256:'29f186f666a4b1ee8af257a2163d521545d94c600c46d97998c57d6fefc95751'}};
+  }
   const pp=join(root,'acting-profile.json'),ps=await write(pp,profile),op=join(root,'prepared.json');let calls=0;
   const fetcher=async (url,opts)=>{assert.equal(url,'http://127.0.0.1:8188/object_info');assert.equal(opts.redirect,'error');calls++;return Response.json(g.info);};
   return {root,write,voice,inputDir,profile,info:g.info,receipt,args:{briefPath:bp,draftPath:dp,voiceReceiptPath:vr,profilePath:pp,licenseEvidencePath:license,
@@ -126,4 +134,45 @@ test('approval, license evidence and original voice/reference bytes fail before 
 test('reference or voice tampering is detected before the local engine is called',async t=>{
   const f=await fixture(t);await writeFile(join(f.voice,'shot-1.wav'),wav(1000),{mode:0o600});
   await assert.rejects(prepareActing(f.args),/VOICE_CHECKSUM_MISMATCH/);assert.equal(f.calls,0);
+});
+
+test('SoulX prepares bounded spoken inputs without ComfyUI or silent-shot substitution',async t=>{
+  const f=await fixture(t,{soulx:true}),p=await prepareActing(f.args);
+  assert.equal(f.calls,0);assert.equal(p.actingBinding.engine,'soulx-flashhead-lite-q8');
+  for(const [i,s] of p.shots.entries()){
+    assert.equal(s.actingMode,'VOICE_CONDITIONED');assert.equal(s.comfyPrompt,undefined);assert.equal(s.dispatchPayload,null);
+    const audio=await readFile(join(f.inputDir,s.actingInputs[1].filename));
+    assert.ok(audio.equals(await readFile(join(f.voice,'shot-'+(i+1)+'.wav'))));
+  }
+  assert.equal(p.shots[0].actingInputs[0].sha256,p.shots[2].actingInputs[0].sha256);
+  assert.notEqual(p.shots[0].actingInputs[0].sha256,p.shots[1].actingInputs[0].sha256);
+  await verifyActingInputs(p,f.inputDir);
+  const silent=await fixture(t,{soulx:true,allowSilent:true});
+  await assert.rejects(prepareActing(silent.args),/SOULX_SILENT_ACTION_UNSUPPORTED/);
+  assert.deepEqual(await readdir(silent.inputDir),[]);
+});
+test('SoulX follows canonical private assembly, replays completed clip receipts and never publishes',{timeout:120000},async t=>{
+  const f=await fixture(t,{soulx:true}),plan=await prepareActing(f.args),raw=await readFile(f.args.outputPath);
+  const src=join(f.root,'fixture.mp4');
+  const r=spawnSync('ffmpeg',['-nostdin','-v','error','-f','lavfi','-i','testsrc2=s=180x320:r=25:d=5','-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=5','-c:v','libx264','-threads','1','-c:a','aac','-shortest',src],{encoding:'utf8'});
+  assert.equal(r.status,0,r.stderr);
+  const data=await readFile(src);let renders=0;
+  const args={preparedPath:f.args.outputPath,privateRoot:f.root,approvedSha:sha(raw),comfyInputDir:f.inputDir,origin:'http://127.0.0.1:8188',enabled:true,offlineHostAttested:true,
+    fetcher:()=>{throw Error('unexpected ComfyUI request');},soulxRenderer:async ({shot})=>{renders++;assert.equal(shot.number,renders);return {data,proof:{frames:144,nativeWidth:512,nativeHeight:512,fps:25}};}};
+  const result=await qualify(args);assert.equal(result.status,'PRIVATE_TECHNICAL_SAMPLE_READY');
+  assert.equal(result.report.media.durationSeconds,15);assert.equal(result.report.media.width,1080);
+  assert.equal(result.externalPublicationTaken,false);assert.equal(result.report.trustedWorkerVerified,false);
+  assert.deepEqual(await qualify(args),result);assert.equal(renders,plan.shots.length);
+});
+test('SoulX rejects unknown model checksums, and interrupted submission holds instead of re-rendering',async t=>{
+  const f=await fixture(t,{soulx:true});
+  const invalid=structuredClone(f.profile);invalid.runtime.model.sha256=sha('wrong');
+  const old=await readFile(f.args.profilePath);const other=await f.write(f.args.profilePath,invalid);
+  await assert.rejects(prepareActing({...f.args,approvedProfileSha:other}),/INVALID_SOULX_RUNTIME/);
+  assert.deepEqual(await readdir(f.inputDir),[]);
+  await writeFile(f.args.profilePath,old,{mode:0o600});await prepareActing(f.args);
+  const raw=await readFile(f.args.outputPath);let renders=0;
+  const args={preparedPath:f.args.outputPath,privateRoot:f.root,approvedSha:sha(raw),comfyInputDir:f.inputDir,origin:'http://127.0.0.1:8188',enabled:true,offlineHostAttested:true,
+    soulxRenderer:async()=>{renders++;throw Error('interrupted');}};
+  await assert.rejects(qualify(args),/interrupted/);await assert.rejects(qualify(args),/SUBMISSION_AMBIGUOUS_HOLD/);assert.equal(renders,1);
 });

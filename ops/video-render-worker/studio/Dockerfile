@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 # Development image; pin an approved base image digest before production.
 FROM node:24-bookworm-slim AS editor
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certificates fonts-dejavu-core \
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certificates fonts-dejavu-core python3 \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /studio /state /private && chown node:node /studio /state /private
 WORKDIR /studio
-COPY --chown=node:node ops/video-render-worker/studio/studio.mjs ops/video-render-worker/studio/assemble.mjs ops/video-render-worker/studio/monitor.mjs ops/video-render-worker/studio/qualify.mjs ops/video-render-worker/studio/series.mjs ops/video-render-worker/studio/caption.mjs ops/video-render-worker/studio/voice.mjs ops/video-render-worker/studio/kokoro-local.py ops/video-render-worker/studio/acting.mjs ./
+COPY --chown=node:node ops/video-render-worker/studio/studio.mjs ops/video-render-worker/studio/assemble.mjs ops/video-render-worker/studio/monitor.mjs ops/video-render-worker/studio/qualify.mjs ops/video-render-worker/studio/series.mjs ops/video-render-worker/studio/caption.mjs ops/video-render-worker/studio/voice.mjs ops/video-render-worker/studio/kokoro-local.py ops/video-render-worker/studio/acting.mjs ops/video-render-worker/studio/soulx-local.py ./
 USER node
 CMD ["node","monitor.mjs","run"]
 

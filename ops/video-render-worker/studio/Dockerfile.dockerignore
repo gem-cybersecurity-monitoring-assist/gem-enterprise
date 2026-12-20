@@ -33,3 +33,4 @@ ops/video-render-worker/studio/**
 !ops/video-render-worker/studio/voice.mjs
 !ops/video-render-worker/studio/kokoro-local.py
 !ops/video-render-worker/studio/acting.mjs
+!ops/video-render-worker/studio/soulx-local.py
