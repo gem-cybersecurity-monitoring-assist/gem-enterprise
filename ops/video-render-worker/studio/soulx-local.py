@@ -96,7 +96,11 @@ def stream_frames(port, request, raw, deadline):
                     stride = WIDTH * HEIGHT * 3
                     require(len(pix) == n * stride, "INVALID_ACTOR_FRAME_BYTES")
                     for i in range(n):
-                        sample = pix[i * stride:(i + 1) * stride:1536]
+                        # Compare complete frames: 1536 is one 512px RGB row,
+                        # so the old stride sampled only the leftmost column.
+                        # A stationary background can hide genuine face motion
+                        # there. This is a byte-variation check, not lip-sync QC.
+                        sample = hashlib.sha256(memoryview(pix)[i * stride:(i + 1) * stride]).digest()
                         if last is not None and sample != last:
                             motion = True
                         last = sample
