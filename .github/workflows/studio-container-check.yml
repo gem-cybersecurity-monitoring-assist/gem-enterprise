@@ -28,7 +28,7 @@ jobs:
             --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,size=256m,mode=1777 \
             -v "$PWD/ops/video-render-worker/studio:/tests:ro" \
             --entrypoint sh gem-studio-editor:ci -ec \
-            'command -v ffmpeg && command -v ffprobe && python3 -B /tests/soulx-local.test.py && node --test /tests/studio.test.mjs /tests/assemble.test.mjs /tests/monitor.test.mjs /tests/qualify.test.mjs /tests/series.test.mjs /tests/caption.test.mjs /tests/voice.test.mjs /tests/acting.test.mjs'
+            'command -v ffmpeg && command -v ffprobe && python3 -B /tests/soulx-local.test.py && node --test /tests/studio.test.mjs /tests/assemble.test.mjs /tests/monitor.test.mjs /tests/qualify.test.mjs /tests/series.test.mjs /tests/caption.test.mjs /tests/voice.test.mjs /tests/acting.test.mjs /tests/host-check.test.mjs'
   trusted-worker:
     runs-on: ubuntu-22.04
     timeout-minutes: 25

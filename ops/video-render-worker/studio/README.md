@@ -614,3 +614,43 @@ and protocol tests are software checks, not additional GPU proof.
 - No permanent GPU, commercial clearance, production worker receipt, silent
   action, two full episodes, TikTok account upload or public posting was
   established by this test.
+
+## Native host capacity screen — before provisioning or inference
+
+Run this **read-only** check on the already authorized Linux machine, using
+an existing absolute owner-private directory outside the repository:
+
+```bash
+node ops/video-render-worker/studio/host-check.mjs spoken-pilot /absolute/private-directory
+node ops/video-render-worker/studio/host-check.mjs studio-24gb /absolute/private-directory
+```
+
+The starter profile is a conservative capacity screen for the T4 portrait
+pilot, not a benchmark promise. The second profile screens one 24 GB-class
+GPU for the next qualification stage (at least 22 GiB total and 20 GiB
+currently free on the same GPU). It also checks Linux/Node 24, host-visible
+available RAM, FFmpeg/FFprobe, Python 3, owner-only directory ownership and
+available disk. The 50/150 GiB disk and 8/24 GiB RAM thresholds are provisional
+engineering headroom, not upstream model requirements. It never sums VRAM
+across devices, never creates directories, installs software, downloads
+weights or starts inference. Exit 2 means capacity is not verified; exit 0
+means **candidate only**, not production ready. The report omits device IDs
+and private paths. Host-visible memory may overstate limits in containers;
+verify effective cgroup limits and isolation separately.
+
+Before any GPU provider deployment, independently verify the account is
+credit-only, no card or auto-recharge is required, and a provider-enforced
+cutoff prevents new spending. This script cannot read a provider account or
+enforce billing. An expiring grant or notebook is **not permanent compute**.
+Keep existing trusted-worker and publishing switches disabled until the
+canonical readiness, real end-to-end model/episode and private approved
+TokMetric delivery gates are satisfied. Model/runtime/license checks remain
+separate from hardware capacity.
+
+The exact Python adapter source from commit
+`1844dc5bd2f95406f9385b19fa5d31a5e9d67f29` was subsequently run on the
+temporary T4 with the canonical pinned GGUF file: 144 generated native
+512x512 frames, exact five-second 720x1280 H.264/AAC output, 125 final frames
+at 25 fps, full decode passed, 68.47 seconds including verification and mux.
+This is a real adapter-level result, **not** a completed production host or
+full episode. See the linked PR #563 evidence for the exact output digest.
