@@ -5,6 +5,20 @@ database or add a publishing queue. It is local operator/agent tooling on Node 2
 No server changes, model downloads, purchases, GPU allocations or uploads are
 triggered by this package. Keep it outside client-facing surfaces.
 
+
+## Model license hold — commercial actor (2026-12-21)
+
+**SoulX FlashHead Lite Q8 is a research-only technical benchmark, not GEM's commercial actor.** The GGUF model card lists Apache-2.0 but also identifies the embedded Lite LTX Video VAE. The audio.cpp maintainers' model-license inventory explicitly lists the bundled Lite LTX-0.9 VAE as research/academic only. The original Lightricks LTX Video 0.9 RAIL-M license restricts its permitted purpose accordingly. Do not rely on the top-level GGUF metadata to authorize paid client use, monetized production, redistribution, or public publishing. Keep any benchmark outputs owner-private and do not use them as a qualification receipt for a commercial worker.
+
+Evidence:
+- [Pinned GGUF model card](https://huggingface.co/audio-cpp/SoulX-FlashHead-GGUF/blob/cc83157045008de647a4ba11ca5ed19e66caa575/README.md)
+- [Runtime model license inventory](https://github.com/0xShug0/audio.cpp/blob/main/docs/model_licenses.md) (soulx_flashhead row)
+- [Original LTX Video 0.9 license](https://huggingface.co/Lightricks/LTX-Video/blob/032f1dd206063b920a0fccc2541ad0deb53edc4f/ltx-video-2b-v0.9.license.txt) (Permitted Purpose and admission of derivatives)
+
+Evaluate [Ampixa TalkingHead](https://github.com/ampixa/talkinghead) / [weights and their notices](https://huggingface.co/ampixa/talkinghead) as a lower-compute portrait-only alternative; the published licensing covers Apache-2.0, MIT upstream components and MediaPipe, but verify the exact downloaded artifact manifest, transitive notices, quality, genuine face/voice consistency, and full-decode output before commercial clearance. The project's current docs expressly identify portrait limitations and some experimental renderer acceptance failures. This is a candidate, not a replacement for full-body cinematic action. The existing [InfiniteTalk](https://huggingface.co/MeiGen-AI/InfiniteTalk) graph path is a separate candidate: pin and verify the Wan base, auxiliary assets and graph on actual hardware before qualification. No new model is production approved by this note. Preserve the existing approval and worker boundaries; no automatic fallback may silently substitute research-only weights into a commercial job.
+
+Kokoro's [upstream model](https://huggingface.co/hexgrad/Kokoro-82M) and [ONNX runtime](https://github.com/thewh1teagle/kokoro-onnx/blob/main/LICENSE), [Whisper tiny.en](https://huggingface.co/openai/whisper-tiny.en), and the [Stable Diffusion v1.5 reference model](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/tree/451f4fe16113bff5a5d2269ed5ad43b0592e9a14) have their own separate terms (Apache-2.0, MIT, and CreativeML OpenRAIL-M as applicable); image-use restrictions and the full dependency/license inventory still apply. No legal or creative clearance is claimed. Free Colab is a bounded interactive research benchmark, not an unattended or guaranteed production server; follow the [Colab limits](https://research.google.com/colaboratory/faq.html).
+
 ## First operational stage
 
 - Run `node ops/video-render-worker/studio/studio.mjs check [profile.json]` on the
