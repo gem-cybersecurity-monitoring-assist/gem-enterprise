@@ -14,12 +14,13 @@ actor = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(actor)
 
 
-def sample(chunks=6, bad_index=False, done=True, frozen=False, bad_data=False):
+def sample(chunks=6, bad_index=False, done=True, frozen=False, bad_data=False, interior_only=False):
     lines = []
     for i in range(chunks):
         n = 24
         # 2x2 mock frames to exercise parser without allocating model-sized fixtures.
-        pixels = b"".join(bytes([0 if frozen else k % 256]) * 12 for k in range(n))
+        pixels = b"".join((b"\x00" * 3 + bytes([k % 256]) * 3 + b"\x00" * 6)
+                          if interior_only else bytes([0 if frozen else k % 256]) * 12 for k in range(n))
         if bad_data:
             pixels = pixels[:-1]
         event = {"event": {"artifacts": [{"payload": base64.b64encode(pixels).decode(),
@@ -47,6 +48,9 @@ class Protocol(unittest.TestCase):
 
     def test_valid_stream(self):
         self.assertEqual(self.run_stream(sample()), 144)
+
+    def test_motion_with_fixed_left_edge(self):
+        self.assertEqual(self.run_stream(sample(interior_only=True)), 144)
 
     def test_rejects_invalid_or_incomplete_stream(self):
         for kw in ({"bad_index": True}, {"done": False}, {"frozen": True}, {"bad_data": True}, {"chunks": 8}, {"chunks": 5}):
