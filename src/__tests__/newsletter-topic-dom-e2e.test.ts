@@ -4,7 +4,7 @@ import { JSDOM } from "jsdom";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { NextRequest } from "next/server";
-import { PGlite } from "../../../gem-today-release/sql-test/package/dist/index.js";
+import { PGlite } from "@electric-sql/pglite";
 const state = vi.hoisted(() => ({ db: null as any }));
 vi.mock("@/lib/db", () => {
   const sql = (parts: TemplateStringsArray, values: unknown[]) => parts.reduce((s,p,i) => s+(i?"$"+i:"")+p,"");
