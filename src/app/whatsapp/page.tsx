@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import {
   ArrowRight,
   CalendarDays,
@@ -83,7 +84,8 @@ export default function WhatsAppPage() {
 
       <section className="py-14 md:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 max-w-3xl">
+          <div className="mb-16"><AutoplayVideo src="/images/community/hero.mp4" poster="/images/community/hero.jpg" label="Members connecting through the GEM community" className="aspect-video w-full rounded-2xl object-cover" /></div>
+        <div className="mb-8 max-w-3xl">
             <h2 className="text-3xl font-bold">Choose what you need</h2>
             <p className="mt-2 text-muted-foreground">
               Each entry opens WhatsApp with a short routing message so the request starts with useful context.

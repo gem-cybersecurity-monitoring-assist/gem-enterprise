@@ -14,6 +14,7 @@ import {
 import { ReferralActions, WalletConnector } from "./DigitalHubClient";
 import { EcosystemDashboard } from "./EcosystemDashboard";
 import { publicDigitalHubCatalog } from "@/lib/digital-hub/catalog";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata: Metadata = {
   title: "Digital Hub | GEM Enterprise",
@@ -107,7 +108,7 @@ export default function DigitalHubPage() {
         </div>
       </section>
 
-      <nav className="sticky top-0 z-30 border-b border-white/10 bg-[#06131f]/90 px-5 backdrop-blur-xl">
+      <section className="px-5 py-16 sm:py-20"> <div className="mx-auto max-w-7xl"> <AutoplayVideo src="/images/platform/digital-hub.mp4" poster="/images/platform/digital-hub.jpg" label="Client exploring the digital hub with an advisor" className="aspect-video w-full rounded-2xl object-cover" /> </div> </section> <nav className="sticky top-0 z-30 border-b border-white/10 bg-[#06131f]/90 px-5 backdrop-blur-xl">
         <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center gap-x-7 gap-y-2 py-3 font-mono text-[11px] font-bold uppercase tracking-[.12em] text-slate-400">
           <a href="#referral" className="transition hover:text-amber-300">Referral</a>
           <a href="#connections" className="transition hover:text-amber-300">Connections</a>

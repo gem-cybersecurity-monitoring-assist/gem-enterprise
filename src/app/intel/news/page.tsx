@@ -18,7 +18,12 @@ export default function IntelNewsPage() {
         <Link className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm hover:border-cyan-400/40" href="/intel/news/preferences"><Settings2 className="mr-2 inline h-4 w-4" />Preferences</Link>
       </nav></div>
     </div></header>
-    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"><CuratedNewsFeed categories={[...NEWS_CATEGORIES]} />
+    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <aside aria-label="GEM Navigator" className="mb-8 rounded-xl border border-cyan-300/25 bg-cyan-300/5 p-5">
+        <Link href="/intel/news/navigator" className="inline-flex min-h-11 items-center rounded text-xs font-bold uppercase tracking-widest text-cyan-200 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-cyan-200">GEM Navigator · Follow daily updates</Link>
+        <Link href="/intel/news/navigator/bitcoin-rebound" className="mt-2 block text-lg font-semibold underline decoration-cyan-300/50 underline-offset-4 hover:text-cyan-100">Bitcoin bounced. What would confirm the recovery?</Link>
+      </aside>
+      <CuratedNewsFeed categories={[...NEWS_CATEGORIES]} />
       <p className="mt-10 border-t border-white/10 pt-5 text-center text-xs leading-5 text-slate-500">Headlines and summaries are attributed to their publishers. Verify consequential claims with the original source.</p>
     </section>
   </div>;

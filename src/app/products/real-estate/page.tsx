@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Shield, Building2, Eye, Lock, Globe, BarChart2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata = {
   title: "ATR Property Trust | Real Estate Intelligence & Portfolio Security | GEM Enterprise",
@@ -46,7 +47,17 @@ export default function ATRPropertyTrustPage() {
         </div>
       </section>
 
-      {/* TITLE SECURITY FEATURE */}
+            {/* — CLIENT VIDEO — */}
+      <section className="pt-24 container mx-auto px-6 max-w-7xl">
+        <AutoplayVideo
+          src="/images/platform/product-realestate.mp4"
+          poster="/images/platform/product-realestate.jpg"
+          label="Real-estate advisor guiding clients through property options"
+          className="aspect-video w-full rounded-2xl object-cover"
+        />
+      </section>
+
+{/* TITLE SECURITY FEATURE */}
       <section className="py-24 container mx-auto px-6 max-w-7xl">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           <div className="relative rounded-2xl overflow-hidden h-[420px]">
@@ -75,14 +86,6 @@ export default function ATRPropertyTrustPage() {
           <div className="text-center mb-16">
             <h2 className="text-4xl font-black text-white mb-4">The Real Estate Fraud Threat Is Growing</h2>
             <p className="text-slate-400 max-w-2xl mx-auto leading-relaxed">Property fraud, deed theft, wire fraud at closing, and title manipulation are among the fastest-growing financial crimes targeting high-value real estate.</p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
-            {[{v:"$446M+",l:"Lost to real estate wire fraud in the US — FBI IC3 2024"},{v:"85%",l:"Of title fraud victims had no active deed monitoring in place"},{v:"48 hrs",l:"Average window for fraudulent deed transfer to be recorded before discovery"}].map((s,i)=>(
-              <div key={i} className="bg-background/60 border border-white/10 rounded-xl p-8 text-center">
-                <div className="text-4xl font-black text-amber-400 mb-3">{s.v}</div>
-                <div className="text-slate-400 text-sm leading-relaxed">{s.l}</div>
-              </div>
-            ))}
           </div>
           {/* Fraud visual */}
           <div className="relative rounded-2xl overflow-hidden h-72">

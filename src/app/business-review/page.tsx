@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -177,6 +178,7 @@ export default async function BusinessReviewPage({ searchParams }: PageProps) {
           </div>
         </div>
       </section>
+            <section className="mx-auto max-w-6xl px-6 pb-16"><AutoplayVideo src="/images/platform/business-review.mp4" poster="/images/platform/business-review.jpg" label="Business security review consultation and findings presentation" className="aspect-video w-full rounded-2xl object-cover" /></section>
 
       <section className="mx-auto max-w-6xl px-6 py-14">
         <div className="mb-8 max-w-3xl">

@@ -13,12 +13,11 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { StorefrontProductGrid } from "@/components/store/StorefrontProductGrid";
+import { StorefrontProductGrid } from "@/components/store/StorefrontProductGrid";import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import { storefrontDefinitions, storefrontProducts } from "@/lib/storefrontCatalog";
 import { TIKTOK_MAIN_STORE_URL } from "@/lib/storefrontDestinations";
 import {
   catalogueRelianceNotice,
-  publicStorefrontStatus,
 } from "@/lib/storefrontPresentation";
 
 export const metadata: Metadata = {
@@ -96,7 +95,7 @@ export default function StorePage() {
         </div>
       </section>
 
-      <section className="border-b border-white/10 bg-white/[0.02] py-8">
+      <section className="container mx-auto max-w-7xl px-6 py-12"><AutoplayVideo src="/images/platform/digital-hub.mp4" poster="/images/platform/digital-hub.jpg" label="Browsing the GEM digital catalogue and enquiry channels" className="aspect-video w-full rounded-2xl object-cover" /></section><section className="border-b border-white/10 bg-white/[0.02] py-8">
         <div className="container mx-auto grid max-w-7xl gap-4 px-6 sm:grid-cols-2 lg:grid-cols-4">
           {trustItems.map(({ icon: Icon, title, text }) => (
             <article key={title} className="rounded-2xl border border-white/10 bg-black/10 p-5">
@@ -125,9 +124,6 @@ export default function StorePage() {
 
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {storefrontDefinitions.map((storefront) => {
-            const count = storefrontProducts.filter((product) =>
-              product.storefronts.includes(storefront.slug),
-            ).length;
             const externalUrl =
               storefront.slug === "tiktok" ? TIKTOK_MAIN_STORE_URL : storefront.externalUrl;
             const externalLabel =
@@ -138,25 +134,10 @@ export default function StorePage() {
                 key={storefront.slug}
                 className="rounded-3xl border border-white/10 bg-white/[0.025] p-6 transition-all hover:border-cyan-400/40 hover:bg-white/[0.045]"
               >
-                <Badge className="rounded-full border border-amber-400/30 bg-amber-400/10 text-amber-200">
-                  {publicStorefrontStatus(storefront)}
-                </Badge>
                 <h3 className="mt-5 text-2xl font-bold text-white">{storefront.name}</h3>
                 <p className="mt-3 min-h-24 text-sm leading-relaxed text-slate-400">
                   {storefront.description} Availability and transaction readiness require separate verification.
                 </p>
-                <div className="mt-5 grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                    <div className="text-xs uppercase tracking-widest text-slate-500">Items shown</div>
-                    <div className="mt-2 text-2xl font-black text-white">{count}</div>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                    <div className="text-xs uppercase tracking-widest text-slate-500">Categories</div>
-                    <div className="mt-2 text-2xl font-black text-white">
-                      {Math.max(storefront.categories.length - 1, 0)}
-                    </div>
-                  </div>
-                </div>
                 <div className="mt-6 grid gap-3">
                   <Button asChild className="bg-cyan-400 font-semibold text-black hover:bg-cyan-300">
                     <Link href={`/store/${storefront.slug}`}>

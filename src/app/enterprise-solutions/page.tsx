@@ -14,6 +14,7 @@ import { platformOrigins } from "@/lib/platform-origins";
 import { PlatformAccessDirectory } from "@/components/home/PlatformAccessDirectory";
 import { foundingBusinessReviewOffer } from "@/lib/market/launchOffer";
 import { buildBusinessReviewCampaignUrl } from "@/lib/market/gtmActivation";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata: Metadata = {
   title: "Enterprise Solutions",
@@ -128,7 +129,7 @@ export default function EnterpriseSolutionsPage() {
         </div>
       </section>
 
-      <PlatformAccessDirectory />
+      <section className="mx-auto max-w-6xl px-6 pt-16"><AutoplayVideo src="/images/platform/enterprise-solutions.mp4" poster="/images/platform/enterprise-solutions.jpg" label="Enterprise team configuring a client workspace and reviewing readiness" className="aspect-video w-full rounded-2xl object-cover" /></section><PlatformAccessDirectory />
 
       <section className="mx-auto max-w-6xl px-6 py-20">
         <div className="max-w-3xl">

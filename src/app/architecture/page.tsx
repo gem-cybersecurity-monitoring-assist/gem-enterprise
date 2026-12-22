@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import {
   ArrowRight,
   Database,
@@ -137,6 +138,7 @@ export default function ArchitecturePage() {
         </div>
       </section>
 
+      <section className="container mx-auto max-w-screen-2xl px-6"><AutoplayVideo src="/images/platform/architecture.mp4" poster="/images/platform/architecture.jpg" label="Engineers reviewing platform architecture with the client" className="aspect-video w-full rounded-2xl object-cover" /></section>
       <section className="container mx-auto max-w-screen-2xl px-6 py-24">
         <div className="mb-14 max-w-3xl">
           <h2 className="text-4xl font-bold text-white md:text-5xl">

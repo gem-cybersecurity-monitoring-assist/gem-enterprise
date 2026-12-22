@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import { ArrowRight, CheckCircle2, ShieldCheck, FileCheck2, LockKeyhole, Activity } from "lucide-react";
 
 export const metadata = {
@@ -74,6 +75,7 @@ export default function GetStartedPage() {
           </div>
         </div>
       </section>
+            <section className="mx-auto max-w-7xl px-6 pb-16"><AutoplayVideo src="/images/platform/get-started.mp4" poster="/images/platform/get-started.jpg" label="Advisor guiding a client through onboarding and workspace setup" className="aspect-video w-full rounded-2xl object-cover" /></section>
 
       <section className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-3">

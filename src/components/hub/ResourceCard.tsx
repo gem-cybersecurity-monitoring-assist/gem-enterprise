@@ -17,7 +17,7 @@ interface ResourceCardProps {
 }
 
 export function ResourceCard({ resource, compact = false }: ResourceCardProps) {
-  const { title, kind, topic, summary, date, pages, gated, featured } = resource;
+  const { title, kind, topic, summary, gated, featured } = resource;
 
   return (
     <article
@@ -62,10 +62,6 @@ export function ResourceCard({ resource, compact = false }: ResourceCardProps) {
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/[0.05] pt-3 text-[11px] text-white/45">
         <div className="flex items-center gap-2">
           <span>{topic}</span>
-          <span className="opacity-40">·</span>
-          <span>{date}</span>
-          <span className="opacity-40">·</span>
-          <span>{pages}p</span>
         </div>
         <span className="inline-flex items-center gap-1 font-medium text-primary/80">
           {gated ? (

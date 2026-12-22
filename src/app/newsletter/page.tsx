@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import {
   ArrowLeft,
   ArrowRight,
@@ -89,6 +90,7 @@ export default function NewsletterPage() {
           <NewsletterSignupForm />
         </div>
       </section>
+    <section className="px-5 pb-16 sm:px-8"><div className="mx-auto max-w-6xl"><AutoplayVideo src="/images/platform/about-team.mp4" poster="/images/platform/about-team.jpg" label="GEM team preparing client insights and updates" className="aspect-video w-full rounded-2xl object-cover" /></div></section>
     </main>
   );
 }

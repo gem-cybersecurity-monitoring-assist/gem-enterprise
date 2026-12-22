@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import { ArrowRight, CheckCircle2, Fingerprint, House, MailWarning, ShieldCheck } from "lucide-react";
+
 
 export const metadata: Metadata = {
   title: "Personal & Family Security | GEM",
@@ -52,7 +54,7 @@ export default function PersonalSecurityPage() {
           </div>
         </div>
       </section>
-      <section className="mx-auto max-w-7xl px-6 py-20 md:py-24">
+      <section className="mx-auto max-w-7xl px-6 pt-16 md:pt-20">         <AutoplayVideo src="/images/platform/personal-security.mp4" poster="/images/platform/personal-security.jpg" label="Advisor helping a client secure their accounts and devices" className="aspect-video w-full rounded-2xl object-cover" />       </section>       <section className="mx-auto max-w-7xl px-6 py-20 md:py-24">
         <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">Choose your priority</p><h2 className="mt-4 text-3xl font-bold tracking-tight text-white md:text-4xl">Practical protection, one step at a time.</h2><p className="mt-4 leading-7 text-slate-400">Start with the concern you want to address. The next step is to clarify the need and available support—not to buy a package blindly.</p></div>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {pathways.map((pathway) => { const Icon = pathway.icon; return <article key={pathway.number} className="rounded-2xl border border-white/10 bg-white/[0.025] p-6 transition hover:border-cyan-300/30 md:p-7"><div className="flex items-center justify-between"><span className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-cyan-200"><Icon className="h-5 w-5" aria-hidden="true" /></span><span className="font-mono text-xs text-slate-500">{pathway.number}</span></div><h3 className="mt-6 text-xl font-bold text-white">{pathway.title}</h3><p className="mt-3 min-h-24 text-sm leading-6 text-slate-400">{pathway.description}</p><ul className="mt-5 space-y-3 border-t border-white/10 pt-5">{pathway.outcomes.map((outcome) => <li key={outcome} className="flex gap-2 text-sm text-slate-300"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />{outcome}</li>)}</ul></article>; })}

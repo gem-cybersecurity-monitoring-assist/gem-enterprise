@@ -4,6 +4,7 @@ import { HubSectionHeader } from "@/components/hub/HubSectionHeader";
 import { CircleCard } from "@/components/hub/CircleCard";
 import { AccessRequestCTA } from "@/components/hub/AccessRequestCTA";
 import { CIRCLES } from "@/lib/hub/mock-data";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
 export const metadata: Metadata = {
   title: "Strategic Circles",
@@ -38,6 +39,17 @@ export default function CirclesPage() {
             eyebrow="Strategic Circles"
             title={<>Private working groups for serious principals</>}
             description="Strategic Circles replace generic groups. Each is a focused, credentialled working group of senior members advancing a specific domain — with a Chair, a working cadence, and an on-record posture."
+          />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-screen-xl px-4 pt-12 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl border border-white/[0.08]">
+          <AutoplayVideo
+            src="/images/community/circles.mp4"
+            poster="/images/community/circles.jpg"
+            label="Strategic Circle discussion around live dashboards"
+            className="h-[320px] w-full object-cover"
           />
         </div>
       </section>

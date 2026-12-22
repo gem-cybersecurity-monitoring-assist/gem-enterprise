@@ -1,342 +1,202 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import {
-  MapPin,
-  Square,
-  DollarSign,
-  Search,
   Building2,
   Home,
   Factory,
-  Layers,
-  CheckCircle,
-  ClipboardList,
+  Store,
+  Search,
+  Calendar,
+  FileText,
   Key,
   ArrowRight,
+  CheckCircle,
+  Users,
+  ChevronRight,
 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
-const properties = [
+const focusAreas = [
   {
-    id: 1,
-    name: "Riverfront Commercial Tower",
-    type: "Commercial",
-    price: "$2,400,000",
-    sqft: "18,500 sqft",
-    location: "Miami, FL",
-    features: ["Class A Office Space", "River Views", "Parking Structure", "LEED Certified"],
+    icon: Home,
+    title: "Residential Homes",
+    description:
+      "Walk through homes with an agent who helps you weigh space, condition and neighborhood fit against how you actually live.",
+    considerations: ["Space and layout for your needs", "Condition and likely upkeep", "Neighborhood and daily routines"],
   },
   {
-    id: 2,
-    name: "Oakwood Multifamily Complex",
-    type: "Residential",
-    price: "$1,800,000",
-    sqft: "24 units",
-    location: "Austin, TX",
-    features: ["Full Occupancy", "Pool & Gym", "EV Charging", "On-Site Management"],
+    icon: Building2,
+    title: "Commercial Property",
+    description:
+      "Review offices and commercial units together, talking through location, lease terms and how the space supports your plans.",
+    considerations: ["Location and customer access", "Lease or ownership terms", "Fit-out and running costs"],
   },
   {
-    id: 3,
-    name: "Tech Park Office Suite",
-    type: "Commercial",
-    price: "$950,000",
-    sqft: "8,200 sqft",
-    location: "Denver, CO",
-    features: ["Open Floor Plan", "Fiber Internet", "Rooftop Terrace", "Transit Access"],
+    icon: Factory,
+    title: "Industrial and Logistics",
+    description:
+      "Consider warehouses and industrial units with support to check access, specification and operational requirements.",
+    considerations: ["Access for deliveries and staff", "Specification and services", "Operational requirements"],
   },
   {
-    id: 4,
-    name: "Harbor Industrial Unit",
-    type: "Industrial",
-    price: "$680,000",
-    sqft: "12,000 sqft",
-    location: "Houston, TX",
-    features: ["Loading Docks", "32' Clear Height", "Rail Access", "Secured Yard"],
-  },
-  {
-    id: 5,
-    name: "Downtown Mixed-Use Center",
-    type: "Mixed-Use",
-    price: "$3,100,000",
-    sqft: "32,000 sqft",
-    location: "Chicago, IL",
-    features: ["Retail Ground Floor", "Residential Upper", "Corner Location", "High Traffic"],
-  },
-  {
-    id: 6,
-    name: "Sunrise Residential Portfolio",
-    type: "Residential",
-    price: "$1,200,000",
-    sqft: "16 units",
-    location: "Phoenix, AZ",
-    features: ["Turnkey Portfolio", "Strong Cash Flow", "Recent Renovations", "Low Vacancy"],
+    icon: Store,
+    title: "Mixed-Use Property",
+    description:
+      "Explore buildings that combine living and commercial space, and review how each part would be used and managed.",
+    considerations: ["How each space will be used", "Management responsibilities", "Planning and permitted use"],
   },
 ];
 
-const typeBadgeColors: Record<string, string> = {
-  Commercial: "bg-blue-100 text-blue-800 border-blue-200",
-  Residential: "bg-green-100 text-green-800 border-green-200",
-  Industrial: "bg-orange-100 text-orange-800 border-orange-200",
-  "Mixed-Use": "bg-purple-100 text-purple-800 border-purple-200",
-};
-
-const typeIcons: Record<string, React.ReactNode> = {
-  Commercial: <Building2 className="w-4 h-4" />,
-  Residential: <Home className="w-4 h-4" />,
-  Industrial: <Factory className="w-4 h-4" />,
-  "Mixed-Use": <Layers className="w-4 h-4" />,
-};
-
-const howToBuySteps = [
+const steps = [
   {
-    icon: <Search className="w-8 h-8 text-amber-600" />,
-    step: "01",
-    title: "Research",
-    description:
-      "Browse our curated listings, filter by type, location, and budget. Our team provides market analysis and investment projections for every property.",
+    icon: Search,
+    title: "Explore and shortlist",
+    description: "Tell your agent what you need, then review suitable property types and options together before arranging viewings.",
   },
   {
-    icon: <ClipboardList className="w-8 h-8 text-amber-600" />,
-    step: "02",
-    title: "Due Diligence",
-    description:
-      "Review financials, environmental reports, title history, and zoning. ATR coordinates all third-party inspections and legal reviews on your behalf.",
+    icon: Calendar,
+    title: "View together",
+    description: "Walk through properties with your agent, ask questions on the spot, and compare what you see against your priorities.",
   },
   {
-    icon: <Key className="w-8 h-8 text-amber-600" />,
-    step: "03",
-    title: "Close",
-    description:
-      "Execute with confidence. Our closing team handles title transfer, escrow coordination, and post-acquisition onboarding for a seamless experience.",
+    icon: FileText,
+    title: "Review and offer",
+    description: "Go through the details and terms together, then prepare an offer that reflects what you have learned.",
+  },
+  {
+    icon: Key,
+    title: "Complete and move in",
+    description: "Work through the legal and closing steps with guidance, so you know what happens next at each stage.",
   },
 ];
 
-export default function BuyPage() {
-  const [location, setLocation] = useState("");
-  const [propertyType, setPropertyType] = useState("All");
-  const [priceRange, setPriceRange] = useState("Any");
-
-  const filteredProperties = properties.filter((p) => {
-    const matchesLocation =
-      location === "" || p.location.toLowerCase().includes(location.toLowerCase()) || p.name.toLowerCase().includes(location.toLowerCase());
-    const matchesType = propertyType === "All" || p.type === propertyType;
-    return matchesLocation && matchesType;
-  });
-
+export default function ATRBuyPage() {
   return (
-    <div className="min-h-screen bg-white text-[hsl(222,47%,11%)]">
-      {/* Hero */}
-      <section className="relative bg-[hsl(222,47%,11%)] py-24 px-6 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
-          }}
-        />
-        <div className="relative max-w-6xl mx-auto text-center">
-          <p className="text-amber-600 text-xs tracking-widest uppercase mb-4 font-semibold">Buy</p>
-          <h1
-            className="text-5xl md:text-6xl font-bold text-white mb-6"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Find Your Investment Property
+    <div className="min-h-screen bg-[#0a1628] text-white">
+      <section className="bg-gradient-to-b from-[#0f2040] to-[#0a1628] py-20">
+        <div className="mx-auto max-w-7xl px-6 text-center">
+          <Badge className="mb-6 border-amber-400/30 bg-amber-400/10 text-amber-300">
+            <Users className="mr-2 h-4 w-4" /> Agent-guided buying support
+          </Badge>
+          <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-tight md:text-6xl">
+            Buy Property <span className="text-amber-400">with an Agent Beside You</span>
           </h1>
-          <p className="text-slate-300 text-xl max-w-2xl mx-auto">
-            Access exclusive commercial, residential, and industrial properties curated for serious investors.
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-300">
+            Explore property types with an agent, compare what fits your goals, and
+            prepare for viewings and offers with support at each step, from the first
+            walk-through to the final signature.
           </p>
-        </div>
-      </section>
-
-      {/* Search Filters */}
-      <section className="bg-[#f8fafc] border-b border-slate-200 py-8 px-6 sticky top-0 z-10 shadow-sm">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col md:flex-row gap-4 items-end">
-            <div className="flex-1">
-              <label className="text-amber-600 text-xs tracking-widest uppercase font-semibold block mb-2">
-                Location or Property Name
-              </label>
-              <div className="relative">
-                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
-                <Input
-                  placeholder="City, state, or property name..."
-                  className="pl-10 bg-white border-slate-200"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="w-full md:w-52">
-              <label className="text-amber-600 text-xs tracking-widest uppercase font-semibold block mb-2">
-                Property Type
-              </label>
-              <select
-                className="w-full h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm text-[hsl(222,47%,11%)] focus:outline-none focus:ring-2 focus:ring-amber-500"
-                value={propertyType}
-                onChange={(e) => setPropertyType(e.target.value)}
-              >
-                <option value="All">All Types</option>
-                <option value="Residential">Residential</option>
-                <option value="Commercial">Commercial</option>
-                <option value="Mixed-Use">Mixed-Use</option>
-                <option value="Industrial">Industrial</option>
-              </select>
-            </div>
-            <div className="w-full md:w-48">
-              <label className="text-amber-600 text-xs tracking-widest uppercase font-semibold block mb-2">
-                Price Range
-              </label>
-              <select
-                className="w-full h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm text-[hsl(222,47%,11%)] focus:outline-none focus:ring-2 focus:ring-amber-500"
-                value={priceRange}
-                onChange={(e) => setPriceRange(e.target.value)}
-              >
-                <option value="Any">Any Price</option>
-                <option value="under1m">Under $1M</option>
-                <option value="1m-2m">$1M – $2M</option>
-                <option value="2m-5m">$2M – $5M</option>
-                <option value="over5m">Over $5M</option>
-              </select>
-            </div>
-            <Button className="bg-amber-600 hover:bg-amber-700 text-white h-10 px-6 shrink-0">
-              <Search className="w-4 h-4 mr-2" />
-              Search
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Button asChild size="lg" className="bg-amber-500 text-slate-950 hover:bg-amber-400">
+              <Link href="/atr/schedule">
+                <Calendar className="mr-2 h-4 w-4" /> Schedule a Viewing
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white/20 bg-transparent text-white hover:bg-white/10">
+              <Link href="/atr/contact">
+                Talk to an Agent <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Property Listings */}
-      <section className="py-16 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
-            <h2
-              className="text-3xl font-bold text-[hsl(222,47%,11%)]"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              Available Properties
-            </h2>
-            <p className="text-slate-500 text-sm">{filteredProperties.length} properties found</p>
-          </div>
-
-          {filteredProperties.length === 0 ? (
-            <div className="text-center py-20 text-slate-400">
-              <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40" />
-              <p className="text-lg">No properties match your search. Try adjusting your filters.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredProperties.map((property) => (
-                <Card
-                  key={property.id}
-                  className="border border-slate-200 hover:shadow-lg transition-shadow duration-300 bg-white overflow-hidden"
-                >
-                  <div className="h-3 bg-gradient-to-r from-amber-500 to-amber-600" />
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <CardTitle
-                        className="text-lg font-semibold text-[hsl(222,47%,11%)] leading-tight"
-                        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                      >
-                        {property.name}
-                      </CardTitle>
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap ${typeBadgeColors[property.type]}`}
-                      >
-                        {typeIcons[property.type]}
-                        {property.type}
-                      </span>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center gap-4 text-sm">
-                      <div className="flex items-center gap-1.5 text-amber-700 font-bold text-lg">
-                        <DollarSign className="w-4 h-4" />
-                        {property.price}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4 text-slate-500 text-sm">
-                      <span className="flex items-center gap-1.5">
-                        <Square className="w-3.5 h-3.5" />
-                        {property.sqft}
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5" />
-                        {property.location}
-                      </span>
-                    </div>
-                    <ul className="space-y-1.5">
-                      {property.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-center gap-2 text-slate-600 text-sm">
-                          <CheckCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                          {feature}
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="flex gap-2 pt-2">
-                      <Button size="sm" className="flex-1 bg-[hsl(222,47%,11%)] hover:bg-[hsl(222,47%,18%)] text-white text-xs">
-                        Request Showing
-                      </Button>
-                      <Button size="sm" variant="outline" className="flex-1 border-slate-200 text-xs">
-                        Learn More
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+      <section className="pb-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <AutoplayVideo
+            src="/images/platform/atr-buy.mp4"
+            poster="/images/platform/atr-buy.jpg"
+            label="Agent guiding buyers through a home and reviewing the offer together"
+            className="aspect-video w-full rounded-2xl object-cover"
+          />
         </div>
       </section>
 
-      {/* How to Buy */}
-      <section className="bg-[#f8fafc] py-20 px-6 border-t border-slate-200">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-amber-600 text-xs tracking-widest uppercase font-semibold mb-3">Process</p>
-            <h2
-              className="text-4xl font-bold text-[hsl(222,47%,11%)]"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              How to Buy
-            </h2>
-            <p className="text-slate-500 mt-4 max-w-xl mx-auto">
-              From discovery to closing, ATR's expert team guides you through every step of your acquisition.
+      <section className="py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-12 text-center">
+            <h2 className="text-3xl font-bold md:text-4xl">Property Focus Areas</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-slate-300">
+              Start from the type of property you are looking for, then review specific
+              options with your agent.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {howToBuySteps.map((step, idx) => (
-              <div key={idx} className="relative">
-                {idx < howToBuySteps.length - 1 && (
-                  <div className="hidden md:block absolute top-10 left-full w-full h-px bg-gradient-to-r from-amber-300 to-transparent z-0" />
-                )}
-                <Card className="relative z-10 border border-slate-200 bg-white p-8 text-center hover:shadow-md transition-shadow">
-                  <div className="flex items-center justify-center w-16 h-16 rounded-full bg-amber-50 mx-auto mb-4">
-                    {step.icon}
-                  </div>
-                  <p className="text-amber-500 text-xs font-bold tracking-widest uppercase mb-2">Step {step.step}</p>
-                  <h3
-                    className="text-xl font-bold text-[hsl(222,47%,11%)] mb-3"
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                  >
-                    {step.title}
-                  </h3>
-                  <p className="text-slate-500 text-sm leading-relaxed">{step.description}</p>
-                </Card>
-              </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            {focusAreas.map((area) => (
+              <Card key={area.title} className="border-white/10 bg-white/5 text-white">
+                <CardHeader>
+                  <area.icon className="mb-3 h-8 w-8 text-amber-400" />
+                  <CardTitle>{area.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-slate-300">{area.description}</p>
+                  <ul className="mt-5 space-y-2">
+                    {area.considerations.map((item) => (
+                      <li key={item} className="flex items-center gap-2 text-sm text-slate-200">
+                        <CheckCircle className="h-4 w-4 shrink-0 text-amber-400" /> {item}
+                      </li>
+                    ))}
+                  </ul>
+                  <Button asChild variant="outline" className="mt-6 border-white/20 bg-transparent text-white hover:bg-white/10">
+                    <Link href="/atr/contact">
+                      Discuss This Focus <ChevronRight className="ml-1 h-4 w-4" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
             ))}
           </div>
-          <div className="text-center mt-12">
-            <Link href="/atr/invest">
-              <Button className="bg-amber-600 hover:bg-amber-700 text-white px-8 h-12">
-                Start Your Search <ArrowRight className="w-4 h-4 ml-2" />
+        </div>
+      </section>
+
+      <section className="bg-[#0f2040]/60 py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-12 text-center">
+            <h2 className="text-3xl font-bold md:text-4xl">How Buying Works</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-slate-300">
+              A guided process, from the first conversation to getting the keys.
+            </p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {steps.map((step) => (
+              <Card key={step.title} className="border-white/10 bg-white/5 text-white">
+                <CardHeader>
+                  <step.icon className="mb-3 h-8 w-8 text-amber-400" />
+                  <CardTitle className="text-lg">{step.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-slate-300">{step.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="rounded-3xl bg-gradient-to-r from-amber-500 to-amber-400 px-8 py-12 text-center text-slate-950">
+            <h2 className="text-3xl font-bold">Ready to Start Looking?</h2>
+            <p className="mx-auto mt-4 max-w-2xl">
+              Tell us what you are hoping to find, and we will plan the viewings and
+              next steps together.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <Button asChild size="lg" className="bg-slate-950 text-white hover:bg-slate-800">
+                <Link href="/atr/schedule">
+                  <Calendar className="mr-2 h-4 w-4" /> Schedule a Viewing
+                </Link>
               </Button>
-            </Link>
+              <Button asChild size="lg" variant="outline" className="border-slate-950/30 bg-transparent text-slate-950 hover:bg-white/20">
+                <Link href="/atr/contact">
+                  Talk to an Agent <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>

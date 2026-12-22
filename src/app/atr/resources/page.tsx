@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import { BookOpen, Calculator, FileText, GraduationCap } from "lucide-react";
 
 const resources = [
@@ -18,6 +19,7 @@ export default function ResourcesPage() {
           <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-600">Education, planning, package information, and GEM-wide guidance remain accessible from one route.</p>
         </div>
       </section>
+      <section className="mx-auto max-w-6xl px-6 pt-14"><AutoplayVideo src="/images/platform/atr-hero.mp4" poster="/images/platform/atr-hero.jpg" label="Alliance Trust Realty walkthrough, review and closing" className="aspect-video w-full rounded-2xl object-cover" /></section>
       <section className="mx-auto grid max-w-6xl gap-6 px-6 py-14 md:grid-cols-2">
         {resources.map(({ icon: Icon, title, text, href }) => (
           <Link key={title} href={href} className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:shadow-lg">

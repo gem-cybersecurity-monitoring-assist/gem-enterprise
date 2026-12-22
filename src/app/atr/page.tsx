@@ -4,8 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
-  Play,
-  Pause,
   ChevronLeft,
   ChevronRight,
   Building2,
@@ -20,8 +18,6 @@ import {
   GraduationCap,
   HomeIcon,
   CheckCircle2,
-  Star,
-  MapPin,
   ShieldCheck,
   FileText,
   Users,
@@ -29,6 +25,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import { Input } from "@/components/ui/input";
 
 // Dynamic imports for client-only widgets
@@ -48,18 +45,33 @@ const TradingViewCalendar = dynamic(
 // ── Data ─────────────────────────────────────────────────────────────────────
 
 const GALLERY = [
-  { emoji: "🏢", title: "Alliance Trust Realty HQ", category: "Corporate Real Estate", badge: "LEED Certified", description: "Main headquarters showcasing sustainable architecture and modern business practices", features: ["Smart building technology", "Energy-efficient systems", "Eco-friendly materials"] },
-  { emoji: "🏬", title: "Commercial Portfolio", category: "Investment Properties", badge: "Green Building", description: "Strategic commercial investments with integrated security and compliance systems", features: ["Advanced security integration", "Compliance monitoring", "Sustainable operations"] },
-  { emoji: "🏘️", title: "Mixed-Use Development", category: "Development Projects", badge: "Carbon Neutral", description: "Innovative mixed-use spaces combining business, residential, and community areas", features: ["Community integration", "Environmental stewardship", "Smart city planning"] },
-  { emoji: "🏭", title: "Technology Integration Hub", category: "Tech Infrastructure", badge: "Renewable Energy", description: "State-of-the-art facility demonstrating our cybersecurity and compliance integration", features: ["24/7 monitoring center", "Compliance testing lab", "Sustainable operations"] },
-  { emoji: "🏢", title: "Sustainable Office Spaces", category: "Office Real Estate", badge: "Zero Waste", description: "Modern office environments designed for productivity and environmental responsibility", features: ["Biophilic design", "Energy optimization", "Employee wellness focus"] },
-  { emoji: "🏘️", title: "Community Development", category: "Community Projects", badge: "Social Impact", description: "Real estate projects that strengthen communities while maintaining profitability", features: ["Affordable housing", "Local economic growth", "Sustainable impact"] },
+  { emoji: "🏢", title: "Corporate Real Estate Review", category: "Corporate Real Estate", badge: "Secure Onboarding", description: "Corporate property discussions supported by structured review and documented next steps.", features: ["Structured review", "Documented process", "Specialist coordination"] },
+  { emoji: "🏬", title: "Commercial Property Focus", category: "Investment Properties", badge: "Reviewed Mandate", description: "Commercial property focus for acquisition review, repositioning discussions, and strategic planning.", features: ["Acquisition review", "Repositioning discussion", "Strategic planning"] },
+  { emoji: "🏘️", title: "Mixed-Use Property Focus", category: "Development Projects", badge: "Coordinated Review", description: "Mixed-use property discussions covering residential, commercial, and community considerations.", features: ["Community considerations", "Residential review", "Commercial review"] },
+  { emoji: "🏭", title: "Technology-Enabled Review", category: "Tech Infrastructure", badge: "Documented Process", description: "Technology-supported property review with clear documentation and coordinated specialist input.", features: ["Secure client access", "Documented review", "Specialist coordination"] },
+  { emoji: "🏢", title: "Office Property Focus", category: "Office Real Estate", badge: "Specialist Network", description: "Office property discussions focused on workplace needs, location review, and long-term planning.", features: ["Workplace needs", "Location review", "Long-term planning"] },
+  { emoji: "🏘️", title: "Community Property Focus", category: "Community Projects", badge: "Transparent Process", description: "Community-focused property discussions with clear process, documented decisions, and coordinated support.", features: ["Clear process", "Documented decisions", "Coordinated support"] },
 ];
 
 const PROPERTIES = [
-  { title: "Downtown Multi-Family Asset", location: "Austin, TX", price: "$2.50M", cap: "7.2% cap rate", type: "Multi-Family", badge: "Featured", img: "https://images.unsplash.com/photo-1460317442991-0ec209397118?auto=format&fit=crop&w=800&q=80", bestFor: "Income-focused investors", desc: "Stabilized multi-family asset positioned for structured investor review, cash-flow analysis, and long-term hold discussion." },
-  { title: "Commercial Office Redevelopment", location: "Dallas, TX", price: "$4.20M", cap: "6.8% cap rate", type: "Commercial", badge: "Opportunity", img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80", bestFor: "Redevelopment strategy", desc: "Commercial building opportunity suitable for acquisition review, repositioning discussions, and strategic real-estate planning." },
-  { title: "Single-Family Rental Portfolio", location: "Houston, TX", price: "$1.80M", cap: "6.5% cap rate", type: "Residential Portfolio", badge: "Available", img: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80", bestFor: "Portfolio expansion", desc: "Curated single-family rental portfolio for investors seeking long-term residential income exposure." },
+  {
+    title: "Multi-Family",
+    img: "https://images.unsplash.com/photo-1460317442991-0ec209397118?auto=format&fit=crop&w=1200&q=80",
+    bestFor: "Income-focused investors",
+    desc: "Multi-family property focus for structured investor review, cash-flow analysis, and long-term hold discussion.",
+  },
+  {
+    title: "Commercial",
+    img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+    bestFor: "Redevelopment strategy",
+    desc: "Commercial property focus for acquisition review, repositioning discussions, and strategic real-estate planning.",
+  },
+  {
+    title: "Residential Portfolio",
+    img: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1200&q=80",
+    bestFor: "Portfolio expansion",
+    desc: "Residential portfolio focus for investors seeking long-term residential income exposure.",
+  },
 ];
 
 const SERVICES = [
@@ -71,10 +83,22 @@ const SERVICES = [
   { icon: GraduationCap, title: "Investor Education", desc: "Educational support to help clients understand property evaluation, financing, and disciplined decision-making.", points: ["Real-estate literacy", "Risk awareness", "Investor orientation guidance"], color: "text-cyan-500", bg: "bg-cyan-500/10" },
 ];
 
-const TESTIMONIALS = [
-  { text: "The structure and clarity helped us understand the opportunity without feeling pushed.", label: "Investor-focused experience" },
-  { text: "The platform feels more secure, more professional, and easier to trust than a generic investment site.", label: "Client trust statement" },
-  { text: "The consultation-first approach made the process clearer before any major decision was made.", label: "Process confidence" },
+const CLIENT_PROCESS = [
+  {
+    icon: ClipboardCheck,
+    title: "Consultation and scope",
+    body: "Engagements begin with a consultation to record objectives, constraints, and the property or portfolio in scope before recommendations are made.",
+  },
+  {
+    icon: FileText,
+    title: "Documented terms",
+    body: "Fees, responsibilities, timelines, and limitations are recorded in writing so both sides work from the same agreed basis.",
+  },
+  {
+    icon: Users,
+    title: "Review checkpoints",
+    body: "Progress, risks, and next steps are reviewed with the client at agreed checkpoints, and decisions are documented before they are acted on.",
+  },
 ];
 
 const FAQ_DATA = [
@@ -86,9 +110,9 @@ const FAQ_DATA = [
 ];
 
 const PROOF = [
-  { icon: TrendingUp, title: "Enterprise Security Overhaul", description: "Complete cybersecurity transformation for a Fortune 500 company, reducing security incidents by 95% and achieving full compliance certification.", client: "Fortune 500 Enterprise", metric: "95% Incident Reduction", color: "cyan" },
-  { icon: Award, title: "Multi-Industry Compliance", description: "Streamlined regulatory compliance across healthcare, finance, and manufacturing sectors, achieving 100% audit success rate.", client: "Multi-Sector Project", metric: "100% Audit Success", color: "emerald" },
-  { icon: BarChart3, title: "Strategic Portfolio Growth", description: "Real estate investment strategy delivering 23% annual returns through strategic acquisitions and portfolio optimization.", client: "Institutional Portfolio", metric: "23% Annual Returns", color: "amber" },
+  { icon: TrendingUp, title: "Secure Client Onboarding", description: "A structured onboarding process designed to clarify goals, documentation, and next steps before a mandate begins.", client: "Client Onboarding", metric: "Secure Process", color: "cyan" },
+  { icon: Award, title: "Reviewed Every Mandate", description: "Each mandate is reviewed for scope, suitability, and documentation before specialist coordination begins.", client: "Mandate Review", metric: "Reviewed Mandate", color: "emerald" },
+  { icon: BarChart3, title: "Documented Transparent Process", description: "Property discussions are supported by clear documentation, coordinated specialists, and transparent process steps.", client: "Transparent Process", metric: "Documented Process", color: "amber" },
 ];
 
 const proofColorMap: Record<string, { border: string; bg: string; text: string; metricBg: string }> = {
@@ -117,8 +141,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function ATRPage() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [galleryIndex, setGalleryIndex] = useState(0);
+    const [galleryIndex, setGalleryIndex] = useState(0);
   const [email, setEmail] = useState("");
 
   const visibleCount = 3;
@@ -130,34 +153,9 @@ export default function ATRPage() {
     <main className="min-h-screen bg-white">
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <section
-        className="relative h-screen w-full overflow-hidden"
-        style={{
-          backgroundImage: "url('https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1920&q=80')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
+      <section className="relative h-screen w-full overflow-hidden">
+        <AutoplayVideo src="/images/platform/atr-hero.mp4" poster="/images/platform/atr-hero.jpg" label="Alliance Trust Realty property walkthrough, portfolio review and closing" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0" style={{ background: "rgba(10,15,30,0.62)" }} />
-
-        {/* Centered video controls */}
-        <div className="absolute inset-0 flex items-center justify-center gap-10 z-10">
-          <button onClick={() => {}} aria-label="Skip back 10 seconds" className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors font-mono text-sm">
-            <ChevronLeft className="w-4 h-4" />
-            10
-          </button>
-          <button
-            onClick={() => setIsPlaying((p) => !p)}
-            aria-label={isPlaying ? "Pause" : "Play"}
-            className="w-16 h-16 rounded-full border-2 border-white/50 hover:border-white flex items-center justify-center bg-white/5 hover:bg-white/15 backdrop-blur-sm transition-all"
-          >
-            {isPlaying ? <Pause className="w-6 h-6 text-white" /> : <Play className="w-6 h-6 text-white ml-0.5" />}
-          </button>
-          <button onClick={() => {}} aria-label="Skip forward 10 seconds" className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors font-mono text-sm">
-            10
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
 
         {/* Bottom-left title overlay */}
         <div className="absolute bottom-12 left-8 lg:left-14 max-w-xl z-10">
@@ -196,17 +194,13 @@ export default function ATRPage() {
             The Evolution of Excellence
           </h2>
           <p className="text-lg text-slate-600 leading-relaxed max-w-3xl">
-            From pioneering cybersecurity solutions to mastering regulatory compliance and real
-            estate investment, The Alliance Enterprise represents the convergence of three critical
-            pillars of modern business success. We combine institutional discipline with
-            client-first design — delivering secure, transparent, and high-conviction investment
-            experiences across every engagement.
+            Alliance Trust Realty brings together cybersecurity awareness, regulatory compliance, and real estate investment review. We combine disciplined review with client-first design — supporting secure, transparent, and documented investment discussions across every engagement.
           </p>
           <div className="grid grid-cols-3 gap-8 mt-14">
             {[
-              { value: "$2.8B+", label: "Assets Under Management" },
-              { value: "23%", label: "Avg. Annual Returns" },
-              { value: "500+", label: "Enterprise Clients" },
+              { value: "Secure", label: "Client Onboarding" },
+              { value: "Reviewed", label: "Every Mandate" },
+              { value: "Coordinated", label: "Specialist Network" },
             ].map((s) => (
               <div key={s.label} className="flex flex-col gap-1 border-l-2 border-amber-400 pl-5">
                 <span
@@ -226,10 +220,10 @@ export default function ATRPage() {
       <section className="py-20 px-6 lg:px-16" style={{ background: "hsl(222,47%,11%)" }}>
         <div className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-10 text-center">
           {[
-            { value: "$2.8B+", label: "Assets Under Management" },
-            { value: "500+", label: "Enterprise Clients" },
-            { value: "99.97%", label: "Compliance Rate" },
-            { value: "23%", label: "Avg. Annual Returns" },
+            { value: "Secure", label: "Client Onboarding" },
+            { value: "Reviewed", label: "Every Mandate" },
+            { value: "Coordinated", label: "Specialist Network" },
+            { value: "Documented", label: "Transparent Process" },
           ].map((stat) => (
             <div key={stat.label} className="flex flex-col items-center gap-2">
               <span className="text-white text-4xl lg:text-5xl font-bold" style={{ fontFamily: "var(--font-serif, 'Playfair Display', serif)" }}>
@@ -257,7 +251,7 @@ export default function ATRPage() {
                 <p className="text-cyan-600 text-xs font-semibold tracking-widest uppercase mb-1">Division 01</p>
                 <h3 className="text-slate-900 text-xl font-semibold mb-1" style={{ fontFamily: "var(--font-serif, 'Playfair Display', serif)" }}>GEM Cybersecurity & Monitoring</h3>
                 <p className="text-slate-500 text-sm mb-3">Advanced threat detection & protection</p>
-                <p className="text-slate-600 text-sm leading-relaxed">Enterprise-grade cybersecurity solutions protecting critical infrastructure with real-time monitoring and rapid incident response.</p>
+                <p className="text-slate-600 text-sm leading-relaxed">Cybersecurity services scoped to the client environment, with monitoring arrangements and incident-response responsibilities documented before activation.</p>
               </div>
               <div className="mt-auto">
                 <Link href="/gem" className="inline-flex items-center gap-2 text-cyan-600 text-sm font-medium hover:gap-3 transition-all duration-200">
@@ -289,7 +283,7 @@ export default function ATRPage() {
                 <p className="text-amber-600 text-xs font-semibold tracking-widest uppercase mb-1">Division 03</p>
                 <h3 className="text-slate-900 text-xl font-semibold mb-1" style={{ fontFamily: "var(--font-serif, 'Playfair Display', serif)" }}>Alliance Trust Realty</h3>
                 <p className="text-slate-500 text-sm mb-3">Strategic real estate investment</p>
-                <p className="text-slate-600 text-sm leading-relaxed">Premium real estate investment strategies delivering consistent returns through data-driven acquisitions and portfolio management.</p>
+                <p className="text-slate-600 text-sm leading-relaxed">Real-estate advisory covering acquisitions, portfolio review, and management decisions documented against agreed objectives.</p>
               </div>
               <div className="mt-auto">
                 <Link href="/atr" className="inline-flex items-center gap-2 text-amber-600 text-sm font-medium hover:gap-3 transition-all duration-200">
@@ -391,13 +385,13 @@ export default function ATRPage() {
         </div>
       </section>
 
-      {/* ── FEATURED PROPERTY LISTINGS ────────────────────────────────────── */}
+      {/* ── PROPERTY FOCUS AREAS ────────────────────────────────────── */}
       <section className="py-24 bg-white" id="properties">
         <div className="container mx-auto px-4">
           <div className="mb-12">
-            <span className="text-emerald-600 font-bold tracking-[0.2em] uppercase text-xs block mb-3">Featured Opportunities</span>
+            <span className="text-emerald-600 font-bold tracking-[0.2em] uppercase text-xs block mb-3">Property Focus</span>
             <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight" style={{ fontFamily: "var(--font-serif, 'Playfair Display', serif)" }}>
-              Property & Investment-Ready Opportunities
+              Property Focus Areas
             </h2>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
@@ -405,29 +399,13 @@ export default function ATRPage() {
               <article key={i} className="group rounded-3xl border border-gray-200 overflow-hidden bg-white shadow-sm hover:shadow-2xl transition-all duration-500">
                 <div className="h-72 bg-cover bg-center relative overflow-hidden" style={{ backgroundImage: `url(${p.img})` }}>
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent" />
-                  <div className="absolute top-5 left-5 z-10">
-                    <span className="px-3 py-1.5 bg-white/90 text-slate-900 text-xs font-bold rounded-full">{p.badge}</span>
-                  </div>
                   <div className="absolute bottom-5 left-5 right-5 z-10 text-white">
-                    <div className="text-[10px] font-bold tracking-[0.2em] uppercase text-slate-200 mb-1">{p.type}</div>
+                    <div className="text-[10px] font-bold tracking-[0.2em] uppercase text-slate-200 mb-1">Property Focus Area</div>
                     <h3 className="text-2xl font-black">{p.title}</h3>
-                    <div className="text-sm text-slate-300 mt-1 flex items-center gap-1">
-                      <MapPin className="h-3 w-3" /> {p.location}
-                    </div>
                   </div>
                 </div>
                 <div className="p-6">
-                  <div className="grid grid-cols-2 gap-3 mb-4">
-                    <div className="bg-gray-50 rounded-xl p-3">
-                      <div className="text-xs text-gray-400">Price</div>
-                      <div className="font-bold text-slate-900">{p.price}</div>
-                    </div>
-                    <div className="bg-gray-50 rounded-xl p-3">
-                      <div className="text-xs text-gray-400">Yield Context</div>
-                      <div className="font-bold text-slate-900">{p.cap}</div>
-                    </div>
-                  </div>
-                  <p className="text-sm text-gray-500 leading-relaxed mb-3">{p.desc}</p>
+                <p className="text-sm text-gray-500 leading-relaxed mb-3">{p.desc}</p>
                   <p className="text-sm text-slate-700 font-semibold mb-5"><strong>Best For:</strong> {p.bestFor}</p>
                   <div className="flex gap-3">
                     <Link href="/atr/invest">
@@ -451,7 +429,7 @@ export default function ATRPage() {
               Investment ROI Calculator
             </h2>
             <p className="text-blue-100 text-lg mt-4 max-w-2xl mx-auto">
-              Calculate potential returns on your real estate investment with our comprehensive analysis tool.
+              Review investment scenarios using inputs you provide. Results depend on those inputs and are not a promise of future performance.
             </p>
           </div>
           <div className="max-w-4xl mx-auto">
@@ -471,7 +449,7 @@ export default function ATRPage() {
               </h2>
             </div>
             <p className="text-gray-500 max-w-md text-right mt-4 md:mt-0">
-              Real-time economic indicators and asset performance data to inform your investment decisions.
+              Economic indicators and asset information, reviewed to inform investment decisions.
             </p>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 h-[600px]">
@@ -502,12 +480,12 @@ export default function ATRPage() {
         </div>
       </section>
 
-      {/* ── PROOF OF CONCEPT ───────────────────────────────────────────────── */}
+      {/* ── PROFESSIONAL PROCESS ───────────────────────────────────────────────── */}
       <section className="py-24 px-6 lg:px-16" style={{ background: "#fafaf8" }}>
         <div className="max-w-6xl mx-auto">
-          <p className="text-amber-600 text-xs font-semibold tracking-widest uppercase mb-5">IMPACT</p>
+          <p className="text-amber-600 text-xs font-semibold tracking-widest uppercase mb-5">OUR APPROACH</p>
           <h2 className="text-slate-900 text-4xl lg:text-5xl mb-14" style={{ fontFamily: "var(--font-serif, 'Playfair Display', serif)" }}>
-            Proven Results
+            A Documented Professional Process
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {PROOF.map((item) => {
@@ -533,24 +511,27 @@ export default function ATRPage() {
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ───────────────────────────────────────────────────── */}
+      {/* ── CLIENT RELATIONSHIP ───────────────────────────────────────────── */}
       <section className="py-24 bg-gray-50">
         <div className="container mx-auto px-4">
           <div className="mb-12">
-            <span className="text-emerald-600 font-bold tracking-[0.2em] uppercase text-xs block mb-3">Client Confidence</span>
+            <span className="text-emerald-600 font-bold tracking-[0.2em] uppercase text-xs block mb-3">
+              Client Relationship
+            </span>
             <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight" style={{ fontFamily: "var(--font-serif, 'Playfair Display', serif)" }}>
-              Built for Trust and Conversion
+              A documented process, agreed in advance
             </h2>
+            <p className="mt-4 max-w-3xl leading-relaxed text-slate-600">
+              Alliance Trust Realty works to a written scope. Clients know what has been agreed, what remains subject to review, and when progress will next be discussed.
+            </p>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
-            {TESTIMONIALS.map((t, i) => (
-              <div key={i} className="bg-white rounded-3xl p-8 border border-gray-200 shadow-sm hover:shadow-lg transition-all">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, j) => <Star key={j} className="h-4 w-4 fill-amber-400 text-amber-400" />)}
-                </div>
-                <p className="text-lg font-semibold text-slate-800 leading-relaxed mb-6">&ldquo;{t.text}&rdquo;</p>
-                <p className="text-sm text-gray-500 font-medium">{t.label}</p>
-              </div>
+            {CLIENT_PROCESS.map((item) => (
+              <article key={item.title} className="bg-white rounded-3xl p-8 border border-gray-200 shadow-sm hover:shadow-lg transition-shadow">
+                <item.icon className="mb-4 h-8 w-8 text-emerald-600" />
+                <h3 className="mb-3 text-xl font-semibold text-slate-900">{item.title}</h3>
+                <p className="leading-relaxed text-slate-600">{item.body}</p>
+              </article>
             ))}
           </div>
         </div>

@@ -20,7 +20,6 @@ import {
 import { tiktokPlanningCategories, tiktokPlanningProducts } from "@/lib/tiktokPlanningCatalog";
 import {
   catalogueRelianceNotice,
-  publicStorefrontStatus,
 } from "@/lib/storefrontPresentation";
 
 type Props = {
@@ -102,23 +101,13 @@ export function StorefrontPage({
           <aside className="rounded-3xl border border-cyan-500/20 bg-white/[0.035] p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="text-xs uppercase tracking-[0.2em] text-slate-500">Public status</div>
+                <div className="text-xs uppercase tracking-[0.2em] text-slate-500">Catalogue</div>
                 <div className="mt-2 text-2xl font-black text-white">
-                  {storefront === "tiktok" ? "Planning catalogue — validation pending" : publicStorefrontStatus(definition)}
+                  Enquiry-led catalogue
                 </div>
               </div>
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-300">
                 <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-              </div>
-            </div>
-            <div className="mt-6 grid grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <div className="text-xs uppercase tracking-widest text-slate-500">Items shown</div>
-                <div className="mt-2 text-3xl font-black text-white">{products.length}</div>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <div className="text-xs uppercase tracking-widest text-slate-500">Categories</div>
-                <div className="mt-2 text-3xl font-black text-white">{Math.max(categories.length - 1, 0)}</div>
               </div>
             </div>
             {hasExternal && (

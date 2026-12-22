@@ -1,0 +1,29 @@
+# Strict build context allowlist: never send .env, local media, private keys,
+# model weights, node_modules, .git or unrelated application files to Docker.
+**
+!package.json
+!pnpm-lock.yaml
+!tsconfig.json
+!scripts/
+scripts/**
+!scripts/video-render-worker.ts
+!src/
+src/**
+!src/lib/
+src/lib/**
+!src/lib/video/
+src/lib/video/**
+!src/lib/video/comfyui.ts
+!src/lib/video/worker-runtime/
+src/lib/video/worker-runtime/**
+!src/lib/video/worker-runtime/*.ts
+!ops/
+ops/**
+!ops/video-render-worker/
+ops/video-render-worker/**
+!ops/video-render-worker/studio/
+ops/video-render-worker/studio/**
+!ops/video-render-worker/studio/studio.mjs
+!ops/video-render-worker/studio/assemble.mjs
+!ops/video-render-worker/studio/monitor.mjs
+!ops/video-render-worker/studio/worker-entrypoint.sh

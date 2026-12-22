@@ -1,0 +1,49 @@
+name: GEM Studio Container Check
+on:
+  pull_request:
+    paths:
+      - 'ops/video-render-worker/studio/**'
+      - '.github/workflows/studio-container-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studio-container-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  editor:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0, same as repo CI
+        with:
+          persist-credentials: false
+      - name: Validate Compose
+        run: docker compose -f ops/video-render-worker/studio/compose.yaml config --quiet
+      - name: Build editor image
+        run: docker build --target editor -t gem-studio-editor:ci -f ops/video-render-worker/studio/Dockerfile .
+      - name: Real local media and monitor tests
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,size=256m,mode=1777 \
+            -v "$PWD/ops/video-render-worker/studio:/tests:ro" \
+            --entrypoint sh gem-studio-editor:ci -ec \
+            'command -v ffmpeg && command -v ffprobe && node --test /tests/studio.test.mjs /tests/assemble.test.mjs /tests/monitor.test.mjs'
+  trusted-worker:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build canonical worker image without credentials
+        run: docker build --target trusted-worker -t gem-studio-trusted-worker:ci -f ops/video-render-worker/studio/Dockerfile .
+      - name: Verify disabled worker and runtime dependency availability
+        run: |
+          set +e
+          docker run --rm --network none --read-only gem-studio-trusted-worker:ci
+          result=$?
+          set -e
+          test "$result" = 78
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=128m,mode=1777 \
+            --entrypoint pnpm gem-studio-trusted-worker:ci exec tsx --version

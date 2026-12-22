@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 import {
   ArrowRight,
   BadgeCheck,
@@ -136,6 +137,7 @@ export default function TokMetricPage() {
           </p>
         </div>
 
+        <div className="mb-16"><AutoplayVideo src="/images/platform/tokmetric.mp4" poster="/images/platform/tokmetric.jpg" label="Creator and advisor reviewing content performance and planning next posts" className="aspect-video w-full rounded-2xl object-cover" /></div>
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {capabilities.map(({ icon: Icon, title, description }) => (
             <article key={title} className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-6">

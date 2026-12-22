@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import {
   TrendingUp,
@@ -10,452 +9,267 @@ import {
   Shield,
   CheckCircle,
   ArrowRight,
-  DollarSign,
-  Percent,
   Calendar,
   Users,
-  Lock,
   FileText,
   ChevronRight,
-  Star,
-  Zap,
   Globe,
+  Home,
+  Factory,
+  Store,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
+import { AutoplayVideo } from "@/components/hub/AutoplayVideo";
 
-// ── Investment Types (from DEVELOPER.md schema) ────────────────────────────────
-
-const INVESTMENT_TYPES = [
+const focusAreas = [
   {
-    id: "fractional",
-    label: "Fractional Ownership",
-    icon: Layers,
-    color: "amber",
-    minInvestment: 25000,
-    targetReturn: "8–12%",
-    term: "3–7 years",
-    description:
-      "Own a percentage stake in a specific property. Receive proportional rental income and appreciation. Ideal for portfolio diversification across multiple assets.",
-    features: [
-      "5%–49% ownership stakes",
-      "Monthly rental income distributions",
-      "Proportional appreciation on sale",
-      "Title deed protection included",
-      "Quarterly portfolio reporting",
-    ],
-    badge: "Most Popular",
-  },
-  {
-    id: "full_ownership",
-    label: "Full Ownership",
     icon: Building2,
-    color: "cyan",
-    minInvestment: 500000,
-    targetReturn: "7–10%",
-    term: "Indefinite",
+    title: "Commercial Property",
     description:
-      "Direct, 100% ownership of a property managed by Alliance Trust Realty. Includes full property management, compliance monitoring, and title security services.",
-    features: [
-      "100% property ownership",
-      "Full property management",
-      "GEM security integration",
-      "Compliance & title monitoring",
-      "Direct sale rights",
-    ],
-    badge: "Full Control",
+      "Review offices, retail units and other commercial property with an advisor, and talk through tenants, leases and management before you decide.",
+    considerations: ["Lease terms and tenant quality", "Management responsibilities", "Location and local demand"],
   },
   {
-    id: "fund",
-    label: "ATR Real Estate Fund",
+    icon: Home,
+    title: "Residential Property",
+    description:
+      "Explore homes and apartment buildings as a long-term holding, with a clear conversation about upkeep, letting and your timeline.",
+    considerations: ["Condition and maintenance", "Letting and management options", "Your holding timeline"],
+  },
+  {
+    icon: Factory,
+    title: "Industrial and Logistics",
+    description:
+      "Consider warehouses and industrial units, and review access, specification and occupier needs together before committing.",
+    considerations: ["Access and specification", "Occupier requirements", "Lease structure"],
+  },
+  {
+    icon: Store,
+    title: "Mixed-Use and Development",
+    description:
+      "Look at mixed-use buildings and development opportunities with support to weigh planning, costs and risk at each stage.",
+    considerations: ["Planning position", "Costs and contingencies", "Delivery risk"],
+  },
+];
+
+const steps = [
+  {
+    title: "Start the conversation",
+    description: "Talk through your goals, timeline and comfort with risk so any property review starts from what matters to you.",
+  },
+  {
+    title: "Review the options",
+    description: "Compare property types and individual opportunities together, including costs, management and exit considerations.",
+  },
+  {
+    title: "Decide with clear terms",
+    description: "Review the documents and terms in plain language before you commit, and ask questions until the decision feels informed.",
+  },
+  {
+    title: "Monitor and adjust",
+    description: "Keep reviewing progress with your advisor and revisit the plan as your goals or circumstances change.",
+  },
+];
+
+const features = [
+  {
+    icon: Layers,
+    title: "Diversification, discussed",
+    description: "Spread exposure across property types and strategies rather than relying on a single asset, and review the balance together.",
+  },
+  {
     icon: BarChart3,
-    color: "emerald",
-    minInvestment: 100000,
-    targetReturn: "9–14%",
-    term: "5–10 years",
-    description:
-      "Pooled investment fund across a curated portfolio of ATR-managed properties. Professional fund management with quarterly distributions and annual audits.",
-    features: [
-      "Diversified property portfolio",
-      "Professional fund management",
-      "Quarterly cash distributions",
-      "Annual independent audits",
-      "SEC-compliant structure",
-    ],
-    badge: "Best Returns",
+    title: "Clear reporting",
+    description: "Follow portfolio updates and discuss income, costs and next steps in plain language, without jargon.",
   },
   {
-    id: "reit",
-    label: "ATR REIT",
+    icon: Shield,
+    title: "Risk, discussed openly",
+    description: "Property values and income can go down as well as up. Risks are talked through before decisions, not buried in small print.",
+  },
+  {
     icon: Globe,
-    color: "purple",
-    minInvestment: 10000,
-    targetReturn: "6–9%",
-    term: "Liquid",
-    description:
-      "Publicly structured Real Estate Investment Trust with quarterly redemption windows. Lowest minimum investment — ideal for first-time real estate investors.",
-    features: [
-      "Lowest entry point ($10K min)",
-      "Quarterly redemption windows",
-      "Pass-through tax treatment",
-      "Diversified 50+ property portfolio",
-      "Monthly distribution checks",
-    ],
-    badge: "Low Entry",
+    title: "Local knowledge",
+    description: "Review locations and local demand with people who can explain the context behind a property, not just its headline.",
+  },
+  {
+    icon: FileText,
+    title: "Documents explained",
+    description: "Leases, contracts and reports are walked through with you so you understand what you are agreeing to.",
+  },
+  {
+    icon: Users,
+    title: "A person to talk to",
+    description: "Questions about your portfolio go to an advisor who knows your goals, not just a dashboard.",
   },
 ];
 
-const PROCESS_STEPS = [
-  { step: "01", title: "KYC Verification", icon: Shield, desc: "Complete identity and accreditation verification. Our compliance team reviews within 24 hours." },
-  { step: "02", title: "Select Investment Type", icon: Layers, desc: "Choose from fractional, full ownership, fund, or REIT based on your goals and minimum requirements." },
-  { step: "03", title: "Property Selection", icon: Building2, desc: "Browse our curated portfolio or request custom deal flow. Review cap rates, title reports, and due diligence packages." },
-  { step: "04", title: "Investment Agreement", icon: FileText, desc: "Sign digital investment agreements with e-signature. All documents are compliance-audited and title-protected." },
-  { step: "05", title: "Fund & Close", icon: DollarSign, desc: "Wire funds or ACH transfer. Escrow managed by licensed title company. Close in as little as 5 business days." },
-  { step: "06", title: "Active Management", icon: TrendingUp, desc: "Receive monthly statements, distribution checks, and real-time dashboard access to your portfolio." },
-];
-
-const STATS = [
-  { value: "$2.8B+", label: "Total AUM", icon: DollarSign, color: "text-amber-400" },
-  { value: "23%", label: "Avg Annual Return", icon: TrendingUp, color: "text-emerald-400" },
-  { value: "500+", label: "Active Investors", icon: Users, color: "text-cyan-400" },
-  { value: "99.97%", label: "Distribution Rate", icon: Percent, color: "text-purple-400" },
-];
-
-const COLOR_MAP: Record<string, { ring: string; bg: string; text: string; badge: string }> = {
-  amber:  { ring: "border-amber-400/50",   bg: "bg-amber-400/10",   text: "text-amber-400",   badge: "bg-amber-400/20 text-amber-400 border-amber-400/30" },
-  cyan:   { ring: "border-cyan-400/50",    bg: "bg-cyan-400/10",    text: "text-cyan-400",    badge: "bg-cyan-400/20 text-cyan-400 border-cyan-400/30" },
-  emerald:{ ring: "border-emerald-400/50", bg: "bg-emerald-400/10", text: "text-emerald-400", badge: "bg-emerald-400/20 text-emerald-400 border-emerald-400/30" },
-  purple: { ring: "border-purple-400/50",  bg: "bg-purple-400/10",  text: "text-purple-400",  badge: "bg-purple-400/20 text-purple-400 border-purple-400/30" },
-};
-
-function fmt(n: number) {
-  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `$${(n / 1_000).toFixed(0)}K`;
-  return `$${n}`;
-}
-
-// ── Calculator ────────────────────────────────────────────────────────────────
-
-function Calculator() {
-  const [amount, setAmount] = useState("100000");
-  const [rate, setRate] = useState("9");
-  const [years, setYears] = useState("5");
-
-  const principal = parseFloat(amount.replace(/,/g, "")) || 0;
-  const annualRate = parseFloat(rate) / 100 || 0;
-  const termYears = parseFloat(years) || 0;
-
-  const totalReturn = principal * Math.pow(1 + annualRate, termYears) - principal;
-  const totalValue = principal + totalReturn;
-  const monthlyIncome = (principal * annualRate) / 12;
-
+export default function ATRInvestPage() {
   return (
-    <div className="glass-panel rounded-2xl border border-border/40 p-6 lg:p-8">
-      <div className="mb-6 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-400/10">
-          <BarChart3 className="h-5 w-5 text-amber-400" />
-        </div>
-        <div>
-          <h3 className="font-semibold text-foreground">Investment Calculator</h3>
-          <p className="text-xs text-muted-foreground">Estimate your returns</p>
-        </div>
-      </div>
-
-      <div className="space-y-4 mb-6">
-        <div>
-          <label className="text-[10px] font-mono text-muted-foreground mb-1.5 block">INVESTMENT AMOUNT</label>
-          <div className="relative">
-            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              type="number"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="pl-8 bg-card border-border/40 font-mono"
-              placeholder="100000"
-            />
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-[10px] font-mono text-muted-foreground mb-1.5 block">ANNUAL RETURN %</label>
-            <div className="relative">
-              <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
-              <Input
-                type="number"
-                value={rate}
-                onChange={(e) => setRate(e.target.value)}
-                className="pl-7 bg-card border-border/40 font-mono"
-                min="1" max="30"
-              />
-            </div>
-          </div>
-          <div>
-            <label className="text-[10px] font-mono text-muted-foreground mb-1.5 block">TERM (YEARS)</label>
-            <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
-              <Input
-                type="number"
-                value={years}
-                onChange={(e) => setYears(e.target.value)}
-                className="pl-7 bg-card border-border/40 font-mono"
-                min="1" max="30"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <Separator className="mb-6 border-border/40" />
-
-      <div className="grid grid-cols-3 gap-4">
-        <div className="text-center">
-          <p className="text-lg font-bold text-amber-400">{fmt(Math.round(totalValue))}</p>
-          <p className="text-[10px] font-mono text-muted-foreground mt-0.5">Total Value</p>
-        </div>
-        <div className="text-center border-x border-border/30">
-          <p className="text-lg font-bold text-emerald-400">{fmt(Math.round(totalReturn))}</p>
-          <p className="text-[10px] font-mono text-muted-foreground mt-0.5">Total Gain</p>
-        </div>
-        <div className="text-center">
-          <p className="text-lg font-bold text-cyan-400">{fmt(Math.round(monthlyIncome))}/mo</p>
-          <p className="text-[10px] font-mono text-muted-foreground mt-0.5">Monthly Income</p>
-        </div>
-      </div>
-
-      <p className="mt-4 text-center text-[9px] font-mono text-muted-foreground/50">
-        *Illustrative projections only. Past performance does not guarantee future results.
-      </p>
-    </div>
-  );
-}
-
-// ── Page ───────────────────────────────────────────────────────────────────────
-
-export default function InvestPage() {
-  const [selectedType, setSelectedType] = useState("fractional");
-
-  return (
-    <div className="min-h-screen bg-background">
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden border-b border-border/40 cyber-grid">
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-400/8 via-transparent to-emerald-400/5" />
-        <div className="relative mx-auto max-w-7xl px-6 py-16 lg:py-20">
-          <div className="mb-4 flex flex-wrap gap-2">
-            <Badge className="font-mono text-[10px] bg-amber-400/20 text-amber-400 border border-amber-400/30">
-              INVESTMENT PLATFORM
-            </Badge>
-            <Badge variant="outline" className="font-mono text-[10px]">
-              ACCREDITED INVESTORS · SEC COMPLIANT
-            </Badge>
-          </div>
-          <h1 className="mb-4 text-4xl font-bold tracking-tight lg:text-5xl">
-            <span className="text-foreground">Alliance Trust</span>
-            <span className="text-amber-400"> Investment Platform</span>
+    <div className="min-h-screen bg-[#0a1628] text-white">
+      <section className="bg-gradient-to-b from-[#0f2040] to-[#0a1628] py-20">
+        <div className="mx-auto max-w-7xl px-6 text-center">
+          <Badge className="mb-6 border-amber-400/30 bg-amber-400/10 text-amber-300">
+            <Users className="mr-2 h-4 w-4" /> Advisor-led investment conversations
+          </Badge>
+          <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-tight md:text-6xl">
+            Invest in Real Estate <span className="text-amber-400">with an Advisor Beside You</span>
           </h1>
-          <p className="mb-8 max-w-2xl text-muted-foreground">
-            Institutional-grade real estate investment vehicles — from fractional stakes to full ownership
-            and SEC-compliant REITs. Backed by GEM-grade cybersecurity and compliance oversight.
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-300">
+            Review property opportunities with a person who knows your goals. Talk through
+            income, costs, management and risk before you decide, and keep reviewing the
+            plan together as things change.
           </p>
-
-          {/* Stats */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 max-w-2xl">
-            {STATS.map((s) => {
-              const Icon = s.icon;
-              return (
-                <div key={s.label} className="glass-panel rounded-xl border border-border/40 p-4 text-center">
-                  <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
-                  <p className="text-[10px] font-mono text-muted-foreground mt-0.5">{s.label}</p>
-                </div>
-              );
-            })}
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Button asChild size="lg" className="bg-amber-500 text-slate-950 hover:bg-amber-400">
+              <Link href="/atr/contact">
+                Talk to an Advisor <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white/20 bg-transparent text-white hover:bg-white/10">
+              <Link href="/atr/schedule">
+                <Calendar className="mr-2 h-4 w-4" /> Schedule a Conversation
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-6 py-12 space-y-16">
+      <section className="pb-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <AutoplayVideo
+            src="/images/platform/atr-invest.mp4"
+            poster="/images/platform/atr-invest.jpg"
+            label="Advisor reviewing an investment portfolio with clients"
+            className="aspect-video w-full rounded-2xl object-cover"
+          />
+        </div>
+      </section>
 
-        {/* ── Investment Types ── */}
-        <section>
-          <div className="mb-8 text-center">
-            <Badge variant="outline" className="mb-3 font-mono text-[10px] border-amber-400/40 text-amber-400">INVESTMENT VEHICLES</Badge>
-            <h2 className="text-3xl font-bold text-foreground mb-3">Choose Your Investment Type</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
-              Four distinct structures to match your capital goals, liquidity needs, and risk tolerance.
+      <section className="py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-12 text-center">
+            <h2 className="text-3xl font-bold md:text-4xl">Property Focus Areas</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-slate-300">
+              Start from the type of property that fits your goals, then review specific
+              opportunities with your advisor.
             </p>
           </div>
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {INVESTMENT_TYPES.map((t) => {
-              const Icon = t.icon;
-              const c = COLOR_MAP[t.color];
-              const isSelected = selectedType === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setSelectedType(t.id)}
-                  className={`text-left rounded-2xl border-2 p-6 transition-all duration-200 ${
-                    isSelected ? `${c.ring} ${c.bg}` : "border-border/40 glass-panel hover:border-border"
-                  }`}
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className={`flex h-11 w-11 items-center justify-center rounded-xl border ${isSelected ? `${c.ring} bg-background/60` : "border-border/40 bg-muted/30"}`}>
-                      <Icon className={`h-5 w-5 ${isSelected ? c.text : "text-muted-foreground"}`} />
-                    </div>
-                    <Badge className={`font-mono text-[9px] border ${isSelected ? c.badge : "bg-muted/30 text-muted-foreground border-border"}`}>
-                      {t.badge}
-                    </Badge>
-                  </div>
-                  <p className={`font-bold text-sm mb-1 ${isSelected ? "text-foreground" : "text-foreground/80"}`}>{t.label}</p>
-                  <div className="flex flex-col gap-1 text-[10px] font-mono text-muted-foreground">
-                    <span>Min: <span className={isSelected ? c.text : ""}>{fmt(t.minInvestment)}</span></span>
-                    <span>Return: <span className={isSelected ? c.text : ""}>{t.targetReturn}</span></span>
-                    <span>Term: <span className={isSelected ? c.text : ""}>{t.term}</span></span>
-                  </div>
-                </button>
-              );
-            })}
+          <div className="grid gap-6 md:grid-cols-2">
+            {focusAreas.map((area) => (
+              <Card key={area.title} className="border-white/10 bg-white/5 text-white">
+                <CardHeader>
+                  <area.icon className="mb-3 h-8 w-8 text-amber-400" />
+                  <CardTitle>{area.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-slate-300">{area.description}</p>
+                  <ul className="mt-5 space-y-2">
+                    {area.considerations.map((item) => (
+                      <li key={item} className="flex items-center gap-2 text-sm text-slate-200">
+                        <CheckCircle className="h-4 w-4 shrink-0 text-amber-400" /> {item}
+                      </li>
+                    ))}
+                  </ul>
+                  <Button asChild variant="outline" className="mt-6 border-white/20 bg-transparent text-white hover:bg-white/10">
+                    <Link href="/atr/contact">
+                      Discuss This Focus <ChevronRight className="ml-1 h-4 w-4" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
           </div>
+        </div>
+      </section>
 
-          {/* Selected type detail */}
-          {(() => {
-            const t = INVESTMENT_TYPES.find((t) => t.id === selectedType)!;
-            const Icon = t.icon;
-            const c = COLOR_MAP[t.color];
-            return (
-              <div className={`mt-6 glass-panel rounded-2xl border-2 ${c.ring} p-8`}>
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-                  <div>
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className={`flex h-12 w-12 items-center justify-center rounded-xl border-2 ${c.ring} ${c.bg}`}>
-                        <Icon className={`h-6 w-6 ${c.text}`} />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-lg text-foreground">{t.label}</h3>
-                        <p className={`text-xs font-mono ${c.text}`}>{t.targetReturn} target · {t.term}</p>
-                      </div>
-                    </div>
-                    <p className="text-muted-foreground mb-6 leading-relaxed">{t.description}</p>
-                    <div className="flex gap-3">
-                      <Link href="/get-started">
-                        <Button className={`bg-amber-500 hover:bg-amber-400 text-black font-semibold gap-2`}>
-                          Get Started <ArrowRight className="h-4 w-4" />
-                        </Button>
-                      </Link>
-                      <Link href="/atr/properties">
-                        <Button variant="outline" className="border-border/60">Browse Properties</Button>
-                      </Link>
-                    </div>
+      <section className="bg-[#0f2040]/60 py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-12 text-center">
+            <h2 className="text-3xl font-bold md:text-4xl">How It Works</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-slate-300">
+              A guided process, from the first conversation to ongoing reviews.
+            </p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {steps.map((step, index) => (
+              <Card key={step.title} className="border-white/10 bg-white/5 text-white">
+                <CardHeader>
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-amber-500 font-bold text-slate-950">
+                    {index + 1}
                   </div>
-                  <div>
-                    <p className="text-xs font-mono text-muted-foreground mb-3 uppercase tracking-wider">What's Included</p>
-                    <ul className="space-y-2.5">
-                      {t.features.map((f) => (
-                        <li key={f} className="flex items-center gap-2.5 text-sm text-muted-foreground">
-                          <CheckCircle className={`h-4 w-4 shrink-0 ${c.text}`} />{f}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            );
-          })()}
-        </section>
+                  <CardTitle className="text-lg">{step.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-slate-300">{step.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
 
-        {/* ── Calculator + Process ── */}
-        <section className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-          <Calculator />
+      <section className="py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mb-12 text-center">
+            <TrendingUp className="mx-auto mb-4 h-10 w-10 text-amber-400" />
+            <h2 className="text-3xl font-bold md:text-4xl">Built Around the Relationship</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-slate-300">
+              Tools and reporting support the conversation. They do not replace it.
+            </p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {features.map((feature) => (
+              <Card key={feature.title} className="border-white/10 bg-white/5 text-white">
+                <CardHeader>
+                  <feature.icon className="mb-3 h-8 w-8 text-amber-400" />
+                  <CardTitle className="text-lg">{feature.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-slate-300">{feature.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <Card className="mt-10 border-amber-400/30 bg-amber-400/10 text-white">
+            <CardContent className="flex gap-4 p-6">
+              <Shield className="h-6 w-6 shrink-0 text-amber-300" />
+              <p className="text-sm leading-relaxed text-slate-200">
+                Investing involves risk, including the possible loss of capital. Property
+                values and income can fall as well as rise, and projections are not
+                guarantees of future results. Review the risks, costs and terms with your
+                advisor before making any decision.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
 
-          <div>
-            <Badge variant="outline" className="mb-4 font-mono text-[10px]">HOW IT WORKS</Badge>
-            <h2 className="text-2xl font-bold text-foreground mb-6">Your Path to Investment</h2>
-            <div className="space-y-4">
-              {PROCESS_STEPS.map((s, i) => {
-                const Icon = s.icon;
-                return (
-                  <div key={s.step} className="flex gap-4">
-                    <div className="flex flex-col items-center">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-amber-400/40 bg-amber-400/10 text-xs font-mono font-bold text-amber-400">
-                        {s.step}
-                      </div>
-                      {i < PROCESS_STEPS.length - 1 && (
-                        <div className="mt-1 w-px flex-1 bg-border/40 min-h-4" />
-                      )}
-                    </div>
-                    <div className="pb-4">
-                      <div className="flex items-center gap-2 mb-1">
-                        <Icon className="h-3.5 w-3.5 text-amber-400" />
-                        <p className="font-semibold text-sm text-foreground">{s.title}</p>
-                      </div>
-                      <p className="text-xs text-muted-foreground leading-relaxed">{s.desc}</p>
-                    </div>
-                  </div>
-                );
-              })}
+      <section className="pb-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="rounded-3xl bg-gradient-to-r from-amber-500 to-amber-400 px-8 py-12 text-center text-slate-950">
+            <h2 className="text-3xl font-bold">Start with a Conversation</h2>
+            <p className="mx-auto mt-4 max-w-2xl">
+              Tell us what you are hoping to achieve, and we will review the property
+              options that could fit, together.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <Button asChild size="lg" className="bg-slate-950 text-white hover:bg-slate-800">
+                <Link href="/atr/contact">
+                  Talk to an Advisor <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="border-slate-950/30 bg-transparent text-slate-950 hover:bg-white/20">
+                <Link href="/atr/schedule">
+                  <Calendar className="mr-2 h-4 w-4" /> Schedule a Conversation
+                </Link>
+              </Button>
             </div>
           </div>
-        </section>
-
-        {/* ── Trust / Compliance ── */}
-        <section className="glass-panel rounded-2xl border border-border/40 p-8 lg:p-12">
-          <div className="text-center mb-10">
-            <Badge variant="outline" className="mb-3 font-mono text-[10px] border-emerald-400/40 text-emerald-400">COMPLIANCE & SECURITY</Badge>
-            <h2 className="text-2xl font-bold text-foreground mb-3">Institutional-Grade Protection</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
-              Every investment on the ATR platform is backed by GEM Enterprise cybersecurity, title protection, and regulatory compliance monitoring.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {[
-              { icon: Shield, label: "GEM SOC Integration", color: "text-cyan-400", border: "border-cyan-400/30 bg-cyan-400/5" },
-              { icon: Lock, label: "Title Deed Protection", color: "text-amber-400", border: "border-amber-400/30 bg-amber-400/5" },
-              { icon: FileText, label: "SEC Compliant Structure", color: "text-emerald-400", border: "border-emerald-400/30 bg-emerald-400/5" },
-              { icon: Users, label: "Licensed Fund Manager", color: "text-purple-400", border: "border-purple-400/30 bg-purple-400/5" },
-            ].map((t) => {
-              const Icon = t.icon;
-              return (
-                <div key={t.label} className={`rounded-xl border p-5 text-center ${t.border}`}>
-                  <Icon className={`mx-auto mb-3 h-7 w-7 ${t.color}`} />
-                  <p className="text-xs font-semibold text-foreground">{t.label}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* ── CTA ── */}
-        <section className="text-center pb-8">
-          <div className="glass-panel rounded-2xl border border-amber-400/20 bg-gradient-to-br from-amber-400/5 to-transparent p-10 lg:p-14">
-            <Badge className="mb-4 font-mono text-[10px] bg-amber-400/20 text-amber-400 border border-amber-400/30">
-              QUALIFIED INVESTORS
-            </Badge>
-            <h2 className="text-3xl font-bold text-foreground mb-4">Start Building Your Portfolio</h2>
-            <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-              Complete KYC verification to unlock full access to property listings, investment agreements, and your dedicated investor dashboard.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/kyc/start">
-                <Button size="lg" className="bg-amber-500 hover:bg-amber-400 text-black font-semibold gap-2">
-                  <CheckCircle className="h-4 w-4" /> Start KYC Verification
-                </Button>
-              </Link>
-              <Link href="/atr/properties">
-                <Button size="lg" variant="outline" className="border-border/60 gap-2">
-                  <Building2 className="h-4 w-4" /> Browse Properties
-                </Button>
-              </Link>
-              <Link href="/contact">
-                <Button size="lg" variant="ghost" className="text-muted-foreground gap-2">
-                  Speak to an Advisor <ChevronRight className="h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }
