@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { getRequestContext, requireAdmin, serverError } from "@/lib/api/auth-helpers";
+import { getRequestContext, requireAdmin, isPlatformOwnerRole, forbidden, serverError } from "@/lib/api/auth-helpers";
 import {
   CAMPAIGN_RECIPIENT_RECONCILED_CONFIRMED,
   loadCampaignDeliveryLedger,
 } from "@/lib/email/campaignDeliveryLedger";
+
+import { CATALOG_CAMPAIGN_AUDIENCE } from "@/lib/newsletter/campaign-audiences";
 
 const ReconciliationSchema = z.discriminatedUnion("resolution", [
   z.object({
@@ -40,6 +42,10 @@ export async function POST(
   }
 
   try {
+    const draft = await db.emailCampaign.findUnique({ where: { id }, select: { audience: true } });
+    if (draft?.audience === CATALOG_CAMPAIGN_AUDIENCE && !isPlatformOwnerRole(gate.session.role)) {
+      return forbidden("Platform Owner access is required for Catalog reconciliation.");
+    }
     const ledger = await loadCampaignDeliveryLedger(id);
     if (!ledger.audienceRecipientHashes) {
       return NextResponse.json(

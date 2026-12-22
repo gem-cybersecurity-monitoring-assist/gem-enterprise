@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CATALOG_CAMPAIGN_AUDIENCE, isNewsletterDraftAudience } from "@/lib/newsletter/campaign-audiences";
 import Link from "next/link";
 import { AlertTriangle, Mail, Megaphone, Plus, RefreshCw, ShieldCheck, Loader2, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +16,7 @@ interface Campaign {
   scheduledAt: string | null;
   sentAt: string | null;
   recipientCount: number;
+  audience: string;
   createdAt: string;
 }
 
@@ -67,6 +69,9 @@ export default function AdminCampaignsPage() {
           <Button asChild variant="outline" size="sm" className="border-white/10 text-slate-300 hover:bg-white/10 hover:text-white">
             <Link href="/app/admin/ads-bridge"><Megaphone className="mr-2 h-4 w-4" /> Ads Bridge</Link>
           </Button>
+          <Button asChild variant="outline" size="sm" className="border-white/10 text-slate-300">
+            <Link href="/app/admin/campaigns/daily-drafts">Daily Newsletter Drafts</Link>
+          </Button>
           <Button asChild size="sm" className="bg-cyan-400 text-black hover:bg-cyan-300">
             <Link href="/app/admin/campaigns/new"><Plus className="mr-2 h-4 w-4" /> New Campaign</Link>
           </Button>
@@ -107,6 +112,7 @@ export default function AdminCampaignsPage() {
                         <Badge className={`${statusColor[campaign.status] ?? "border-white/10 bg-white/10 text-slate-300"} text-xs`}>{campaign.status}</Badge>
                       </div>
                       <p className="truncate text-xs text-slate-500">{campaign.subject}</p>
+                      <p className="mt-1 text-xs text-slate-400">{campaign.audience === CATALOG_CAMPAIGN_AUDIENCE ? "Catalog opt-ins only · delivery off" : campaign.audience === "GEM_NEWSLETTER" ? "Confirmed general GEM newsletter subscribers" : "Verified users with marketing permission"}</p>
                       <p className="mt-1 text-xs text-slate-600">
                         {campaign.sentAt
                           ? `Sent ${new Date(campaign.sentAt).toLocaleDateString()} · ${campaign.recipientCount} recipients`
@@ -115,6 +121,9 @@ export default function AdminCampaignsPage() {
                           : `Created ${new Date(campaign.createdAt).toLocaleDateString()}`}
                       </p>
                     </div>
+                    {isNewsletterDraftAudience(campaign.audience) && campaign.status === "DRAFT" && <Button asChild variant="outline" size="sm">
+                      <Link href={`/app/admin/campaigns/${encodeURIComponent(campaign.id)}/edit`}>Edit draft</Link>
+                    </Button>}
                     <Button asChild variant="outline" size="sm" className="border-white/10 text-xs text-slate-300 hover:bg-white/10 hover:text-white">
                       <Link href="/app/admin/audit">Review Audit</Link>
                     </Button>

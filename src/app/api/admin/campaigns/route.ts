@@ -2,8 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { emitAuditLog } from "@/lib/audit";
+import { CATALOG_CAMPAIGN_AUDIENCE, isNewsletterDraftAudience, MANUAL_CAMPAIGN_AUDIENCES } from "@/lib/newsletter/campaign-audiences";
 import {
   requireAdmin,
+  isPlatformOwnerRole,
+  forbidden,
   getRequestContext,
   badRequest,
   serverError,
@@ -15,6 +18,7 @@ export async function GET() {
 
   try {
     const campaigns = await db.emailCampaign.findMany({
+      where: isPlatformOwnerRole(gate.session.role) ? undefined : { audience: { not: CATALOG_CAMPAIGN_AUDIENCE } },
       orderBy: { createdAt: "desc" },
     });
     return NextResponse.json({ campaigns });
@@ -29,6 +33,7 @@ const CreateSchema = z.object({
   subject: z.string().trim().min(1).max(200),
   body: z.string().trim().min(1).max(100_000),
   scheduledAt: z.string().datetime().optional(),
+  audience: z.enum(MANUAL_CAMPAIGN_AUDIENCES).default("VERIFIED_USERS"),
 });
 
 export async function POST(req: NextRequest) {
@@ -49,7 +54,13 @@ export async function POST(req: NextRequest) {
     return badRequest("Validation failed", parsed.error.flatten().fieldErrors);
   }
 
-  const { title, subject, body: campaignBody, scheduledAt } = parsed.data;
+  const { title, subject, body: campaignBody, scheduledAt, audience } = parsed.data;
+  if (audience === CATALOG_CAMPAIGN_AUDIENCE && !isPlatformOwnerRole(session.role)) {
+    return forbidden("Platform Owner access is required for Catalog drafts.");
+  }
+  if (isNewsletterDraftAudience(audience) && scheduledAt) {
+    return badRequest("GEM newsletters must be saved as drafts for explicit review before sending");
+  }
 
   try {
     const campaign = await db.emailCampaign.create({
@@ -57,6 +68,7 @@ export async function POST(req: NextRequest) {
         title,
         subject,
         body: campaignBody,
+        audience,
         createdBy: session.userId,
         scheduledAt: scheduledAt ? new Date(scheduledAt) : undefined,
         status: scheduledAt ? "SCHEDULED" : "DRAFT",
@@ -71,6 +83,7 @@ export async function POST(req: NextRequest) {
       metadata: {
         kind: "campaign_created",
         title,
+        audience,
         scheduledAt: scheduledAt ?? null,
         status: campaign.status,
       },
