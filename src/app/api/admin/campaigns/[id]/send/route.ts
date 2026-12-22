@@ -11,6 +11,7 @@ import {
   oneClickUnsubscribeUrl,
 } from "@/lib/communications/governance";
 import { listGemNewsletterRecipients, isGemNewsletterRecipientAllowed } from "@/lib/newsletter/audience";
+import { CATALOG_CAMPAIGN_AUDIENCE } from "@/lib/newsletter/campaign-audiences";
 import { getMailDeliveryReadiness, createMailTransport } from "@/lib/mail/send";
 import { renderGemCampaignEmail } from "@/lib/email/gemCampaignTemplate";
 import {
@@ -143,6 +144,15 @@ export async function POST(
       );
     }
 
+    if (campaign.audience === CATALOG_CAMPAIGN_AUDIENCE) {
+      return NextResponse.json(
+        { error: "Catalog topic delivery is disabled. This draft cannot be sent through the general campaign routes.", code: "CATALOG_DELIVERY_DISABLED" },
+        { status: 503 },
+      );
+    }
+    if (!["VERIFIED_USERS", "GEM_NEWSLETTER"].includes(campaign.audience)) {
+      return NextResponse.json({ error: "Unsupported campaign audience", code: "UNSUPPORTED_AUDIENCE" }, { status: 409 });
+    }
     const gemNewsletter = campaign.audience === "GEM_NEWSLETTER";
     if (gemNewsletter && process.env.GEM_NEWSLETTER_DELIVERY_ENABLED !== "true") {
       return NextResponse.json({ error: "GEM newsletter delivery is off", code: "NEWSLETTER_DELIVERY_DISABLED" }, { status: 503 });

@@ -2,8 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { emitAuditLog } from "@/lib/audit";
+import { CATALOG_CAMPAIGN_AUDIENCE, isNewsletterDraftAudience } from "@/lib/newsletter/campaign-audiences";
 import {
   requireAdmin,
+  isPlatformOwnerRole,
+  forbidden,
   getRequestContext,
   badRequest,
   serverError,
@@ -26,7 +29,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   try {
     const { id } = await params;
     const campaign = await db.emailCampaign.findFirst({
-      where: { id, audience: "GEM_NEWSLETTER", status: "DRAFT" },
+      where: { id, audience: { in: isPlatformOwnerRole(gate.session.role)
+        ? ["GEM_NEWSLETTER", CATALOG_CAMPAIGN_AUDIENCE] : ["GEM_NEWSLETTER"] }, status: "DRAFT" },
       select: { title: true, subject: true, body: true, updatedAt: true },
     });
     return campaign
@@ -62,6 +66,9 @@ export async function PATCH(
   try {
     const existing = await db.emailCampaign.findUnique({ where: { id } });
     if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (existing.audience === CATALOG_CAMPAIGN_AUDIENCE && !isPlatformOwnerRole(session.role)) {
+      return forbidden("Platform Owner access is required for Catalog drafts.");
+    }
     if (existing.status === "SENT") {
       return NextResponse.json({ error: "Cannot modify a sent campaign" }, { status: 409 });
     }
@@ -79,10 +86,10 @@ export async function PATCH(
     if (expectedUpdatedAt && expectedUpdatedAt !== existing.updatedAt.toISOString()) {
       return NextResponse.json({ error: "Draft changed; reload first" }, { status: 409 });
     }
-    if (existing.audience === "GEM_NEWSLETTER" && (changes.scheduledAt || changes.status === "SCHEDULED")) {
+    if (isNewsletterDraftAudience(existing.audience) && (changes.scheduledAt || changes.status === "SCHEDULED")) {
       return badRequest("Newsletter drafts cannot be scheduled for delivery here");
     }
-    if (expectedUpdatedAt && (existing.audience !== "GEM_NEWSLETTER" || existing.status !== "DRAFT"
+    if (expectedUpdatedAt && (!isNewsletterDraftAudience(existing.audience) || existing.status !== "DRAFT"
       || changes.status !== undefined || changes.scheduledAt !== undefined || !Object.keys(changes).length)) {
       return NextResponse.json({ error: "Not an editable newsletter draft" }, { status: 409 });
     }
