@@ -68,6 +68,9 @@ export default function AdminCampaignsPage() {
           <Button asChild variant="outline" size="sm" className="border-white/10 text-slate-300 hover:bg-white/10 hover:text-white">
             <Link href="/app/admin/ads-bridge"><Megaphone className="mr-2 h-4 w-4" /> Ads Bridge</Link>
           </Button>
+          <Button asChild variant="outline" size="sm" className="border-white/10 text-slate-300">
+            <Link href="/app/admin/campaigns/daily-drafts">Daily Newsletter Drafts</Link>
+          </Button>
           <Button asChild size="sm" className="bg-cyan-400 text-black hover:bg-cyan-300">
             <Link href="/app/admin/campaigns/new"><Plus className="mr-2 h-4 w-4" /> New Campaign</Link>
           </Button>
@@ -117,6 +120,9 @@ export default function AdminCampaignsPage() {
                           : `Created ${new Date(campaign.createdAt).toLocaleDateString()}`}
                       </p>
                     </div>
+                    {campaign.audience === "GEM_NEWSLETTER" && campaign.status === "DRAFT" && <Button asChild variant="outline" size="sm">
+                      <Link href={`/app/admin/campaigns/${encodeURIComponent(campaign.id)}/edit`}>Edit draft</Link>
+                    </Button>}
                     <Button asChild variant="outline" size="sm" className="border-white/10 text-xs text-slate-300 hover:bg-white/10 hover:text-white">
                       <Link href="/app/admin/audit">Review Audit</Link>
                     </Button>

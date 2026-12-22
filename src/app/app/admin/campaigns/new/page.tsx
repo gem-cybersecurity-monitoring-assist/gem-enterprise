@@ -162,7 +162,7 @@ export default function NewCampaignPage() {
             <div className="border-b border-white/10 bg-black/20 px-4 py-3 grid sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <p className="text-slate-500">From</p>
-                <p className="text-slate-300 mt-1">GEM Enterprise &lt;noreply@gemcybersecurityassist.com&gt;</p>
+                <p className="text-slate-300 mt-1">{audience === 'GEM_NEWSLETTER' ? 'GEM Today <updates@news.gemcybersecurityassist.com> (planned)' : 'GEM Enterprise <noreply@gemcybersecurityassist.com>'}</p>
               </div>
               <div>
                 <p className="text-slate-500">Subject</p>

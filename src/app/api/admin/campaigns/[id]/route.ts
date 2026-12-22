@@ -11,6 +11,7 @@ import {
 
 const UpdateSchema = z
   .object({
+    expectedUpdatedAt: z.string().datetime().optional(),
     title: z.string().trim().min(1).max(200).optional(),
     subject: z.string().trim().min(1).max(200).optional(),
     body: z.string().trim().min(1).max(100_000).optional(),
@@ -18,6 +19,23 @@ const UpdateSchema = z
     status: z.enum(["DRAFT", "SCHEDULED", "CANCELLED"]).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: "No updatable fields provided" });
+
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const gate = await requireAdmin();
+  if (!gate.ok) return gate.response;
+  try {
+    const { id } = await params;
+    const campaign = await db.emailCampaign.findFirst({
+      where: { id, audience: "GEM_NEWSLETTER", status: "DRAFT" },
+      select: { title: true, subject: true, body: true, updatedAt: true },
+    });
+    return campaign
+      ? NextResponse.json({ campaign }, { headers: { "Cache-Control": "private, no-store" } })
+      : NextResponse.json({ error: "Not found" }, { status: 404 });
+  } catch {
+    return serverError();
+  }
+}
 
 export async function PATCH(
   req: NextRequest,
@@ -57,6 +75,18 @@ export async function PATCH(
       );
     }
 
+    const { expectedUpdatedAt, ...changes } = parsed.data;
+    if (expectedUpdatedAt && expectedUpdatedAt !== existing.updatedAt.toISOString()) {
+      return NextResponse.json({ error: "Draft changed; reload first" }, { status: 409 });
+    }
+    if (existing.audience === "GEM_NEWSLETTER" && (changes.scheduledAt || changes.status === "SCHEDULED")) {
+      return badRequest("Newsletter drafts cannot be scheduled for delivery here");
+    }
+    if (expectedUpdatedAt && (existing.audience !== "GEM_NEWSLETTER" || existing.status !== "DRAFT"
+      || changes.status !== undefined || changes.scheduledAt !== undefined || !Object.keys(changes).length)) {
+      return NextResponse.json({ error: "Not an editable newsletter draft" }, { status: 409 });
+    }
+
     const scheduledAt =
       parsed.data.scheduledAt === null
         ? null
@@ -71,7 +101,7 @@ export async function PATCH(
         updatedAt: existing.updatedAt,
       },
       data: {
-        ...parsed.data,
+        ...changes,
         scheduledAt,
       },
     });
@@ -100,7 +130,7 @@ export async function PATCH(
         newStatus: campaign.status,
         previousUpdatedAt: existing.updatedAt.toISOString(),
         newUpdatedAt: campaign.updatedAt.toISOString(),
-        fields: Object.keys(parsed.data),
+        fields: Object.keys(changes),
       },
       ipAddress,
       userAgent,

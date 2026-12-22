@@ -1507,3 +1507,16 @@ model ClientActivationPage {
 
   @@map("client_activation_pages")
 }
+
+model NewsletterDraftPlan {
+  id           String   @id
+  enabled      Boolean  @default(false)
+  templates    Json
+  nextIndex    Int      @default(0)
+  lastDraftDay String?
+  revision     Int      @default(0)
+  updatedBy    String
+  updatedAt    DateTime @updatedAt
+
+  @@map("newsletter_draft_plans")
+}

@@ -15,6 +15,10 @@
   },
   "crons": [
     {
+      "path": "/api/cron/newsletter-draft",
+      "schedule": "0 7 * * *"
+    },
+    {
       "path": "/api/internal/recovery-readiness-watch",
       "schedule": "47 6 * * *"
     },
