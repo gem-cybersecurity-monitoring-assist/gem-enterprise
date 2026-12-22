@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { emitAuditLog } from "@/lib/audit";
+import { catalogDeliveryConfig, countCatalogRecipients } from "@/lib/newsletter/catalog-delivery";
+import { loadCampaignDeliveryLedger } from "@/lib/email/campaignDeliveryLedger";
 import { CATALOG_CAMPAIGN_AUDIENCE, isNewsletterDraftAudience } from "@/lib/newsletter/campaign-audiences";
 import {
   requireAdmin,
@@ -31,11 +33,21 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     const campaign = await db.emailCampaign.findFirst({
       where: { id, audience: { in: isPlatformOwnerRole(gate.session.role)
         ? ["GEM_NEWSLETTER", CATALOG_CAMPAIGN_AUDIENCE] : ["GEM_NEWSLETTER"] }, status: "DRAFT" },
-      select: { title: true, subject: true, body: true, updatedAt: true },
+      select: { title: true, subject: true, body: true, updatedAt: true, audience: true },
     });
-    return campaign
-      ? NextResponse.json({ campaign }, { headers: { "Cache-Control": "private, no-store" } })
-      : NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (!campaign) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    const isCatalog = campaign.audience === CATALOG_CAMPAIGN_AUDIENCE;
+    const config = isCatalog && process.env.COMMUNICATION_GOVERNANCE_ENABLED === "true"
+      ? catalogDeliveryConfig(process.env.GEM_MARKETING_POSTAL_ADDRESS?.trim(), process.env.GEM_MARKETING_REPLY_TO?.trim())
+      : null;
+    const count = config?.authorizedCampaign === id ? await countCatalogRecipients().catch(() => null) : null;
+    return NextResponse.json({
+      campaign,
+      catalogSend: isCatalog ? {
+        enabled: count !== null && config !== null && count > 0 && count <= config.limit,
+        eligibleCount: count,
+      } : null,
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return serverError();
   }
@@ -68,6 +80,12 @@ export async function PATCH(
     if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
     if (existing.audience === CATALOG_CAMPAIGN_AUDIENCE && !isPlatformOwnerRole(session.role)) {
       return forbidden("Platform Owner access is required for Catalog drafts.");
+    }
+    if (existing.audience === CATALOG_CAMPAIGN_AUDIENCE) {
+      const ledger = await loadCampaignDeliveryLedger(id);
+      if (ledger.attemptedRecipientHashes.size) {
+        return NextResponse.json({ error: "Catalog drafts cannot be edited after a delivery attempt." }, { status: 409 });
+      }
     }
     if (existing.status === "SENT") {
       return NextResponse.json({ error: "Cannot modify a sent campaign" }, { status: 409 });

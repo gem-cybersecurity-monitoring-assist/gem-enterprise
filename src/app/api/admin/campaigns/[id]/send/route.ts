@@ -12,6 +12,8 @@ import {
 } from "@/lib/communications/governance";
 import { listGemNewsletterRecipients, isGemNewsletterRecipientAllowed } from "@/lib/newsletter/audience";
 import { CATALOG_CAMPAIGN_AUDIENCE } from "@/lib/newsletter/campaign-audiences";
+import { catalogDeliveryConfig, catalogDigest, catalogUnsubscribeLink, deliverCatalogEmail, isCatalogRecipientAllowed, listCatalogRecipients } from "@/lib/newsletter/catalog-delivery";
+import { z } from "zod";
 import { getMailDeliveryReadiness, createMailTransport } from "@/lib/mail/send";
 import { renderGemCampaignEmail } from "@/lib/email/gemCampaignTemplate";
 import {
@@ -24,6 +26,8 @@ import {
 } from "@/lib/email/campaignDeliveryLedger";
 import {
   requireAdmin,
+  isPlatformOwnerRole,
+  forbidden,
   getRequestContext,
   serverError,
 } from "@/lib/api/auth-helpers";
@@ -57,6 +61,7 @@ function appendUnsubscribe(
   unsubscribeUrl: string,
   postalAddress?: string,
   replyTo?: string,
+  catalog = false,
 ) {
   const complianceLines = [
     postalAddress ? `<p>Mailing address: ${escapeHtml(postalAddress)}</p>` : "",
@@ -64,12 +69,13 @@ function appendUnsubscribe(
   ]
     .filter(Boolean)
     .join("");
-  const htmlFooter = `<div style="margin-top:32px;padding-top:18px;border-top:1px solid #d7dce2;font-size:12px;line-height:1.6;color:#5f6b7a"><p>This is a commercial communication from GEM Enterprise. You are receiving it under a reviewed GEM Enterprise communication preference.</p>${complianceLines}<p><a href="${unsubscribeUrl}" style="color:#001F3F;text-decoration:underline">Unsubscribe from GEM Enterprise marketing email</a></p></div>`;
+  const label = catalog ? "Unsubscribe from GEM Today Catalog" : "Unsubscribe from GEM Enterprise marketing email";
+  const htmlFooter = `<div style="margin-top:32px;padding-top:18px;border-top:1px solid #d7dce2;font-size:12px;line-height:1.6;color:#5f6b7a"><p>This is a commercial communication from GEM Enterprise. You are receiving it under a reviewed GEM Enterprise communication preference.</p>${complianceLines}<p><a href="${unsubscribeUrl}" style="color:#001F3F;text-decoration:underline">${label}</a></p></div>`;
   const textFooter = [
     "Commercial communication from GEM Enterprise.",
     postalAddress ? `Mailing address: ${postalAddress}` : null,
     replyTo ? `Preference support: ${replyTo}` : null,
-    `Marketing preference: ${unsubscribeUrl}`,
+    `${label}: ${unsubscribeUrl}`,
   ]
     .filter((value): value is string => Boolean(value))
     .join("\n");
@@ -107,18 +113,8 @@ export async function POST(
         { status: 503 },
       );
     }
-    if (!process.env.SMTP_HOST) {
-      return NextResponse.json(
-        {
-          error: "SMTP delivery is not configured; the campaign was not marked sent",
-          code: "SMTP_NOT_CONFIGURED",
-        },
-        { status: 503 },
-      );
-    }
-
-    const { postalAddress, replyTo } = marketingDeliveryConfig();
-    if (isProductionRuntime() && (!postalAddress || !replyTo)) {
+    const { postalAddress, replyTo: defaultReplyTo } = marketingDeliveryConfig();
+    if (isProductionRuntime() && (!postalAddress || !defaultReplyTo)) {
       return NextResponse.json(
         {
           error:
@@ -144,15 +140,46 @@ export async function POST(
       );
     }
 
-    if (campaign.audience === CATALOG_CAMPAIGN_AUDIENCE) {
+    const isCatalog = campaign.audience === CATALOG_CAMPAIGN_AUDIENCE;
+    const replyTo = isCatalog ? process.env.GEM_MARKETING_REPLY_TO?.trim() : defaultReplyTo;
+    const catalog = isCatalog ? catalogDeliveryConfig(postalAddress, replyTo) : null;
+    let approvedCatalogCount: number | undefined;
+    if (isCatalog) {
+      if (campaign.status !== "DRAFT") return NextResponse.json({ error: "Catalog delivery requires a reviewed draft." }, { status: 409 });
+      if (!isPlatformOwnerRole(session.role)) return forbidden("Platform Owner access is required to send a Catalog edition.");
+      if (!catalog || catalog.authorizedCampaign !== id) {
+        return NextResponse.json(
+          { error: "Catalog delivery is disabled for this draft", code: "CATALOG_DELIVERY_DISABLED" },
+          { status: 503 },
+        );
+      }
+      if (req.headers.get("origin") !== "https://www.gemcybersecurityassist.com"
+        || req.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
+        return forbidden("Confirm Catalog delivery in the canonical GEM Campaigns editor.");
+      }
+      const approval = z.object({
+        confirmation: z.literal("SEND_CATALOG_EDITION"),
+        expectedUpdatedAt: z.string().datetime(),
+        expectedRecipientCount: z.number().int().min(1).max(catalog.limit),
+      }).strict().safeParse(await req.json().catch(() => null));
+      if (!approval.success || approval.data.expectedUpdatedAt !== campaign.updatedAt.toISOString()) {
+        return NextResponse.json({ error: "Review the current draft and Catalog audience before confirming delivery.", code: "CATALOG_REVIEW_REQUIRED" }, { status: 409 });
+      }
+      approvedCatalogCount = approval.data.expectedRecipientCount;
+    }
+    if (!isCatalog && !["VERIFIED_USERS", "GEM_NEWSLETTER"].includes(campaign.audience)) {
+      return NextResponse.json({ error: "Unsupported campaign audience", code: "UNSUPPORTED_AUDIENCE" }, { status: 409 });
+    }
+    if (!isCatalog && !process.env.SMTP_HOST) {
       return NextResponse.json(
-        { error: "Catalog topic delivery is disabled. This draft cannot be sent through the general campaign routes.", code: "CATALOG_DELIVERY_DISABLED" },
+        {
+          error: "SMTP delivery is not configured; the campaign was not marked sent",
+          code: "SMTP_NOT_CONFIGURED",
+        },
         { status: 503 },
       );
     }
-    if (!["VERIFIED_USERS", "GEM_NEWSLETTER"].includes(campaign.audience)) {
-      return NextResponse.json({ error: "Unsupported campaign audience", code: "UNSUPPORTED_AUDIENCE" }, { status: 409 });
-    }
+
     const gemNewsletter = campaign.audience === "GEM_NEWSLETTER";
     if (gemNewsletter && process.env.GEM_NEWSLETTER_DELIVERY_ENABLED !== "true") {
       return NextResponse.json({ error: "GEM newsletter delivery is off", code: "NEWSLETTER_DELIVERY_DISABLED" }, { status: 503 });
@@ -161,7 +188,7 @@ export async function POST(
       return NextResponse.json({ error: "Newsletter SMTP is not configured", code: "SMTP_NOT_CONFIGURED" }, { status: 503 });
     }
     const [currentlyGovernedRecipients, deliveryLedger] = await Promise.all([
-      gemNewsletter ? listGemNewsletterRecipients() : Promise.all([
+      catalog ? listCatalogRecipients(catalog.limit) : gemNewsletter ? listGemNewsletterRecipients() : Promise.all([
         db.user.findMany({
           where: { status: "active", isActive: true, isEmailVerified: true },
           select: { email: true },
@@ -172,6 +199,12 @@ export async function POST(
       )),
       loadCampaignDeliveryLedger(id),
     ]);
+    if (catalog && currentlyGovernedRecipients.length !== approvedCatalogCount) {
+      return NextResponse.json({
+        error: "The eligible Catalog audience changed or exceeds the approved pilot limit.",
+        code: "CATALOG_AUDIENCE_CHANGED",
+      }, { status: 409 });
+    }
     const originalAudience =
       deliveryLedger.audienceRecipientHashes ??
       new Set(currentlyGovernedRecipients.map((user) => campaignRecipientHash(user.email)));
@@ -252,14 +285,15 @@ export async function POST(
     }
 
     // Validate unsubscribe signing before changing campaign state.
-    oneClickUnsubscribeUrl(recipients[0].email);
-
-    transporter = gemNewsletter ? createMailTransport(true) : nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT ?? 587),
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-    });
-    await transporter.verify();
+    if (!catalog) {
+      oneClickUnsubscribeUrl(recipients[0].email);
+      transporter = gemNewsletter ? createMailTransport(true) : nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT ?? 587),
+        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      });
+      await transporter.verify();
+    }
 
     // Claim the exact campaign version and persist the immutable audience snapshot in the same
     // transaction. A retry therefore uses the original audience and never re-sends recipients
@@ -315,25 +349,33 @@ export async function POST(
 
       // Permission can change after the initial audience query. Recheck immediately before
       // each delivery so an unsubscribe/block that lands mid-run takes effect before send.
-      const stillAllowed = gemNewsletter
-        ? await isGemNewsletterRecipientAllowed(user.email)
-        : await isMarketingEmailAllowed(user.email);
+      const stillAllowed = catalog
+        ? await isCatalogRecipientAllowed(user.email)
+        : gemNewsletter ? await isGemNewsletterRecipientAllowed(user.email) : await isMarketingEmailAllowed(user.email);
       if (!stillAllowed) {
         skippedBlockedCount += 1;
         continue;
       }
 
-      const unsubscribeUrl = marketingUnsubscribeUrl(user.email);
-      const oneClickUrl = oneClickUnsubscribeUrl(user.email);
+      const unsubscribeUrl = catalog
+        ? await catalogUnsubscribeLink(catalog.linkSecret, id, user.email)
+        : marketingUnsubscribeUrl(user.email);
+      const oneClickUrl = catalog ? unsubscribeUrl : oneClickUnsubscribeUrl(user.email);
       const rendered = appendUnsubscribe(
         renderedCampaign.html,
         renderedCampaign.text,
         unsubscribeUrl,
         postalAddress,
         replyTo,
+        Boolean(catalog),
       );
 
-      // The attempt record is mandatory and is written before SMTP. If it cannot be persisted,
+      // Recheck after preparing the topic-specific link, immediately before the attempt.
+      if (catalog && !await isCatalogRecipientAllowed(user.email)) {
+        skippedBlockedCount += 1;
+        continue;
+      }
+      // The attempt record is mandatory and is written before calling the provider. If it cannot be persisted,
       // no external delivery is attempted and the safe outer rollback can return the campaign
       // to DRAFT. Recipient identity is represented only by a deterministic one-way hash.
       await db.auditLog.create({
@@ -353,25 +395,39 @@ export async function POST(
 
       deliveryAttempted = true;
       try {
-        const receipt = await transporter.sendMail({
-          from:
-            (gemNewsletter ? process.env.SMTP_FROM?.trim() : process.env.EMAIL_FROM) ??
-            process.env.EMAIL_FROM ??
-            process.env.SMTP_FROM ??
-            "GEM Enterprise <noreply@gemcybersecurityassist.com>",
-          replyTo,
-          to: user.email,
-          subject: campaign.subject,
-          text: rendered.text,
-          html: rendered.html,
-          headers: {
-            "List-Unsubscribe": `<${oneClickUrl}>`,
-            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-          },
-        });
+        let providerMessageId: string | undefined;
+        if (catalog) {
+          // A switch-off during the run stops further external traffic.
+          if (process.env.GEM_CATALOG_BROADCAST_ENABLED !== "true") {
+            throw new Error("Catalog delivery disabled before provider request");
+          }
+          providerMessageId = await deliverCatalogEmail(
+            catalog,
+            `catalog/${catalogDigest(JSON.stringify([id, recipientHash]))}`,
+            { to: user.email, subject: campaign.subject, replyTo, html: rendered.html, text: rendered.text, unsubscribe: unsubscribeUrl },
+          );
+        } else {
+          if (!transporter) throw new Error("Campaign mail transport unavailable");
+          const receipt = await transporter.sendMail({
+            from:
+              (gemNewsletter ? process.env.SMTP_FROM?.trim() : process.env.EMAIL_FROM) ??
+              process.env.EMAIL_FROM ??
+              process.env.SMTP_FROM ??
+              "GEM Enterprise <noreply@gemcybersecurityassist.com>",
+            replyTo,
+            to: user.email,
+            subject: campaign.subject,
+            text: rendered.text,
+            html: rendered.html,
+            headers: {
+              "List-Unsubscribe": `<${oneClickUrl}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            },
+          });
 
-        if (gemNewsletter && !receipt.accepted.some((address: string) => normalizeEmail(address) === normalizeEmail(user.email))) {
-          throw new Error("SMTP did not confirm acceptance of this newsletter recipient");
+          if (gemNewsletter && !receipt.accepted.some((address: string) => normalizeEmail(address) === normalizeEmail(user.email))) {
+            throw new Error("SMTP did not confirm acceptance of this newsletter recipient");
+          }
         }
 
         // Delivery is not counted as confirmed until the durable recipient-level record exists.
@@ -386,6 +442,7 @@ export async function POST(
             metadata: {
               kind: CAMPAIGN_RECIPIENT_CONFIRMED,
               recipientHash,
+              ...(providerMessageId ? { providerMessageId } : {}),
             },
             ipAddress,
             userAgent,
@@ -505,17 +562,17 @@ export async function POST(
       metadata: {
         kind: "campaign_sent",
         eligibleRecipientCount: currentlyGovernedRecipients.length,
-        audience: gemNewsletter ? "GEM_NEWSLETTER" : "VERIFIED_USERS",
+        audience: campaign.audience,
         governedRecipientCount: originalAudience.size,
         recipientCount: confirmedRecipientHashes.size,
         sentThisRun: sentCount,
         resumedConfirmedRecipientCount: confirmedRecipientHashes.size - sentCount,
         skippedBlockedCount,
-        smtpVerified: true,
+        smtpVerified: !catalog,
         marketingComplianceConfigured: Boolean(postalAddress && replyTo),
         postalAddressConfigured: Boolean(postalAddress),
         monitoredReplyToConfigured: Boolean(replyTo),
-        consentGate: gemNewsletter ? "double-opt-in-plus-marketing-suppression" : "communication_preferences:EMAIL:MARKETING:ALLOWED",
+        consentGate: catalog ? "confirmed-catalog-topic-and-suppressions" : gemNewsletter ? "double-opt-in-plus-marketing-suppression" : "communication_preferences:EMAIL:MARKETING:ALLOWED",
         permissionRecheck: "immediately-before-each-send",
         recipientProgress: "mandatory-audit-ledger",
         unsubscribe: "signed-link-and-one-click",
