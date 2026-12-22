@@ -15,6 +15,7 @@ interface Campaign {
   scheduledAt: string | null;
   sentAt: string | null;
   recipientCount: number;
+  audience: "VERIFIED_USERS" | "GEM_NEWSLETTER";
   createdAt: string;
 }
 
@@ -107,6 +108,7 @@ export default function AdminCampaignsPage() {
                         <Badge className={`${statusColor[campaign.status] ?? "border-white/10 bg-white/10 text-slate-300"} text-xs`}>{campaign.status}</Badge>
                       </div>
                       <p className="truncate text-xs text-slate-500">{campaign.subject}</p>
+                      <p className="mt-1 text-xs text-slate-400">{campaign.audience === "GEM_NEWSLETTER" ? "Confirmed GEM newsletter subscribers" : "Verified users with marketing permission"}</p>
                       <p className="mt-1 text-xs text-slate-600">
                         {campaign.sentAt
                           ? `Sent ${new Date(campaign.sentAt).toLocaleDateString()} · ${campaign.recipientCount} recipients`
