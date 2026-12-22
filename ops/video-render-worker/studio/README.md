@@ -5,6 +5,20 @@ database or add a publishing queue. It is local operator/agent tooling on Node 2
 No server changes, model downloads, purchases, GPU allocations or uploads are
 triggered by this package. Keep it outside client-facing surfaces.
 
+
+## Model license hold — commercial actor (2026-12-21)
+
+**SoulX FlashHead Lite Q8 is a research-only technical benchmark, not GEM's commercial actor.** The GGUF model card lists Apache-2.0 but also identifies the embedded Lite LTX Video VAE. The audio.cpp maintainers' model-license inventory explicitly lists the bundled Lite LTX-0.9 VAE as research/academic only. The original Lightricks LTX Video 0.9 RAIL-M license restricts its permitted purpose accordingly. Do not rely on the top-level GGUF metadata to authorize paid client use, monetized production, redistribution, or public publishing. Keep any benchmark outputs owner-private and do not use them as a qualification receipt for a commercial worker.
+
+Evidence:
+- [Pinned GGUF model card](https://huggingface.co/audio-cpp/SoulX-FlashHead-GGUF/blob/cc83157045008de647a4ba11ca5ed19e66caa575/README.md)
+- [Runtime model license inventory](https://github.com/0xShug0/audio.cpp/blob/main/docs/model_licenses.md) (soulx_flashhead row)
+- [Original LTX Video 0.9 license](https://huggingface.co/Lightricks/LTX-Video/blob/032f1dd206063b920a0fccc2541ad0deb53edc4f/ltx-video-2b-v0.9.license.txt) (Permitted Purpose and admission of derivatives)
+
+Evaluate [Ampixa TalkingHead](https://github.com/ampixa/talkinghead) / [weights and their notices](https://huggingface.co/ampixa/talkinghead) as a lower-compute portrait-only alternative; the published licensing covers Apache-2.0, MIT upstream components and MediaPipe, but verify the exact downloaded artifact manifest, transitive notices, quality, genuine face/voice consistency, and full-decode output before commercial clearance. The project's current docs expressly identify portrait limitations and some experimental renderer acceptance failures. This is a candidate, not a replacement for full-body cinematic action. The existing [InfiniteTalk](https://huggingface.co/MeiGen-AI/InfiniteTalk) graph path is a separate candidate: pin and verify the Wan base, auxiliary assets and graph on actual hardware before qualification. No new model is production approved by this note. Preserve the existing approval and worker boundaries; no automatic fallback may silently substitute research-only weights into a commercial job.
+
+Kokoro's [upstream model](https://huggingface.co/hexgrad/Kokoro-82M) and [ONNX runtime](https://github.com/thewh1teagle/kokoro-onnx/blob/main/LICENSE), [Whisper tiny.en](https://huggingface.co/openai/whisper-tiny.en), and the [Stable Diffusion v1.5 reference model](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/tree/451f4fe16113bff5a5d2269ed5ad43b0592e9a14) have their own separate terms (Apache-2.0, MIT, and CreativeML OpenRAIL-M as applicable); image-use restrictions and the full dependency/license inventory still apply. No legal or creative clearance is claimed. Free Colab is a bounded interactive research benchmark, not an unattended or guaranteed production server; follow the [Colab limits](https://research.google.com/colaboratory/faq.html).
+
 ## First operational stage
 
 - Run `node ops/video-render-worker/studio/studio.mjs check [profile.json]` on the
@@ -219,3 +233,438 @@ bounded GitHub-hosted Container Check workflow uses standard runners, no secrets
 no live provider credentials, no persistent runner and no real customer material.
 Image build and container runtime verification are only established after their
 exact-head workflow succeeds. No paid resources or live publication are activated.
+
+## Qualification of the defined GEM agent standard
+
+The private qualification runner connects the existing prepared shot graph to
+an **already installed, owner-approved, isolated** ComfyUI instance. It
+does not provision compute, install nodes, download models, use a hosted
+inference API, write to TokMetric, or bypass the canonical trusted worker.
+The prepared plan and all graph nodes, assets, model licenses, and installed
+custom node code must be reviewed before execution. Network isolation is
+an external host requirement: the attestation flag is not a firewall.
+Do not use this runner on an instance processing production or other tenants'
+jobs. Keep private plan and journal files outside the repository.
+
+On that qualified Linux host, with the existing CLI image rebuilt, invoke:
+
+```bash
+# Use the exact reviewed plan hash, not an automatically generated approval.
+docker compose -f ops/video-render-worker/studio/compose.yaml run --rm \
+  -e GEM_STUDIO_QUALIFICATION_ENABLED=true \
+  -e GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+  cli node qualify.mjs /private/prepared.json /private REVIEWED_SHA256
+```
+
+The same command resumes the same plan-specific journal. Each invocation
+submits at most one new prompt per shot (up to 12 overall); it stops with
+WAITING_FOR_LOCAL_RENDER when a render has no terminal result yet.
+Use a bounded owner-authorized polling interval on the host; nothing is
+scheduled automatically. Accepted prompt IDs survive process restart. A
+submission intent without an acceptance, or an incomplete assembly, stops
+for reconciliation instead of reposting blindly. Do not delete journal
+files or create replacement workspaces to clear an uncertain submission.
+Inspection of the local engine by client ID is required before a new pilot.
+Network responses are bounded and redirects refused; only one MP4 in the
+prompt's output history is accepted. Each clip is hash-bound, probed and
+decoded. The final 1080x1920 H.264/AAC sample is private; scaling lower
+resolution footage does not improve its native detail. A technical receipt
+is not a creative approval, a trusted-worker receipt, or publication proof.
+
+### Agent acceptance matrix — all rows required before production claims
+
+| Capability | Required evidence | Present boundary |
+| --- | --- | --- |
+| Story intelligence | Local Qwen3 creates a coherent 30–60 s episode, retains series canon, cast, previous episode and hook across at least three consecutive episodes | Structured planning and durable three-episode draft continuity with fixture inference tested; live local inference not established |
+| Character design | Original, licensed, consistent FLUX/Qwen-Image character references; exact cast identity across scenes and episodes | Reference inputs supported; real reference generation and visual consistency not established |
+| Human acting | Kandinsky 6 Lite or approved equivalent runs an actual original dialogue graph with believable facial expressions, movement, coherent framing and lip sync; Wan action and later LTX variant tested independently | Graph qualification runner and private Wan/InfiniteTalk reference + audio conditioning path implemented; actual model inference, visual continuity, full license review and lip sync unverified |
+| Voice and captions | Fixed Kokoro voice per character; accurate dialogue and Whisper word timestamps; understandable mix and readable timed captions | Private fixed-voice WAV preparation and word-timed caption/FFmpeg burn-in implemented; model calls tested with fixtures; private acting input preparation binds the exact padded voice file to the actor graph; real Kokoro/Whisper inference and dialogue-to-actor alignment still required |
+| Final media | 6–12 planned five-second clips; genuine detail, 1080x1920 delivery, 30 fps, 30–60 s, H.264/AAC, complete decode and matching hashes | 1080p assembly and visible caption overlay with unchanged audio verified on synthetic media; no real episode or creative caption quality proof |
+| Autonomous recovery | Durable episode and shot state, detected failures, safe resumes, no duplicate jobs, controlled resource limits, repeated successful runs on approved host | Private shot checkpoints and series process-crash recovery tested; production orchestration, host watchdog, and real-render endurance still need verification |
+| Multi-account operations | Account/tenant-isolated assets, identity, consent, schedules and credentials; canonical TokMetric approval, AI label, upload/receipt and duplicate protection for each authorized account | No production mutation or publication in this feature; verify with authorized test accounts |
+| Cost and independence | Actual installed local weights and verified throughput on approved existing hardware, no paid SaaS/API dependency or automatic spending; measured compute/storage usage | Local-only interface, no compute supplied by code; no guaranteed unlimited or zero-electricity operation |
+
+Do not mark a model, tool, or row as completed from documentation, a
+mock response, an upscale, a synthetic clip, a heartbeat or a merged PR.
+Private test evidence must distinguish model-rendered scenes from synthetic
+fixtures. Quality judging uses the actual episode with the owner-approved
+rubric, and production activation requires the existing trusted worker,
+account-specific permissions and explicit release gates.
+
+
+## Private series continuity and restart recovery
+
+The series planner wraps the existing local Ollama planner. It retains the
+original workspace, premise, cast and model in a private, hash-linked SQLite
+journal; the previous episode's draft carry-out becomes the next episode's
+continuity. This is **draft memory**, not approved canon or an autonomous
+publishing queue. It never substitutes a cloud API or publishes anything.
+
+On the approved isolated host, run with Node 24+, a verified local Ollama
+model, and an existing owner-only private directory (0700). The initial
+brief is an owner-private 0600 file, episode 1, with 6–12 five-second shots.
+Set GEM_STUDIO_PRIVATE_DIR to that existing absolute host directory and the
+CLI UID/GID to its owner. With the rebuilt editor image:
+
+```bash
+docker compose -f ops/video-render-worker/studio/compose.yaml run --rm --build \
+  -e GEM_STUDIO_PREP_ENABLED=true -e GEM_STUDIO_SERIES_ENABLED=true \
+  -e GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+  cli node series.mjs /private/initial-brief.json /private 3
+```
+
+The target is an explicit cumulative episode count (1–10,000). A call adds
+at most three drafts; retry the same target to continue safely, or increase
+it to extend the series. A repeated completed target incurs no inference.
+The SQLite transaction excludes competing planners and rolls back interrupted
+inference, while committed drafts survive process termination. A failed or
+interrupted pure model request may be retried; this is not a guarantee of
+exactly-once inference. Each successful episode exports immutable
+`brief.json`, `draft.json` and `series-receipt.json` under
+`<private>/<workspace>/<series>/episode-00001/` etc., compatible with the
+existing shot preparation interface. Missing exports recover from the
+journal; conflicting files, altered cast/premise or corrupted memory fail
+closed. Never share the private directory or reset it to resolve a conflict.
+
+This builds no new scheduler, render authority or publisher. A later
+approved host orchestrator may issue bounded invocations; the canonical
+trusted worker and TokMetric review/publish controls remain authoritative.
+Tests use fixture model responses (including an actual killed planner
+process) and do not establish real Qwen3, character identity, acting or
+publishing quality.
+
+
+## Offline character dialogue and word-timed captions
+
+These two private tools reuse the existing Studio brief, draft and qualified
+assembly receipts. They do not start a render, replace an actor's recorded
+audio, publish content, or invoke a hosted speech service. The editor image
+includes their sources and FFmpeg's DejaVu caption font. The actual Python
+model environments remain **on the isolated Linux host**; the editor image
+does not install PyTorch, Kokoro or Whisper or fetch model weights.
+
+### 1. Prepare fixed Kokoro voices
+
+The host must already have an approved Python virtual environment containing
+Kokoro, its English grapheme-to-phoneme dependencies, NumPy and CPU PyTorch,
+as well as reviewed local model, configuration and voice packs. Verify
+licenses and provenance before approving their SHA-256 digests. Use locally
+created fictional character voice assignments, not unauthorized voice clones.
+The reviewed owner-private profile (mode 0600) has this structure; all paths
+and digests are real local values, not aliases or automatic downloads:
+
+```json
+{
+  "schemaVersion": 1,
+  "workspace": "gem",
+  "series": "original",
+  "engine": "kokoro-82m-v1",
+  "model": {"path": "/approved/kokoro-v1_0.pth", "sha256": "REVIEWED_MODEL_SHA256"},
+  "config": {"path": "/approved/config.json", "sha256": "REVIEWED_CONFIG_SHA256"},
+  "voices": [
+    {"actor": "Mira", "voiceLabel": "Fixed voice one", "langCode": "a",
+     "pack": {"path": "/approved/mira.pt", "sha256": "REVIEWED_VOICE_SHA256"}},
+    {"actor": "Eli", "voiceLabel": "Fixed voice two", "langCode": "b",
+     "pack": {"path": "/approved/eli.pt", "sha256": "REVIEWED_VOICE_SHA256"}}
+  ]
+}
+```
+
+Optional ONNX backend (same Kokoro model family): use `schemaVersion: 2`,
+`engine: "kokoro-82m-onnx-v1"`, a local `.onnx` model asset, and a
+`voiceBundle` asset (`.bin`) instead of `config`. Each voice object retains
+`actor`, `voiceLabel`, and `langCode`, and uses a distinct `voiceId`
+(e.g. `af_heart`/US or `bm_george`/UK) instead of `pack`.
+Both assets require exact reviewed SHA-256 hashes. Install reviewed
+`kokoro-onnx`, NumPy and its ONNX Runtime/phonemizer dependencies in the
+isolated local environment before use. The subprocess uses the local model
+and voice bundle, and the per-voice receipt identifies the bundle and voice
+ID together. Previously bound series cannot silently switch backend.
+The optional backend does not change the voice preparation CLI or acting
+receipt shape. Upstream: https://github.com/thewh1teagle/kokoro-onnx .
+A bounded interactive qualification on 2026-12-20 successfully executed
+Kokoro ONNX 0.6.1 with the public model-files-v1.1 assets and a 2.548-second
+fictional line, plus Transformers Whisper tiny.en with nine word timestamps.
+The exact Python adapter source (SHA-256
+`3f649bd298c0faf73ddeb20dbc15c91ec4367df9b2b90ad49ff4b4627fd0ef16`)
+was then executed under the offline-mode environment with two distinct
+voices (`af_heart` 2.548 s and `bm_george` 3.03 s), both 24 kHz mono
+PCM16 mode 0600; their output hashes differed for the same dialogue.
+This verifies the Python adapter itself, not the entire native host,
+production queue or acting graph. The notebook used a temporary free T4;
+it is not persistent compute, a verified acting render, or permission
+to publish. The native PyTorch installation failed in that notebook.
+
+Voice labels and cast IDs must match the actual brief exactly. The initial
+series binding is immutable; each character has a distinct approved local
+voice pack or a distinct ID in the pinned voice bundle, and every episode
+reuses the same approved voice identity and model. Only
+US and UK English language codes are enabled initially. With Node 24 and
+the trusted local environment, execute on the host:
+
+```bash
+GEM_STUDIO_PREP_ENABLED=true GEM_STUDIO_VOICE_ENABLED=true \
+GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+node ops/video-render-worker/studio/voice.mjs \
+  /private/gem/original/episode-00001/brief.json \
+  /private/gem/original/episode-00001/draft.json \
+  /private/voice-profile.json REVIEWED_PROFILE_SHA256 /private /opt/gem-voice/bin/python
+```
+
+Each non-silent shot gets a hash-bound 24 kHz mono PCM WAV at most five
+seconds long, with no text truncation or artificial acceleration. The
+`voice-lines/voice-receipt.json` binds the exact brief, draft, fixed series
+profile and each line to its audio. The actual graph must subsequently
+accept those WAV inputs and prove lip-sync on the approved render host;
+do not attach them as an unrelated post-hoc dub or claim acting is complete.
+
+### 2. Transcribe and burn captions into the verified private assembly
+
+Use an installed OpenAI Whisper Python environment and a reviewed local
+`.pt` file (absolute non-symlink path and exact SHA-256), not a model alias.
+Whisper runs CPU inference on the extracted original mono audio, requesting
+word-level timestamps in JSON. Set the language to that of the actual audio
+(e.g. `en`). No scripted timestamps are invented; missing, overlapping,
+zero-length, unsafe or out-of-range word timings fail closed rather than
+generating false captions. FFmpeg renders large timed words within a fixed
+vertical-video safe area and copies the source AAC track without changing it.
+
+```bash
+GEM_STUDIO_PREP_ENABLED=true GEM_STUDIO_CAPTION_ENABLED=true \
+GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+node ops/video-render-worker/studio/caption.mjs \
+  /private/qualification-PLAN_HASH/episode.mp4 /private \
+  /opt/gem-whisper/bin/python /approved/whisper-model.pt REVIEWED_MODEL_SHA256 en
+```
+
+The adjacent existing assembly receipt must match the exact source video.
+The private output includes `captioned.mp4`, `words.json` and a hash-bound
+`caption-receipt.json`. Completed runs are idempotent; conflicts or
+interrupted output reservations hold rather than overwriting private assets.
+A real model transcription is still subject to creative review for
+accuracy, spelling, readability and timing. Offline flags prevent
+supported model-library downloads but are **not a firewall**: host network
+isolation and reviewed local dependencies remain mandatory.
+
+Focused tests use explicitly synthetic WAV/Whisper fixtures, verify actual
+FFmpeg caption pixels and unchanged AAC packet hashes, and test fixed voice
+binding, asset tampering, conflict detection and exact replay. They are not
+evidence of real Kokoro speech or Whisper recognition quality. Voice and
+caption receipts are private technical evidence, not TokMetric approval or
+production publication authority.
+
+
+## Private reference-and-voice-conditioned acting qualification
+
+The existing Kandinsky profile remains available for private experiments.
+Do not assume the native Kandinsky 6 audio-to-video mode can simultaneously
+use a character reference image: the upstream generation-mode documentation
+explicitly excludes combining audio and image. Also review each component's
+license before monetizing output: the T8 Kandinsky wrapper notes a
+noncommercial license on one shared audio decoder. The MIT license on the
+DiT or code alone does not establish rights to a full commercial pipeline.
+
+- [Kandinsky native generation modes](https://github.com/kandinskylab/kandinsky-6/blob/main/docs/generation_modes.md)
+- [Kandinsky T8 component licensing](https://github.com/T8mars/Comfyui-Kandinsky-T8#credits-and-licenses)
+- [InfiniteTalk weights card](https://huggingface.co/MeiGen-AI/InfiniteTalk)
+- [WanVideoWrapper example workflow](https://github.com/kijai/ComfyUI-WanVideoWrapper/blob/main/example_workflows/wanvideo_2_1_14B_I2V_InfiniteTalk_example_03.json)
+- [WanVideoWrapper audio conditioning nodes](https://github.com/kijai/ComfyUI-WanVideoWrapper/blob/main/multitalk/nodes.py)
+
+For the fixed-voice and fixed-reference dialogue experiment, the opt-in
+`acting.mjs` compiler integrates an already installed, reviewed local
+WanVideoWrapper/InfiniteTalk graph, not an external API or another queue.
+InfiniteTalk's published model card describes image-plus-audio driving of
+head, face, and body motion; that capability must be demonstrated on GEM's
+original approved assets. The Apache-2.0 card for that model is not a
+blanket license for the WAN base model, encoders, add-on nodes, voice
+packs, reference assets or all quantized distributions. Review each local
+component and record the evidence before approving its exact digest.
+
+The reviewed profile is an owner-private JSON file, with these exact
+top-level fields:
+
+- `schemaVersion: 1`, `workspace`, `series`, `engine: "wan-infinitetalk"`.
+- `voiceProfileSha256`: the exact previously bound Kokoro profile digest.
+- `licenseEvidenceSha256`: hash of the owner-reviewed local component
+  inventory and license/provenance evidence document. The compiler checks
+  the digest, not legal clearance; fixture docs do not authorize use.
+- `references`: one object per original cast member, each containing the
+  exact brief `actor`, `filename` and approved reference image `sha256`.
+- `spoken`: a real installed API-format workflow with `workflow`,
+  `image`, `audio`, `video`, `seed`, `outputNodeId`,
+  `voiceConditionerId`, `imageConditionerId`. Each input binding has
+  `nodeId` and `input`. Use local LoadImage/image, LoadAudio/audio,
+  the actual text and numeric seed inputs, MultiTalkWav2VecEmbeds and
+  WanVideoImageToVideoMultiTalk; their outputs must reach the video
+  path, with InfiniteTalk weights selected. VHS_VideoCombine must mux
+  the supplied audio. The initial profile uses 25 fps, 125 frames,
+  explicit portrait geometry and one visible actor/voice per shot.
+- `silent`: a reviewed silent Wan action graph with the same four input
+  bindings and output node, but no voice conditioning; only its audio
+  mux receives the staged digital silence. Use null only when there
+  are no silent shots in the episode.
+
+Use actual API-format graph export and installed `/object_info` (UI
+canvas JSON is not an API graph). No invented complete workflow or
+unreviewed custom-node installation is shipped. Approve the exact profile
+only after reviewing graph paths, checkpoint selection, licensed assets
+and device capacity.
+
+On the isolated native Linux host, the ComfyUI input directory must be
+owner-private (0700), on the same host, accessible to the actual
+ComfyUI process, and not shared with other tenants. Run:
+
+```bash
+GEM_STUDIO_PREP_ENABLED=true GEM_STUDIO_ACTING_PREP_ENABLED=true \
+GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+node ops/video-render-worker/studio/acting.mjs \
+  /private/gem/original/episode-00001/brief.json \
+  /private/gem/original/episode-00001/draft.json \
+  /private/gem/original/episode-00001/voice-lines/voice-receipt.json \
+  /private/acting-profile.json /private/component-license-review.json \
+  /private/gem/original/references /opt/ComfyUI/input \
+  /private /private/prepared-acting.json REVIEWED_ACTING_PROFILE_SHA256
+```
+
+The compiler verifies original reference hashes, exact brief/draft and
+voice receipts, checks actual local node schemas and graph ancestry,
+pads voiced PCM to five seconds **without modifying the spoken samples**,
+stages immutable tenant-scoped inputs and prepares the existing private
+qualification contract. Silent action uses a separate reviewed graph and
+five seconds of silence, not an unrelated fake dialogue. Each shot binds
+asset digests into its idempotency key. No prompt is submitted by this
+step. This profile deliberately does **not** claim compatibility with
+the canonical trusted production worker.
+
+For actual inference, review the produced plan and use the existing
+qualification runner with its exact approved SHA. On the native host:
+
+```bash
+GEM_STUDIO_COMFY_INPUT_DIR=/opt/ComfyUI/input \
+GEM_STUDIO_QUALIFICATION_ENABLED=true GEM_STUDIO_OFFLINE_HOST_ATTESTED=true \
+node ops/video-render-worker/studio/qualify.mjs \
+  /private/prepared-acting.json /private REVIEWED_PREPARED_SHA256
+```
+
+The runner rechecks staged owner-private bytes before submission and
+completion. Any changed or missing asset holds the private render.
+Technical tests use real synthetic image/PCM files and fixture node
+schemas, not a real GPU/ComfyUI installation. Do not treat a compiled
+payload, an accepted prompt, or a synthetic test as realistic human
+acting or publication approval.
+
+## SoulX spoken-shot qualification backend (optional, private)
+
+A second **spoken portrait** backend is available for the existing acting
+preparer and qualification journal. This is not a full-body cinematic model
+or a substitute for the existing silent-action ComfyUI path. A mixed or silent
+episode fails closed for this backend; no still image is passed off as action.
+The runtime is local, disabled by default, and never calls TokMetric.
+
+On a qualified GEM-owned Linux CUDA machine, install a reviewed official
+audio.cpp release and its required CUDA libraries in the standard loader
+paths. Keep the executable and exact SoulX-FlashHead-Lite-Q8_0.gguf file at
+canonical absolute, non-symlink paths. The pinned GGUF SHA-256 is
+`29f186f666a4b1ee8af257a2163d521545d94c600c46d97998c57d6fefc95751`.
+Record the installed executable SHA-256 separately from its release archive.
+Review the upstream code, model, VAE/component licenses and intended commercial
+use before approving the profile. Evidence digests do not constitute legal
+clearance. Do not use a notebook as a permanent remote worker.
+
+Use the existing acting.mjs arguments and approved voice receipt. For this
+profile use the existing workspace, series, voiceProfileSha256,
+licenseEvidenceSha256 and complete pinned references, then set:
+
+```json
+{
+  "schemaVersion": 1,
+  "engine": "soulx-flashhead-lite-q8",
+  "runtime": {
+    "binary": {"path": "/opt/gem/audiocpp_server", "sha256": "REVIEWED_BINARY_SHA256"},
+    "model": {"path": "/opt/gem/SoulX-FlashHead-Lite-Q8_0.gguf", "sha256": "29f186f666a4b1ee8af257a2163d521545d94c600c46d97998c57d6fefc95751"}
+  }
+}
+```
+
+Merge those fields into the complete reviewed profile, removing the ComfyUI
+spoken/silent graph fields. The existing input-directory argument becomes a
+private asset staging directory. Prepare and approve its exact plan digest.
+Use the existing `qualify.mjs` CLI on the host (not a default container without
+CUDA access) with `GEM_STUDIO_SOULX_PYTHON=/usr/bin/python3`,
+`GEM_STUDIO_COMFY_INPUT_DIR` pointing to that staged directory, and both
+qualification/offline-host flags explicitly enabled. Asset and model hashes,
+bounded 512x512 RGB24 SSE chunks, frame count and motion, full MP4 decode,
+five-second shot duration, durable intent/receipt and canonical assembly
+are checked. Speech is preserved and the five-second slot uses zero padding;
+the visible crop is scaled, not native 720p or 1080p actor inference.
+Model/runtime installation and network isolation remain host requirements.
+Do not enable the trusted worker or publishing from this sample receipt.
+
+Notebook qualification separately proved real 512x512 speech-conditioned
+portrait output on a free T4, including two fixed voices and a returning
+character. The repository adapter's exact five-second padded inference
+path has not yet been exercised on its target GEM-owned host. Mock renderer
+and protocol tests are software checks, not additional GPU proof.
+
+### Real connected dialogue evidence (2026-12-20)
+
+- Original fictional two-person story, "The Letter": opening female line,
+  male response, return to the exact first reference with a different line.
+- Real SoulX Lite Q8: three 72-frame 512x512 RGB renders at 25 fps.
+  The returning character reference SHA-256 was
+  `07bf1e14b36651a6e33368c029da5b7e8388e2863f8233062f769815923707d6`;
+  the second character was
+  `5fbcf9d9049b665c7cd10285ccecf7dc40451bfbd94328c3123d8ef74cd57925`.
+- Kokoro fixed female/male voice IDs af_heart/bm_george, exact generated
+  WAVs fed to the real actor. The second/third renders took 40.45/37.28
+  seconds on the temporary T4; no paid resources were added.
+- Whisper word timing, with one explicitly corrected ASR plural error in
+  the male line (dads -> scripted Dad), then FFmpeg 720x1280 H.264/AAC
+  7.552-second review scene, 187 final video frames, 2,067,380 bytes,
+  SHA-256 `7e0c3e313c80d26a3948b900cbf1734c86d68a8749b23c7474618dcccf4765f5`.
+  Full video/audio decode passed. The visual contact sheet confirms
+  repeat appearance; the male performance is restrained and his eyes are
+  often closed. Portrait-based shot/reverse-shot only, not a full movie.
+- No permanent GPU, commercial clearance, production worker receipt, silent
+  action, two full episodes, TikTok account upload or public posting was
+  established by this test.
+
+## Native host capacity screen — before provisioning or inference
+
+Run this **read-only** check on the already authorized Linux machine, using
+an existing absolute owner-private directory outside the repository:
+
+```bash
+node ops/video-render-worker/studio/host-check.mjs spoken-pilot /absolute/private-directory
+node ops/video-render-worker/studio/host-check.mjs studio-24gb /absolute/private-directory
+```
+
+The starter profile is a conservative capacity screen for the T4 portrait
+pilot, not a benchmark promise. The second profile screens one 24 GB-class
+GPU for the next qualification stage (at least 22 GiB total and 20 GiB
+currently free on the same GPU). It also checks Linux/Node 24, host-visible
+available RAM, FFmpeg/FFprobe, Python 3, owner-only directory ownership and
+available disk. The 50/150 GiB disk and 8/24 GiB RAM thresholds are provisional
+engineering headroom, not upstream model requirements. It never sums VRAM
+across devices, never creates directories, installs software, downloads
+weights or starts inference. Exit 2 means capacity is not verified; exit 0
+means **candidate only**, not production ready. The report omits device IDs
+and private paths. Host-visible memory may overstate limits in containers;
+verify effective cgroup limits and isolation separately.
+
+Before any GPU provider deployment, independently verify the account is
+credit-only, no card or auto-recharge is required, and a provider-enforced
+cutoff prevents new spending. This script cannot read a provider account or
+enforce billing. An expiring grant or notebook is **not permanent compute**.
+Keep existing trusted-worker and publishing switches disabled until the
+canonical readiness, real end-to-end model/episode and private approved
+TokMetric delivery gates are satisfied. Model/runtime/license checks remain
+separate from hardware capacity.
+
+The exact Python adapter source from commit
+`1844dc5bd2f95406f9385b19fa5d31a5e9d67f29` was subsequently run on the
+temporary T4 with the canonical pinned GGUF file: 144 generated native
+512x512 frames, exact five-second 720x1280 H.264/AAC output, 125 final frames
+at 25 fps, full decode passed, 68.47 seconds including verification and mux.
+This is a real adapter-level result, **not** a completed production host or
+full episode. See the linked PR #563 evidence for the exact output digest.

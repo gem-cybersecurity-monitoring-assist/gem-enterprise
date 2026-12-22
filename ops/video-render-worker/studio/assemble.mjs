@@ -63,7 +63,8 @@ function call(name,args,timeout=30000) {
   check(out.status===0, name.toUpperCase()+'_FAILED');
   return out.stdout;
 }
-export function probeMedia(path,expected,final=false) {
+export function probeMedia(path,expected,final=false,outputResolution='720p') {
+  const [width,height]=resolution(outputResolution);
   const info=JSON.parse(call('ffprobe',['-v','error','-protocol_whitelist','file,pipe','-show_streams','-show_format','-of','json',path]));
   const v=info.streams?.filter(s=>s.codec_type==='video')??[], a=info.streams?.filter(s=>s.codec_type==='audio')??[];
   check(v.length===1 && a.length===1 && info.streams.length===2 && v[0].disposition?.attached_pic!==1,
@@ -77,15 +78,20 @@ export function probeMedia(path,expected,final=false) {
     const d=Number(stream.duration);
     check(Number.isFinite(d) && Math.abs(d-expected)<=tolerance, 'MEDIA_TRACK_DURATION_MISMATCH');
   }
-  if(final) check(v[0].codec_name==='h264' && v[0].width===720 && v[0].height===1280 &&
+  if(final) check(v[0].codec_name==='h264' && v[0].width===width && v[0].height===height &&
     v[0].pix_fmt==='yuv420p' && a[0].codec_name==='aac', 'INVALID_FINAL_ENCODING');
   return {durationSeconds:duration,width:v[0].width,height:v[0].height,videoCodec:v[0].codec_name,audioCodec:a[0].codec_name};
 }
-function ffmpegAssembly(inputs, output) {
+function resolution(value) {
+  check(value==='720p'||value==='1080p','INVALID_OUTPUT_RESOLUTION');
+  return value==='1080p'?[1080,1920]:[720,1280];
+}
+function ffmpegAssembly(inputs, output, outputResolution) {
+  const [width,height]=resolution(outputResolution);
   const args=['-nostdin','-hide_banner','-loglevel','error','-n','-filter_complex_threads','1'];
   inputs.forEach(path=>args.push('-protocol_whitelist','file,pipe','-threads','2','-i',path));
   const filters=inputs.flatMap((_,i)=>[
-    `[${i}:v]fps=30,scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=5,trim=duration=5,setpts=PTS-STARTPTS[v${i}]`,
+    `[${i}:v]fps=30,scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=5,trim=duration=5,setpts=PTS-STARTPTS[v${i}]`,
     `[${i}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad=pad_dur=5,atrim=duration=5,asetpts=PTS-STARTPTS[a${i}]`
   ]);
   filters.push(inputs.map((_,i)=>`[v${i}][a${i}]`).join('')+`concat=n=${inputs.length}:v=1:a=1[v][a]`);
@@ -95,8 +101,9 @@ function ffmpegAssembly(inputs, output) {
   call('ffmpeg',args,240000);
 }
 
-export async function assemble(preparedPath, manifestPath, destination, enabled=false) {
+export async function assemble(preparedPath, manifestPath, destination, enabled=false, outputResolution='720p') {
   check(enabled===true,'STUDIO_PREP_DISABLED');
+  resolution(outputResolution);
   const raw=await readBounded(preparedPath,DOCUMENT_LIMIT), manifestRaw=await readBounded(manifestPath,DOCUMENT_LIMIT);
   const prepared=JSON.parse(raw), manifest=JSON.parse(manifestRaw), planHash=digest(raw);
   const shots=validateAssembly(prepared,manifest,planHash);
@@ -121,8 +128,8 @@ export async function assemble(preparedPath, manifestPath, destination, enabled=
       inputs.push(privatePath);
     }
     const tempMp4=join(temp,'episode.mp4');
-    ffmpegAssembly(inputs,tempMp4);
-    const inspection=probeMedia(tempMp4,shots.length*5,true);
+    ffmpegAssembly(inputs,tempMp4,outputResolution);
+    const inspection=probeMedia(tempMp4,shots.length*5,true,outputResolution);
     const bytes=await readBounded(tempMp4,shots.length*LIMIT);
     // Copy into a fresh private file (ffmpeg may not use mode 0600 itself).
     const privateMp4=join(temp,'private.mp4');
