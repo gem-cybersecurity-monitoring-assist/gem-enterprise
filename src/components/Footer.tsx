@@ -164,6 +164,7 @@ export function Footer() {
                   {label}
                 </FooterLink>
               ))}
+              <FooterLink href="https://t.me/+1exQ8QxP5hozNzgx" external>GEM Crypto Desk (Telegram)</FooterLink>
             </ul>
 
             <div className="mt-6">
