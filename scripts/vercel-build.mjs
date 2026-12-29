@@ -106,5 +106,12 @@ if (shouldVerifyPreview) {
   run("pnpm", ["run", "verify:preview"], verificationEnv);
 }
 
+// Run only with the explicitly scoped preview QA credential. Never call any
+// external model in CI, production or unconfigured preview builds.
+if (env.VERCEL_ENV === "preview" && env.GEM_SUPPORT_QA_WORKERS_AI_TOKEN && env.GEM_SUPPORT_QA_WORKERS_AI_ACCOUNT_ID) {
+  console.log("Verifying live AI for synthetic support fixtures...");
+  run("pnpm", ["exec", "tsx", "scripts/verify-support-workers-ai-qa.ts"], env);
+}
+
 console.log("Building Next.js application...");
 run("pnpm", ["exec", "next", "build"], env);

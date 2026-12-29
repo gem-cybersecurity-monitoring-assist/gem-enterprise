@@ -1,6 +1,6 @@
 // Temporary, preview-only inference path for synthetic support fixtures.
 // The production provider and all real-client requests remain unchanged.
-export const QA_WORKERS_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
+export const QA_WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const QA_IDS = new Set(["support-qa-alpha", "support-qa-beta"]);
 
 export function workersAiQaConfig(userId: string) {
