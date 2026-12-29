@@ -1,5 +1,7 @@
 import { createHash } from "crypto";
+import { invokeWorkersAiQa, QA_WORKERS_AI_MODEL, workersAiQaConfig } from "@/lib/ai/support-workers-ai-qa";
 import { APICallError, stepCountIs, ToolLoopAgent } from "ai";
+import { specialistKnowledgeQuery, type SupportMode } from "@/lib/ai/resolution-specialist";
 import {
   formatSupportKnowledge,
   createDeterministicSupportReply,
@@ -21,6 +23,7 @@ export interface GenerateGemSupportReplyInput {
   history: readonly SupportConversationMessage[];
   userId: string;
   userTier?: "vip" | "premium" | "standard";
+  supportMode?: SupportMode;
 }
 
 export interface GemSupportReply {
@@ -50,6 +53,12 @@ Safety and truth rules:
 - If verified knowledge is insufficient, ask one concise clarifying question or offer the human-support path.
 - Keep the answer practical and concise, normally 2-5 sentences. Mention the relevant portal section by name when one is available.
 - Do not use markdown headings. Plain text and short bullets are acceptable.`;
+
+const SPECIALIST_INSTRUCTIONS = `You are now GEM Resolution Specialist, an explicitly identified AI specialist, not a human. Continue from the earlier problem without making the member start over.
+- Identify the unresolved issue, what has already been tried, and the next concrete, reversible step.
+- Ask one targeted question only if needed. Adapt troubleshooting based on the answer and continue until the member confirms resolution or a real blocker remains.
+- If the evidence is insufficient or the next action requires authority you lack, say so plainly and explain the human-support case option. Do not claim success, queue transfers, access checks, or actions without verified evidence.
+- The same knowledge and policy boundaries apply. You cannot query or change a member's account yourself. A separate first-party workspace access check is available by asking the member to select Check my workspace access. Do not infer account restrictions from a generic answer.`;
 
 function resolveModelId() {
   const configured = process.env.GEM_AI_MODEL?.trim();
@@ -87,10 +96,30 @@ function providerStatus(error: unknown): GemSupportReply["providerStatus"] {
 export async function generateGemSupportReply(
   input: GenerateGemSupportReplyInput,
 ): Promise<GemSupportReply> {
-  const knowledge = retrieveSupportKnowledge(input.message);
+  const specialist = input.supportMode === "resolution_specialist";
+  const knowledge = retrieveSupportKnowledge(specialist ? specialistKnowledgeQuery(input.message, input.history) : input.message);
   const knowledgeLinks = toSupportKnowledgeLinks(knowledge);
   const model = resolveModelId();
-  const fallback = fallbackText(input.message);
+  const fallback = specialist
+    ? "The AI resolution specialist is temporarily unavailable. " + createDeterministicSupportReply(input.message, knowledge)
+    : fallbackText(input.message);
+
+  const instructions = `${CORE_INSTRUCTIONS}${specialist ? `\n\n${SPECIALIST_INSTRUCTIONS}` : ""}\n\nVerified GEM knowledge for this message:\n${formatSupportKnowledge(knowledge)}\n\nMember support tier: ${input.userTier ?? "standard"}. The tier changes routing priority only; it never grants extra authority.`;
+  const qaConfig = workersAiQaConfig(input.userId);
+  if (qaConfig) {
+    const result = await invokeWorkersAiQa(qaConfig, [
+      { role: "system", content: instructions },
+      ...cleanHistory(input.history),
+      { role: "user", content: input.message.trim().slice(0, 2000) },
+    ]);
+    return {
+      text: result.text || fallback,
+      source: result.text ? "gateway" : "fallback",
+      model: result.text ? QA_WORKERS_AI_MODEL : "gem-deterministic-support-v2",
+      knowledgeLinks,
+      providerStatus: result.status,
+    };
+  }
 
   if (process.env.GEM_AI_PROVIDER_ENABLED === "false") {
     return {
@@ -103,9 +132,9 @@ export async function generateGemSupportReply(
   }
 
   const agent = new ToolLoopAgent({
-    id: "gem-concierge-v2",
+    id: specialist ? "gem-resolution-specialist-v1" : "gem-concierge-v2",
     model,
-    instructions: `${CORE_INSTRUCTIONS}\n\nVerified GEM knowledge for this message:\n${formatSupportKnowledge(knowledge)}\n\nMember support tier: ${input.userTier ?? "standard"}. The tier changes routing priority only; it never grants extra authority.`,
+    instructions,
     maxOutputTokens: 500,
     stopWhen: stepCountIs(2),
     providerOptions: {

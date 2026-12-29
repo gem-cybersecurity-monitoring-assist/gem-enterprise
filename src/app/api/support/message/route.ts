@@ -13,6 +13,8 @@ import {
   SupportSecurityError,
 } from "@/lib/support/security";
 import { z } from "zod";
+import { requestsWorkspaceCheck } from "@/lib/ai/resolution-specialist";
+import { readVerifiedSupportWorkspaceCount } from "@/lib/support/verified-workspace-check";
 
 const schema = z.object({
   sessionId: z.string().min(1).max(128),
@@ -121,7 +123,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const result = await generateSupportResponse(sessionId, message, supportStore);
+    // Only the exact, user-requested account check can invoke the read-only
+    // workspace authority; human and restricted-policy escalation take priority.
+    const verifiedWorkspaceCount = !policy.shouldEscalate && requestsWorkspaceCheck(message)
+      ? await readVerifiedSupportWorkspaceCount(auth)
+      : undefined;
+    const result = await generateSupportResponse(sessionId, message, supportStore, verifiedWorkspaceCount);
     if (!result) {
       return json({ error: "Session not found" }, 404);
     }
@@ -158,6 +165,8 @@ export async function POST(request: NextRequest) {
           responseSource: result.orchestration.responseSource,
           providerStatus: result.orchestration.providerStatus,
           handoffChannel: handoff?.handoffChannel,
+          supportMode: result.orchestration.supportMode,
+          privateAccountCheck: result.orchestration.metadata?.privateAccountCheck === true,
         },
       });
     }
@@ -171,6 +180,8 @@ export async function POST(request: NextRequest) {
       knowledgeLinks: result.orchestration.knowledgeLinks ?? [],
       responseSource: result.orchestration.responseSource,
       providerStatus: result.orchestration.providerStatus,
+      supportMode: result.orchestration.supportMode,
+      privateAccountCheck: result.orchestration.metadata?.privateAccountCheck === true,
       handoff: handoff
         ? {
             success: handoff.success,

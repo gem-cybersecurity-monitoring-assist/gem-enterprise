@@ -2,20 +2,22 @@ import { evaluatePolicy } from "@/lib/policy/evaluate-policy";
 import { resolveQueue } from "@/lib/policy/resolve-queue";
 import { generateGemSupportReply } from "@/lib/ai/gem-support-agent";
 import type { SupportSession, OrchestrationResult } from "@/types/support";
+import { inferSupportMode, requestsWorkspaceCheck, formatWorkspaceCheck } from "@/lib/ai/resolution-specialist";
 
 // ─── Main Orchestrator ────────────────────────────────────────────────────────
 
 export async function orchestrateSupportReply(
   message: string,
-  session: SupportSession
+  session: SupportSession,
+  verifiedWorkspaceCount?: number | null,
 ): Promise<OrchestrationResult> {
   // Policy evaluation (synchronous, runs first)
   const policyResult = evaluatePolicy(message);
 
   // Build AI-friendly history (last 10 messages to stay within token budget)
   const history = session.messages
-    .filter((m) => m.role === "user" || m.role === "assistant")
     .slice(0, -1)
+    .filter((m) => (m.role === "user" || m.role === "assistant") && m.metadata?.privateAccountCheck !== true)
     .slice(-8)
     .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
 
@@ -57,11 +59,25 @@ export async function orchestrateSupportReply(
     };
   }
 
+  const supportMode = inferSupportMode(message, session.messages.slice(0, -1));
+  if (requestsWorkspaceCheck(message)) {
+    return {
+      reply: formatWorkspaceCheck(verifiedWorkspaceCount ?? null),
+      action: "continue",
+      shouldEscalate: false,
+      supportMode: "resolution_specialist",
+      responseSource: "policy",
+      knowledgeLinks: [{ title: "Organization Workspace", href: "/app/workspace", description: "Review your assigned workspace access." }],
+      metadata: { privateAccountCheck: true },
+    };
+  }
+
   const aiReply = await generateGemSupportReply({
     message,
     history,
     userId: session.userId,
     userTier: session.userTier,
+    supportMode,
   });
 
   return {
@@ -71,6 +87,7 @@ export async function orchestrateSupportReply(
     queue: policyResult.path === "billing" ? "Billing / Accounts" : undefined,
     knowledgeLinks: aiReply.knowledgeLinks,
     responseSource: aiReply.source,
+    supportMode,
     providerStatus: aiReply.providerStatus,
     metadata: {
       model: aiReply.model,

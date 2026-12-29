@@ -54,3 +54,10 @@ Repository tests prove policy routing, deterministic fallback, route grounding, 
 ## Rollback
 
 Revert the AI-support release commit. Existing consent, `AiRun`, support-session, and support-ticket records remain valid audit evidence and must not be deleted as part of code rollback.
+
+## AI resolution specialist (candidate)
+The existing Concierge remains the first response. The Live AI specialist control, explicit AI specialist requests, and clear reports of failed guidance select a persistent specialist mode in the same support session. The specialist uses the same configured model and bounded token budget, contextual verified knowledge, and outcome-focused instructions. It is not presented as a human. Actual human requests and restricted/security policy remain first priority.
+
+The separate Check my workspace access action reads only the authenticated member's accessible workspace count from the existing workspace authority; direct Prisma is used only when configured, and gateway sessions remain membership-scoped. No identity or workspace ID can be supplied by the user, no account permissions are changed, and no account-check response is sent to the model on later turns. A failed/malformed read is explicitly unavailable, never zero. The correct case/ticket queue remains available for unresolved matters. No new provider, subscription, credential or phone number is enabled by this change.
+
+Review the earlier open handoff PR #337 before any merge; this candidate is based on current main, not a merge of that older change. Require exact-head tests and authenticated preview acceptance before production activation. No live customer data is used during automated tests.

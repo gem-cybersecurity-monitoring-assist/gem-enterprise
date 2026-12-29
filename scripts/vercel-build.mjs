@@ -91,7 +91,26 @@ if (shouldVerifyPreview) {
     CRON_SECRET: "preview-verification-cron-secret",
     AUDIT_ENABLED: "true",
   };
+  // Preview-only runtime overrides must not change the behavior of mocked unit tests.
+  // These controls remain in env for the actual Next.js build and deployment.
+  for (const key of [
+    "GEM_AUTH_GATEWAY_ENABLED",
+    "GEM_SUPABASE_GATEWAY_BASE_URL",
+    "GEM_AI_PROVIDER_ENABLED",
+    "GEM_RATE_LIMIT_SHARED_REQUIRED",
+    "GEM_SUPPORT_QA_WORKERS_AI_TOKEN",
+    "GEM_SUPPORT_QA_WORKERS_AI_ACCOUNT_ID",
+  ]) {
+    delete verificationEnv[key];
+  }
   run("pnpm", ["run", "verify:preview"], verificationEnv);
+}
+
+// Run only with the explicitly scoped preview QA credential. Never call any
+// external model in CI, production or unconfigured preview builds.
+if (env.VERCEL_ENV === "preview" && env.GEM_SUPPORT_QA_WORKERS_AI_TOKEN && env.GEM_SUPPORT_QA_WORKERS_AI_ACCOUNT_ID) {
+  console.log("Verifying live AI for synthetic support fixtures...");
+  run("pnpm", ["exec", "tsx", "scripts/verify-support-workers-ai-qa.ts"], env);
 }
 
 console.log("Building Next.js application...");
