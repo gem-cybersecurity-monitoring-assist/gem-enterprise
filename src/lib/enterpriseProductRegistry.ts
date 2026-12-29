@@ -22,7 +22,7 @@ export interface EnterpriseControlDomain {
   purpose: string;
 }
 
-export const IWW_PRODUCTION_ORIGIN = "https://infinite-wealth-wellbeing.vercel.app";
+export const IWW_PRODUCTION_ORIGIN = "https://infinite-wealth-wellbeing.pages.dev";
 export const IWW_WORKSPACE_LAUNCH_URL = `${IWW_PRODUCTION_ORIGIN}/workspaces`;
 
 export const enterpriseProducts: readonly EnterpriseProduct[] = [
