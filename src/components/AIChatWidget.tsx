@@ -33,6 +33,8 @@ interface ChatMessage {
   links?: KnowledgeLink[];
   responseSource?: "gateway" | "fallback" | "policy";
   providerStatus?: "available" | "disabled" | "budget_limited" | "rate_limited" | "unavailable";
+  supportMode?: "concierge" | "resolution_specialist";
+  privateAccountCheck?: boolean;
 }
 
 interface HandoffState {
@@ -49,6 +51,8 @@ const QUICK_ACTIONS = [
   "Open my organization workspace",
   "Help with account access",
   "Show me GEM News",
+  "Connect me to the AI resolution specialist.",
+  "Check my workspace access.",
   "Speak with human support",
 ] as const;
 
@@ -222,6 +226,9 @@ export function AIChatWidget({
               id: message.id,
               role: message.role,
               text: message.text,
+              supportMode: message.supportMode,
+              responseSource: message.responseSource,
+              privateAccountCheck: message.privateAccountCheck,
             }))
         : [];
       setMessages([
@@ -269,6 +276,8 @@ export function AIChatWidget({
           links: Array.isArray(data.knowledgeLinks) ? data.knowledgeLinks : [],
           responseSource: data.responseSource,
           providerStatus: data.providerStatus,
+          supportMode: data.supportMode,
+          privateAccountCheck: data.privateAccountCheck === true,
         },
       ]);
 
@@ -379,7 +388,13 @@ export function AIChatWidget({
                   ) : null}
                   {message.role === "assistant" && message.responseSource ? (
                     <p className="mt-2 border-t border-white/10 pt-2 text-[10px] font-medium uppercase tracking-[0.12em] text-slate-500">
-                      {message.responseSource === "gateway"
+                      {message.privateAccountCheck
+                        ? "GEM workspace access check · AI specialist"
+                        : message.supportMode === "resolution_specialist" && message.responseSource === "gateway"
+                          ? "GEM Resolution Specialist · AI"
+                          : message.supportMode === "resolution_specialist" && message.responseSource === "fallback"
+                            ? "AI specialist unavailable · continuity guidance"
+                        : message.responseSource === "gateway"
                         ? "AI Gateway · verified GEM context"
                         : message.responseSource === "policy"
                           ? "GEM policy routing"
@@ -451,6 +466,16 @@ export function AIChatWidget({
             >
               <Send className="h-4 w-4" aria-hidden="true" />
             </Button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" disabled={loading} onClick={() => void sendMessage("Connect me to the AI resolution specialist.")}
+              className="min-h-10 rounded-xl border border-cyan-400/20 bg-cyan-400/10 px-2 text-xs font-medium text-cyan-100 disabled:opacity-50">
+              Live AI specialist
+            </button>
+            <button type="button" disabled={loading} onClick={() => void sendMessage("Check my workspace access.")}
+              className="min-h-10 rounded-xl border border-white/10 px-2 text-xs font-medium text-slate-300 disabled:opacity-50">
+              Check my workspace access
+            </button>
           </div>
           <button
             type="button"
