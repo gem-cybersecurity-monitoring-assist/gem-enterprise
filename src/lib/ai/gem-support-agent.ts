@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { invokeWorkersAiQa, QA_WORKERS_AI_MODEL, workersAiQaConfig } from "@/lib/ai/support-workers-ai-qa";
 import { APICallError, stepCountIs, ToolLoopAgent } from "ai";
 import { specialistKnowledgeQuery, type SupportMode } from "@/lib/ai/resolution-specialist";
 import {
@@ -103,6 +104,23 @@ export async function generateGemSupportReply(
     ? "The AI resolution specialist is temporarily unavailable. " + createDeterministicSupportReply(input.message, knowledge)
     : fallbackText(input.message);
 
+  const instructions = `${CORE_INSTRUCTIONS}${specialist ? `\n\n${SPECIALIST_INSTRUCTIONS}` : ""}\n\nVerified GEM knowledge for this message:\n${formatSupportKnowledge(knowledge)}\n\nMember support tier: ${input.userTier ?? "standard"}. The tier changes routing priority only; it never grants extra authority.`;
+  const qaConfig = workersAiQaConfig(input.userId);
+  if (qaConfig) {
+    const result = await invokeWorkersAiQa(qaConfig, [
+      { role: "system", content: instructions },
+      ...cleanHistory(input.history),
+      { role: "user", content: input.message.trim().slice(0, 2000) },
+    ]);
+    return {
+      text: result.text || fallback,
+      source: result.text ? "gateway" : "fallback",
+      model: result.text ? QA_WORKERS_AI_MODEL : "gem-deterministic-support-v2",
+      knowledgeLinks,
+      providerStatus: result.status,
+    };
+  }
+
   if (process.env.GEM_AI_PROVIDER_ENABLED === "false") {
     return {
       text: fallback,
@@ -116,7 +134,7 @@ export async function generateGemSupportReply(
   const agent = new ToolLoopAgent({
     id: specialist ? "gem-resolution-specialist-v1" : "gem-concierge-v2",
     model,
-    instructions: `${CORE_INSTRUCTIONS}${specialist ? `\n\n${SPECIALIST_INSTRUCTIONS}` : ""}\n\nVerified GEM knowledge for this message:\n${formatSupportKnowledge(knowledge)}\n\nMember support tier: ${input.userTier ?? "standard"}. The tier changes routing priority only; it never grants extra authority.`,
+    instructions,
     maxOutputTokens: 500,
     stopWhen: stepCountIs(2),
     providerOptions: {

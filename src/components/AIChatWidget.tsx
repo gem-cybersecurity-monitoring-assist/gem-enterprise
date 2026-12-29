@@ -395,7 +395,7 @@ export function AIChatWidget({
                           : message.supportMode === "resolution_specialist" && message.responseSource === "fallback"
                             ? "AI specialist unavailable · continuity guidance"
                         : message.responseSource === "gateway"
-                        ? "AI Gateway · verified GEM context"
+                        ? "AI · verified GEM context"
                         : message.responseSource === "policy"
                           ? "GEM policy routing"
                           : message.providerStatus === "budget_limited" || message.providerStatus === "rate_limited"

@@ -98,6 +98,8 @@ if (shouldVerifyPreview) {
     "GEM_SUPABASE_GATEWAY_BASE_URL",
     "GEM_AI_PROVIDER_ENABLED",
     "GEM_RATE_LIMIT_SHARED_REQUIRED",
+    "GEM_SUPPORT_QA_WORKERS_AI_TOKEN",
+    "GEM_SUPPORT_QA_WORKERS_AI_ACCOUNT_ID",
   ]) {
     delete verificationEnv[key];
   }
