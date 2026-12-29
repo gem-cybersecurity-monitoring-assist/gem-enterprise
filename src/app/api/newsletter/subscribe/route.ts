@@ -92,17 +92,25 @@ export async function POST(req: NextRequest) {
         "user_agent" = EXCLUDED."user_agent",
         "updated_at" = NOW(),
         "status" = CASE
-          WHEN "newsletter_subscribers"."status" = 'active' THEN 'active'
+          WHEN "newsletter_subscribers"."status" = 'active'
+            AND "newsletter_subscribers"."consent_text_version" = EXCLUDED."consent_text_version" THEN 'active'
           ELSE 'pending'
         END,
         "confirmation_token_hash" = CASE
-          WHEN "newsletter_subscribers"."status" = 'active' THEN NULL
+          WHEN "newsletter_subscribers"."status" = 'active'
+            AND "newsletter_subscribers"."consent_text_version" = EXCLUDED."consent_text_version" THEN NULL
           ELSE EXCLUDED."confirmation_token_hash"
         END,
         "unsubscribe_token_hash" = CASE
           WHEN "newsletter_subscribers"."status" = 'active'
             THEN "newsletter_subscribers"."unsubscribe_token_hash"
           ELSE EXCLUDED."unsubscribe_token_hash"
+        END,
+        "confirmed_at" = CASE
+          WHEN "newsletter_subscribers"."status" = 'active'
+            AND "newsletter_subscribers"."consent_text_version" = EXCLUDED."consent_text_version"
+            THEN "newsletter_subscribers"."confirmed_at"
+          ELSE NULL
         END,
         "unsubscribed_at" = CASE
           WHEN "newsletter_subscribers"."status" = 'active'
@@ -129,7 +137,7 @@ export async function POST(req: NextRequest) {
       to: email,
       subject: "Confirm your GEM Security Intelligence Updates subscription",
       text: [
-        "Confirm your subscription to GEM Security Intelligence Updates.",
+        "Confirm your subscription to GEM Security Intelligence Updates and occasional GEM offers.",
         "",
         confirmationUrl,
         "",
@@ -138,7 +146,7 @@ export async function POST(req: NextRequest) {
         "",
         "Privacy: https://www.gemcybersecurityassist.com/privacy",
       ].join("\n"),
-      html: `<p>Confirm your subscription to <strong>GEM Security Intelligence Updates</strong>.</p><p><a href="${confirmationUrl}">Confirm subscription</a></p><p>You will not be added to the active mailing list until you confirm. GEM does not use purchased or scraped mailing lists.</p><p><a href="https://www.gemcybersecurityassist.com/privacy">Privacy Policy</a></p>`,
+      html: `<p>Confirm your subscription to <strong>GEM Security Intelligence Updates</strong> and occasional GEM offers.</p><p><a href="${confirmationUrl}">Confirm subscription</a></p><p>You will not be added to the active mailing list until you confirm. GEM does not use purchased or scraped mailing lists.</p><p><a href="https://www.gemcybersecurityassist.com/privacy">Privacy Policy</a></p>`,
     });
 
     await emitAuditLog({

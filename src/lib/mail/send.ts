@@ -103,13 +103,14 @@ function fromAddress() {
   );
 }
 
-function createMailTransport() {
+export function createMailTransport(requireTLS = false) {
   const port = smtpPort();
   return nodemailer.createTransport({
     host: process.env.SMTP_HOST?.trim(),
     port,
     secure:
       process.env.SMTP_SECURE?.trim().toLowerCase() === "true" || port === 465,
+    requireTLS,
     auth: {
       user: process.env.SMTP_USER?.trim(),
       pass: process.env.SMTP_PASS,

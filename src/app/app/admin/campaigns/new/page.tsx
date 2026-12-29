@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -8,6 +8,7 @@ import { ChevronLeft, Mail, Send, Loader2, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { renderGemCampaignEmail } from '@/lib/email/gemCampaignTemplate'
+import { CATALOG_CAMPAIGN_AUDIENCE, isNewsletterDraftAudience, type ManualCampaignAudience } from '@/lib/newsletter/campaign-audiences'
 
 export default function NewCampaignPage() {
   const router = useRouter()
@@ -15,8 +16,37 @@ export default function NewCampaignPage() {
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [scheduledAt, setScheduledAt] = useState('')
+  const [audience, setAudience] = useState<ManualCampaignAudience>('VERIFIED_USERS')
+  const [catalogCount, setCatalogCount] = useState<number | null>(null)
+  const [ownerCanViewCatalog, setOwnerCanViewCatalog] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/admin/campaigns/catalog-audience', { signal: controller.signal, cache: 'no-store' })
+      .then(async (response) => {
+        if (response.status === 401 || response.status === 403) return
+        setOwnerCanViewCatalog(true)
+        if (!response.ok) return
+        const data = await response.json()
+        if (typeof data.eligibleCount === 'number') setCatalogCount(data.eligibleCount)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
+
+  function loadCatalogEdition() {
+    setTitle('GEM Today / Catalog Preflight')
+    setSubject('Check your supplier CSV before importing')
+    setBody([
+      'Before you import a supplier spreadsheet, take a minute to check three columns.',
+      'SKU: Flag blanks and duplicates. Confirm that each variant has the SKU you expect.',
+      'Price: Flag blanks and values your import will not accept. Check that sale prices landed in the right column.',
+      'Stock: Flag blanks, negative values, and unexpected quantities before they reach your store.',
+      'See the sample spreadsheet and walkthrough: https://gem-today-catalog.pages.dev',
+    ].join('\n\n'))
+  }
 
   const previewEmail = renderGemCampaignEmail({
     subject: subject || 'Your campaign subject',
@@ -35,7 +65,8 @@ export default function NewCampaignPage() {
           title,
           subject,
           body,
-          scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : undefined,
+          audience,
+          scheduledAt: scheduledAt && audience === 'VERIFIED_USERS' ? new Date(scheduledAt).toISOString() : undefined,
         }),
       })
       const data = await res.json()
@@ -62,7 +93,7 @@ export default function NewCampaignPage() {
             <Mail className="w-6 h-6 text-cyan-400" />
             New Campaign
           </h1>
-          <p className="text-slate-400 text-sm mt-0.5">Draft a campaign to send to all active users.</p>
+          <p className="text-slate-400 text-sm mt-0.5">Choose one consent-based audience and review before sending.</p>
         </div>
       </div>
 
@@ -117,6 +148,27 @@ export default function NewCampaignPage() {
                 <p className="text-xs text-slate-600 mt-1">HTTP(S) links in the body are safely rendered as branded clickable links.</p>
               </div>
               <div>
+                <label htmlFor="campaign-audience" className="text-xs text-slate-400 mb-1 block">Audience</label>
+                <select id="campaign-audience" value={audience} onChange={e => {
+                  const selected = e.target.value
+                  setAudience(selected === CATALOG_CAMPAIGN_AUDIENCE || selected === 'GEM_NEWSLETTER' ? selected : 'VERIFIED_USERS')
+                  setScheduledAt('')
+                }} className="w-full rounded-md bg-slate-900 border border-white/10 px-3 py-2 text-sm text-white">
+                  <option value="VERIFIED_USERS">Verified users with marketing permission</option>
+                  <option value="GEM_NEWSLETTER">Confirmed general GEM newsletter subscribers</option>
+                  {ownerCanViewCatalog && <option value={CATALOG_CAMPAIGN_AUDIENCE}>Confirmed Catalog Preflight subscribers</option>}
+                </select>
+                {audience === 'GEM_NEWSLETTER' && <p className="mt-1 text-xs text-slate-400">GEM only. Newsletter drafts are reviewed before sending and exclude unsubscribed readers.</p>}
+              </div>
+              {audience === CATALOG_CAMPAIGN_AUDIENCE && <div className="space-y-2">
+                <p role="status" className="text-xs text-slate-300">
+                  {catalogCount === null ? 'Catalog audience count unavailable.' : `${catalogCount} eligible Catalog subscribers.`} Catalog delivery is off. Save for review only.
+                </p>
+                {!title && !subject && !body && <Button variant="outline" type="button" onClick={loadCatalogEdition}>
+                  Load the first Catalog edition
+                </Button>}
+              </div>}
+              {audience === 'VERIFIED_USERS' && <div>
                 <label className="text-xs text-slate-400 mb-1 block">Schedule (optional)</label>
                 <Input
                   type="datetime-local"
@@ -125,7 +177,7 @@ export default function NewCampaignPage() {
                   className="bg-white/5 border-white/10 text-white"
                 />
                 <p className="text-xs text-slate-600 mt-1">Leave blank to save as draft.</p>
-              </div>
+              </div>}
               {error && <p className="text-xs text-red-400">{error}</p>}
               <Button type="submit" disabled={loading} className="w-full bg-cyan-500 text-black hover:opacity-90 gap-2">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
@@ -149,7 +201,7 @@ export default function NewCampaignPage() {
             <div className="border-b border-white/10 bg-black/20 px-4 py-3 grid sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <p className="text-slate-500">From</p>
-                <p className="text-slate-300 mt-1">GEM Enterprise &lt;noreply@gemcybersecurityassist.com&gt;</p>
+                <p className="text-slate-300 mt-1">{isNewsletterDraftAudience(audience) ? 'GEM Today <updates@news.gemcybersecurityassist.com> (planned)' : 'GEM Enterprise <noreply@gemcybersecurityassist.com>'}</p>
               </div>
               <div>
                 <p className="text-slate-500">Subject</p>

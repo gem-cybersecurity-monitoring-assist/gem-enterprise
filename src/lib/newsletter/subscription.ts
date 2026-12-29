@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { z } from "zod";
 
-export const NEWSLETTER_CONSENT_VERSION = "2026-07-28-v1";
+export const NEWSLETTER_CONSENT_VERSION = "2026-12-07-promotional-v2";
 export const NEWSLETTER_SOURCE = "gem_newsletter_page";
 
 export const newsletterSubscribeSchema = z.object({
