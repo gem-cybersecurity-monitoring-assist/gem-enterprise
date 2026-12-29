@@ -16,6 +16,7 @@ export async function generateSupportResponse(
   sessionId: string,
   userText: string,
   store: SupportSessionStore = supportStore,
+  verifiedWorkspaceCount?: number | null,
 ): Promise<GenerateResponseResult | null> {
   const session = await store.getSession(sessionId);
   if (!session) return null;
@@ -35,7 +36,7 @@ export async function generateSupportResponse(
   const updatedSession = (await store.getSession(sessionId))!;
 
   // Run orchestration
-  const raw = await orchestrateSupportReply(userText, updatedSession);
+  const raw = await orchestrateSupportReply(userText, updatedSession, verifiedWorkspaceCount);
   const orchestration = parseOrchestrationResult(raw);
 
   // Persist assistant message
@@ -47,6 +48,10 @@ export async function generateSupportResponse(
     metadata: {
       action: orchestration.action,
       shouldEscalate: orchestration.shouldEscalate,
+      supportMode: orchestration.supportMode,
+      responseSource: orchestration.responseSource,
+      providerStatus: orchestration.providerStatus,
+      privateAccountCheck: orchestration.metadata?.privateAccountCheck === true,
     },
   };
   await store.appendMessage(sessionId, assistantMessage);
