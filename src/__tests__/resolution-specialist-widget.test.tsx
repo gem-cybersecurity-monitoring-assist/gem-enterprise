@@ -35,7 +35,7 @@ describe("GEM live AI specialist chat", () => {
     await screen.findByText("Ready.");
     fireEvent.click(screen.getByRole("button", { name: "Live AI specialist" }));
     expect(await screen.findByText("GEM Resolution Specialist · AI")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Check my workspace access", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Check my workspace access$/ }));
     expect(await screen.findByText("I checked: 1 accessible workspace.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Request human support" })).toBeTruthy();
     expect(screen.getByText("Let's review the unresolved issue.")).toBeTruthy();
