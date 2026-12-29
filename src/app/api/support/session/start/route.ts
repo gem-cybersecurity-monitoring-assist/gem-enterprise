@@ -32,11 +32,14 @@ export async function POST(request: NextRequest) {
       requiresConsent: !supportSession.consentAccepted,
       isExisting,
       messages: isExisting
-        ? supportSession.messages.slice(-12).map(({ id, role, content, timestamp }) => ({
+        ? supportSession.messages.slice(-12).map(({ id, role, content, timestamp, metadata }) => ({
             id,
             role,
             text: content,
             timestamp,
+            supportMode: metadata?.supportMode === "resolution_specialist" ? "resolution_specialist" : metadata?.supportMode === "concierge" ? "concierge" : undefined,
+            responseSource: ["gateway", "fallback", "policy"].includes(String(metadata?.responseSource)) ? metadata?.responseSource : undefined,
+            privateAccountCheck: metadata?.privateAccountCheck === true,
           }))
         : [],
     }, { headers: { "Cache-Control": "no-store" } });
