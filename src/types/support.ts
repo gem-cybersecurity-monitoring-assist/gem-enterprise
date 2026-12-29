@@ -116,6 +116,7 @@ export interface OrchestrationResult {
     description: string;
   }>;
   responseSource?: "gateway" | "fallback" | "policy";
+  supportMode?: "concierge" | "resolution_specialist";
   providerStatus?: "available" | "disabled" | "budget_limited" | "rate_limited" | "unavailable";
   metadata?: Record<string, unknown>;
 }
