@@ -91,6 +91,16 @@ if (shouldVerifyPreview) {
     CRON_SECRET: "preview-verification-cron-secret",
     AUDIT_ENABLED: "true",
   };
+  // Preview-only runtime overrides must not change the behavior of mocked unit tests.
+  // These controls remain in env for the actual Next.js build and deployment.
+  for (const key of [
+    "GEM_AUTH_GATEWAY_ENABLED",
+    "GEM_SUPABASE_GATEWAY_BASE_URL",
+    "GEM_AI_PROVIDER_ENABLED",
+    "GEM_RATE_LIMIT_SHARED_REQUIRED",
+  ]) {
+    delete verificationEnv[key];
+  }
   run("pnpm", ["run", "verify:preview"], verificationEnv);
 }
 
