@@ -43,12 +43,14 @@ const initSchema = z.object({
   error: errorSchema,
 });
 
+const publicPostIds = z.array(z.string().regex(/^[1-9][0-9]{0,19}$/));
+
 const statusSchema = z.object({
   data: z.object({
     status: z.string(),
     fail_reason: z.string().nullable().optional(),
-    publicaly_available_post_id: z.array(z.union([z.string(), z.number()])).optional(),
-    publicly_available_post_id: z.array(z.union([z.string(), z.number()])).optional(),
+    publicaly_available_post_id: publicPostIds.optional(),
+    publicly_available_post_id: publicPostIds.optional(),
     uploaded_bytes: z.number().int().nonnegative().optional(),
     downloaded_bytes: z.number().int().nonnegative().optional(),
   }),
@@ -60,6 +62,7 @@ async function callTikTok<T extends z.ZodTypeAny>(
   path: string,
   schema: T,
   body?: unknown,
+  parseResponse: (response: Response) => Promise<unknown> = response => response.json(),
 ): Promise<z.infer<T>> {
   const response = await fetch(`${TIKTOK_API_ORIGIN}${path}`, {
     method: "POST",
@@ -74,7 +77,7 @@ async function callTikTok<T extends z.ZodTypeAny>(
     throw new TokMetricError(502, "TIKTOK_NETWORK_ERROR", "TikTok could not be reached. Try again shortly.");
   });
 
-  const payload = await response.json().catch(() => null);
+  const payload = await parseResponse(response).catch(() => null);
   const parsed = schema.safeParse(payload);
   if (!parsed.success) {
     throw new TokMetricError(502, "TIKTOK_INVALID_RESPONSE", "TikTok returned an unexpected response.");
@@ -157,18 +160,31 @@ export async function initializeTikTokDirectPost(accessToken: string, input: Tik
   };
 }
 
+async function parseStatusResponse(response: Response): Promise<unknown> {
+  // TikTok can send int64 post IDs as JSON numbers, above JS safe precision.
+  // On our Node 24 runtime the reviver provides the original numeric token.
+  return JSON.parse(await response.text(), (key, value: unknown, context?: { source?: string }) => {
+    if (typeof value === "number" && /^\d+$/.test(key)) return context?.source ?? value;
+    return value;
+  });
+}
+
 export async function fetchTikTokPublishStatus(accessToken: string, publishId: string): Promise<TikTokPublishStatus> {
-  const response = await callTikTok(accessToken, "/v2/post/publish/status/fetch/", statusSchema, { publish_id: publishId });
+  const response = await callTikTok(accessToken, "/v2/post/publish/status/fetch/", statusSchema, { publish_id: publishId }, parseStatusResponse);
   const status = response.data.status.toUpperCase();
-  const failed = status === "FAILED" || status.includes("FAIL");
-  const succeeded = ["PUBLISH_COMPLETE", "PUBLISHED", "PUBLICLY_AVAILABLE", "SEND_TO_USER_INBOX"].some((value) => status.includes(value));
+  const failed = status === "FAILED";
+  // Inbox delivery is a draft awaiting the creator, not a confirmed post.
+  const succeeded = status === "PUBLISH_COMPLETE";
   const isFinal = failed || succeeded;
-  const ids = response.data.publicly_available_post_id ?? response.data.publicaly_available_post_id ?? [];
+  const ids = succeeded ? [...new Set([
+    ...(response.data.publicly_available_post_id ?? []),
+    ...(response.data.publicaly_available_post_id ?? []),
+  ])] : [];
 
   return {
     status: response.data.status,
     failReason: response.data.fail_reason ?? null,
-    publiclyAvailablePostIds: ids.map(String),
+    publiclyAvailablePostIds: ids,
     uploadedBytes: response.data.uploaded_bytes ?? null,
     downloadedBytes: response.data.downloaded_bytes ?? null,
     isFinal,
