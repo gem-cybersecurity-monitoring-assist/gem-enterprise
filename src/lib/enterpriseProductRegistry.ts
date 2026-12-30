@@ -35,7 +35,7 @@ export const enterpriseProducts: readonly EnterpriseProduct[] = [
     launchHref: "/app/workspace",
     authentication: "GEM Enterprise session and server-authoritative GEM role",
     dataAuthority: "GEM Enterprise database and organization scopes",
-    repository: "support371/gem-enterprise",
+    repository: "gem-cybersecurity-monitoring-assist/gem-enterprise",
     owner: "GEM platform operations",
     capabilities: ["Company operations", "Team delivery", "Marketing and sales", "Development", "AI governance"],
   },
