@@ -27,3 +27,10 @@ ops/video-render-worker/studio/**
 !ops/video-render-worker/studio/assemble.mjs
 !ops/video-render-worker/studio/monitor.mjs
 !ops/video-render-worker/studio/worker-entrypoint.sh
+!ops/video-render-worker/studio/qualify.mjs
+!ops/video-render-worker/studio/series.mjs
+!ops/video-render-worker/studio/caption.mjs
+!ops/video-render-worker/studio/voice.mjs
+!ops/video-render-worker/studio/kokoro-local.py
+!ops/video-render-worker/studio/acting.mjs
+!ops/video-render-worker/studio/soulx-local.py
