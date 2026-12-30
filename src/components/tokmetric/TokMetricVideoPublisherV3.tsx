@@ -19,6 +19,8 @@ import {
   type TikTokPublishStatus,
   type TikTokVideoSource,
 } from "@/lib/tokmetric/publishing/types";
+import { BufferPostReviewPreview } from "./BufferPostReviewPreview";
+import { BufferUploadConsentPreview } from "./BufferUploadConsentPreview";
 import { GemVideoPlayer } from "@/components/video/GemVideoPlayer";
 import { explainTokMetricPublishingContextError } from "@/lib/tokmetric/publishing/readiness";
 
@@ -36,6 +38,7 @@ type WorkspaceContext = {
   contents: Array<{
     id: string;
     title: string;
+    currentVersionId?: string | null;
     caption: string | null;
     script: string | null;
     hashtags: string[];
@@ -44,6 +47,8 @@ type WorkspaceContext = {
 };
 
 type PublishingContext = {
+  bufferConsent?: { workspaceId: string; handle: string };
+  bufferPostReview?: boolean;
   gatewayPreflight?: boolean;
   gate: {
     environment: "sandbox" | "production";
@@ -685,6 +690,24 @@ export function TokMetricVideoPublisherV3() {
         </select>
         {mediaAsset ? <span className="mt-2 block break-all text-xs text-emerald-200/70">Exact-version SHA-256: {mediaAsset.checksum}</span> : null}
       </label>
+
+      {mediaAsset && context.bufferConsent?.workspaceId === workspaceId && (
+        <BufferUploadConsentPreview
+          key={`${workspaceId}:${context.bufferConsent.handle}:${mediaAsset.id}:${mediaAsset.checksum}`}
+          handle={context.bufferConsent.handle}
+          asset={mediaAsset}
+        />
+      )}
+
+      {mediaAsset && content?.currentVersionId && context.bufferPostReview && context.bufferConsent?.workspaceId === workspaceId && (
+        <BufferPostReviewPreview
+          key={`${workspaceId}:${context.bufferConsent.handle}:${content.currentVersionId}:${mediaAsset.id}:${mediaAsset.checksum}`}
+          handle={context.bufferConsent.handle}
+          contentId={content.id}
+          contentVersionId={content.currentVersionId}
+          asset={mediaAsset}
+        />
+      )}
 
       <button type="button" onClick={() => void queryCreator()} disabled={busy || !connectorId} className="mt-5 rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-semibold text-[#071019] disabled:opacity-40">
         <RefreshCw className="mr-2 inline h-4 w-4" />
